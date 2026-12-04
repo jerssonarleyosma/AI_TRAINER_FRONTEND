@@ -104,14 +104,16 @@ export function App() {
               className="flex flex-wrap gap-2"
               aria-label="Integrantes del equipo"
             >
-              {['Jersson Osma', 'Federico Aldana', 'Juan Avendaño'].map((name) => (
-                <li
-                  key={name}
-                  className="rounded-full border-2 border-[#0F172A] bg-white px-3 py-1.5 text-sm font-bold text-[#0F172A] shadow-[2px_2px_0px_#0F172A] transition-transform duration-150 hover:-translate-y-0.5"
-                >
-                  {name}
-                </li>
-              ))}
+              {['Jersson Osma', 'Federico Aldana', 'Juan Avendaño'].map(
+                (name) => (
+                  <li
+                    key={name}
+                    className="rounded-full border-2 border-[#0F172A] bg-white px-3 py-1.5 text-sm font-bold text-[#0F172A] shadow-[2px_2px_0px_#0F172A] transition-transform duration-150 hover:-translate-y-0.5"
+                  >
+                    {name}
+                  </li>
+                ),
+              )}
             </ul>
           </div>
         </div>
