@@ -1,0 +1,47 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-atento-primary: #0a1734;
+  --color-atento-secondary: #256296;
+  --color-atento-accent: #88d2f8;
+  --color-atento-complementary: #3b2447;
+
+  --color-surface: #ffffff;
+  --color-background: #f5f7fa;
+  --color-text-secondary: #526177;
+  --color-border: #e2e8f0;
+  --color-error: #b91c1c;
+
+  --font-sans: 'Inter', Arial, Helvetica, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply m-0 bg-background font-sans text-atento-primary antialiased;
+    overflow-wrap: anywhere;
+  }
+
+  button:not(:disabled),
+  a {
+    touch-action: manipulation;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-atento-secondary);
+    outline-offset: 4px;
+  }
+
+  ::selection {
+    @apply bg-atento-accent text-atento-primary;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}

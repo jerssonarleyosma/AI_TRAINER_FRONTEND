@@ -1,0 +1,7 @@
+node_modules/
+dist/
+coverage/
+.vitest/
+package-lock.json
+# Recursos de skills mantenidos por el usuario, fuera del código de la aplicación.
+.opencode/skills/
