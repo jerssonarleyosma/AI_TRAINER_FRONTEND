@@ -31,7 +31,10 @@ export function TextField({
 
   return (
     <div className="space-y-2">
-      <label htmlFor={inputId} className="block font-medium">
+      <label
+        htmlFor={inputId}
+        className="block font-mono text-xs font-bold uppercase tracking-[0.08em] text-[#0F172A]"
+      >
         {label}
       </label>
       {hint && (
@@ -44,10 +47,13 @@ export function TextField({
         id={inputId}
         aria-describedby={descriptionIds || undefined}
         aria-invalid={error ? true : invalid}
-        className={`min-h-11 w-full rounded-lg border bg-surface px-3 py-3 text-atento-primary placeholder:text-text-secondary disabled:cursor-not-allowed disabled:bg-background ${error ? 'border-error' : 'border-atento-secondary'} ${className}`}
+        className={`min-h-11 w-full rounded-xl border-2 bg-white px-3 py-3 text-[#0F172A] shadow-[2px_2px_0px_#0F172A] outline-none placeholder:text-[#526177] focus:border-[#0F172A] focus:shadow-[3px_3px_0px_#38BDF8] disabled:cursor-not-allowed disabled:bg-[#F4F7FB] ${error ? 'border-[#DC2626] shadow-[3px_3px_0px_#DC2626] focus:shadow-[3px_3px_0px_#DC2626]' : 'border-[#0F172A]'} ${className}`}
       />
       {error && (
-        <p id={`${inputId}-error`} className="text-sm font-medium text-error">
+        <p
+          id={`${inputId}-error`}
+          className="rounded-lg border-2 border-[#0F172A] bg-[#FEE2E2] px-3 py-2 font-mono text-xs font-bold text-[#DC2626]"
+        >
           {error}
         </p>
       )}

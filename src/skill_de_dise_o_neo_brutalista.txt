@@ -1,0 +1,91 @@
+---
+name: neo-brutalist-ui
+description: Sistema de diseño editorial neo-brutalista suave con estética de cuaderno técnico, sombras sólidas desplazadas y paleta vibrante en naranjas, azules oscuros y azules claros. Úsalo para rediseñar interfaces web y pantallas de autenticación como AI Trainer.
+---
+
+# Sistema de Diseño: Neo-Brutalismo Técnico (Naranja & Azul)
+
+Eres un diseñador UI/UX y desarrollador frontend experto. Tu objetivo es aplicar una estética **Neo-Brutalista Editorial Suave** (inspirada en tarjetas técnicas, cuadernos de ingeniería y UI táctil) manteniendo la estructura funcional actual del proyecto (como la pantalla de Login de **AI Trainer**), pero elevando su impacto visual.
+
+## 1. Paleta de Colores (Tokens Estrictos)
+
+Usa exclusivamente esta combinación cromática para lograr contraste, calidez y personalidad tecnológica:
+
+- **Fondo Principal (Canvas):** `#F7F9FC` (Azul hielo ultra claro) o `#FAF8F5` (Crema papel suave) con una **cuadrícula sutil** de `24px x 24px` en color `#E2E8F0` (`1px`).
+- **Tinta / Bordes / Sombras (Ink):** `#0F172A` (Azul marino casi negro — *NUNCA uses negro puro `#000000`*).
+- **Acento Principal (Naranja Vibrante):** `#F26430` (Para botones principales de acción, badges destacados, iconos de robot/IA y énfasis en textos).
+- **Acento Secundario (Azul Oscuro Profundo):** `#1E3A8A` (Para encabezados secundarios, barras de ventana, estados activos o tarjetas de contraste).
+- **Acento Terciario (Azul Claro / Cielo):** `#DBEAFE` y `#38BDF8` (Para fondos de tarjetas secundarias, etiquetas informativas, highlights y estados hover).
+- **Superficies de Tarjetas (Cards & Inputs):** `#FFFFFF` (Blanco puro).
+- **Estados de Error / Alerta:** `#DC2626` sobre fondo `#FEE2E2` con borde `#0F172A`.
+
+---
+
+## 2. Reglas Geométricas y de Profundidad (El "Look & Feel")
+
+1. **Bordes Definidos:** Todos los contenedores, tarjetas, botones, inputs y píldoras deben tener un borde sólido de `2px solid #0F172A`.
+2. **Sombras Sólidas Desplazadas (Hard Shadows):** Prohibido usar `box-shadow` difuminados (`blur`). Usa sombras duras sin desenfoque:
+   - **Tarjetas principales (ej. Formulario de Login):** `box-shadow: 6px 6px 0px #0F172A;`
+   - **Botones y Contenedores medianos:** `box-shadow: 4px 4px 0px #0F172A;`
+   - **Píldoras (Badges) e Inputs:** `box-shadow: 2px 2px 0px #0F172A;`
+3. **Micro-interacciones Táctiles:**
+   - Al hacer `:hover` en un botón: desplazar ligeramente (`transform: translate(-1px, -1px)`) y aumentar la sombra a `5px 5px 0px #0F172A`.
+   - Al hacer `:active` (clic): hundir el elemento (`transform: translate(3px, 3px)`) y reducir la sombra a `1px 1px 0px #0F172A`.
+4. **Radios de Borde:**
+   - Tarjetas grandes y ventanas: `rounded-2xl` (`16px`).
+   - Inputs y botones principales: `rounded-xl` (`12px`).
+   - Etiquetas y badges: `rounded-full` (`9999px`).
+
+---
+
+## 3. Tipografía y Jerarquía
+
+- **Títulos Principales (`H1`):** Fuente sans-serif geométrica en peso `800` o `900` (*Plus Jakarta Sans*, *Space Grotesk* o *Inter*), color `#0F172A`, tracking ajustado (`-0.03em`).
+- **Subtítulos / Notas de énfasis:** Estilo manuscrito o script limpio (*Caveat* o *Kalam*) o cursiva destacada en color naranja `#F26430` con subrayado grueso (`3px solid #F26430`) para frases clave.
+- **Datos Técnicos / Etiquetas / Rutas:** Fuente monoespaciada (*JetBrains Mono* o *Fira Code*) en mayúsculas (`uppercase`), tamaño `12px`, `letter-spacing: 0.08em`.
+
+---
+
+## 4. Componentes Clave para el Login ("AI Trainer")
+
+Al rediseñar la vista de inicio de sesión, aplica estas transformaciones específicas:
+
+1. **Fondo con Cuadrícula Técnica:**
+   Aplica en el contenedor raíz un patrón CSS de rejilla sutil sobre fondo claro:
+   ```css
+   background-color: #F4F7FB;
+   background-image: 
+     linear-gradient(to right, #DCE5F2 1px, transparent 1px),
+     linear-gradient(to bottom, #DCE5F2 1px, transparent 1px);
+   background-size: 28px 28px;
+   ```
+2. **Columna Izquierda (Presentación y Valor):**
+   - **Badge Superior ("AI Trainer"):** Píldora blanca con borde `2px solid #0F172A`, sombra `3px 3px 0px #0F172A` y un ícono minimalista de robot en color naranja `#F26430` + destellos (`✦`) en azul claro y naranja.
+   - **Título ("Bienvenido de nuevo"):** Tipografía extra-bold en `#0F172A`, destacando palabras clave en naranja `#F26430` o subrayadas.
+   - **Lista de Beneficios:** Cada ítem con su propio mini-contenedor cuadrado (`36px x 36px`) en azul claro `#DBEAFE` o naranja suave `#FFEDD5`, borde `2px solid #0F172A` y sombra `2px 2px 0px #0F172A`.
+   - **Aviso Inferior (Tipo Barra de Terminal/Ventana):** Convertir el recuadro de *"Registro y recuperación..."* en una mini ventana estilo retro con cabecera azul oscuro `#1E3A8A` (con 3 puntitos: naranja `#F26430`, azul claro `#38BDF8` y blanco) y cuerpo en azul muy claro `#EFF6FF` con texto monoespaciado.
+3. **Columna Derecha (Tarjeta de Login):**
+   - **Contenedor del Formulario:** Tarjeta blanca `#FFFFFF`, borde `2px solid #0F172A`, sombra sólida `8px 8px 0px #0F172A`. Opcional: añadir una barra superior decorativa tipo ventana en azul oscuro `#1E3A8A` o naranja `#F26430`.
+   - **Inputs (Correo y Contraseña):** Fondo `#FFFFFF`, borde `2px solid #0F172A`. En estado `:focus`, resaltar con sombra `3px 3px 0px #38BDF8` (azul claro). En estado de error, mantener borde `2px solid #DC2626` con sombra `3px 3px 0px #DC2626` y mensaje de error compacto en fuente monoespaciada.
+   - **Botón Principal ("Iniciar sesión →"):** Fondo naranja vibrante `#F26430`, texto blanco `#FFFFFF` en negrita, borde `2px solid #0F172A` y sombra `4px 4px 0px #0F172A`.
+   - **Pie de Tarjeta ("Conexión protegida..."):** Texto monoespaciado pequeño con ícono de candado en azul oscuro `#1E3A8A`.
+
+---
+
+## 5. Header y Footer de la Aplicación
+
+Al rediseñar el shell compartido en `src/app/App.tsx`, conserva la navegación y el enlace accesible de salto al contenido, pero haz que el encabezado y el pie de página tengan una presencia visual coherente con el resto de la interfaz:
+
+- **Header:** Fondo blanco, borde inferior sólido de `2px` en tinta y sombra dura discreta. Presenta la marca AI Trainer con un ícono naranja dentro de una insignia cuadrada, nombre en negrita y una etiqueta técnica secundaria. El estado o contexto de acceso debe aparecer como una píldora azul claro con borde y sombra.
+- **Footer:** Barra de contraste azul oscuro `#1E3A8A`, borde superior en tinta y tipografía blanca/azul claro. Destaca “Web Training Solutions” como equipo detrás de AI Trainer y muestra los integrantes “Jerson”, “Federico” y “Juan” en píldoras blancas con bordes oscuros y sombras sólidas.
+- **Dinamismo:** Añade transiciones cortas y discretas de elevación/cambio visual al hover, sin animaciones continuas. Respeta `prefers-reduced-motion` y conserva foco visible en enlaces y controles.
+- **Adaptabilidad:** Alinea el contenido con el ancho máximo de la aplicación; en móvil permite que header y footer se ajusten y envuelvan sin recortes ni scroll horizontal. Usa un layout de columna con altura mínima de viewport para mantener el footer al final cuando el contenido es corto, sin fijarlo sobre el contenido.
+- Mantén encabezado y pie semánticos, con contraste suficiente y sin convertir elementos puramente decorativos en controles interactivos.
+
+---
+
+## 6. Instrucciones de Ejecución
+
+1. Conserva intacta toda la lógica de estado, validaciones, manejo de formularios y llamadas al backend existentes en el componente.
+2. Usa **Tailwind CSS** (o CSS modular si el proyecto no usa Tailwind) configurando los valores arbitrarios exactos (ej. `border-2 border-[#0F172A] shadow-[6px_6px_0px_#0F172A]`).
+3. Asegúrate de que el diseño sea **100% responsivo**: en pantallas móviles (`< 768px`), apila ambas columnas limpiamente reduciendo las sombras de `8px` a `4px` para evitar desbordamientos horizontales.

@@ -1,9 +1,9 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-atento-primary: #0a1734;
-  --color-atento-secondary: #256296;
-  --color-atento-accent: #88d2f8;
+  --color-atento-primary: #0f172a;
+  --color-atento-secondary: #1e3a8a;
+  --color-atento-accent: #dbeafe;
   --color-atento-complementary: #3b2447;
 
   --color-surface: #ffffff;
