@@ -260,8 +260,10 @@ automáticas quedan pendientes de una versión compatible.
 
 ## Integración local pendiente
 
-Vite reenvía `/api` a `http://localhost:3000`, sin alterar rutas ni reescribir el
-Origin. **El proxy no resuelve la validación de Origin.**
+Vite reenvía `/api` a `http://127.0.0.1:3000`, sin alterar rutas ni reescribir el
+Origin (`changeOrigin: false`). Esa dirección es el destino interno del proxy,
+no el origen que se abre en el navegador. **El proxy no resuelve la validación de
+Origin.**
 
 El backend debe tener `APP_URL=http://localhost:5173`, cambio que requiere
 coordinación y aprobación en su repositorio. Este frontend no cambia esa
@@ -274,6 +276,99 @@ pero **nunca para `/api` ni sus errores**.
 
 No hacen falta variables de entorno en esta fase. Las variables `VITE_*` son
 públicas: nunca deben contener secretos.
+
+## Despliegue del frontend en Vercel
+
+`vercel.json` configura exclusivamente este frontend:
+
+- Framework Vite, instalación `npm ci`, build `npm run build` y salida `dist`.
+- Rewrite externa de `/api/:path*` hacia
+  `https://ai-trainer-backend-gray.vercel.app/api/:path*`, y regla explícita
+  para `/api`. Una regla adicional `/api/(.*)` conserva también las rutas con
+  barra final, como `/api/` y `/api/auth/me/`, en el backend en vez de depender
+  de la normalización de barras del hosting. No crea endpoints.
+  El dominio remoto es configuración pública, no un secreto.
+- Fallback SPA a `/index.html` que excluye `/api`, `/api/*` y `/assets/*`.
+  Las respuestas de error del backend no deben transformarse en HTML; los
+  archivos generados se sirven como estáticos y los assets inexistentes no
+  devuelven la SPA.
+- `Cache-Control: private, no-store` en `/api` y `/api/*` y desactivación de caché
+  de rewrites externas con `x-vercel-enable-rewrite-caching: 0`, según la
+  documentación de Vercel. No se habilita caché para sesión o CSRF.
+
+El navegador continúa llamando a rutas **relativas** `/api/...`. Es Vercel quien
+reenvía esas solicitudes del lado del servidor; no se introduce una URL remota en
+Fetch ni CORS entre los dos dominios desde el navegador. No se modifican Origin,
+cookies, SameSite ni las protecciones del backend.
+
+El proxy local de `vite.config.ts` sigue siendo independiente y apunta al backend
+local. `npm run preview` tampoco emula las rewrites de Vercel. Para probarlas es
+necesario un despliegue Vercel; subir `dist/` a GitHub Pages no aplica estas reglas.
+
+### Pasos en el panel
+
+1. Revisar y subir estos cambios al repositorio GitHub del **frontend**.
+2. En Vercel: **Add New → Project**, importar ese repositorio como proyecto
+   separado del backend.
+3. Seleccionar la carpeta que contiene `package.json` y `vercel.json` como
+   **Root Directory**. Comprobar preset **Vite**, Node.js **24.x**, instalación
+   `npm ci`, build `npm run build` y salida `dist`.
+4. No añadir claves Supabase, PostgreSQL ni variables `VITE_*` para este proxy.
+5. Pulsar **Deploy** y copiar el origen HTTPS público y estable del frontend.
+
+### Coordinación con el backend
+
+Una vez conocido el dominio real del frontend, configurar en el proyecto
+**backend** de Vercel:
+
+```text
+APP_URL=https://DOMINIO-REAL-DEL-FRONTEND
+```
+
+Es un ejemplo, no un dominio ya asignado. Debe ser el origen exacto del frontend,
+sin `/login`, `/api/health`, barra final, query ni fragmento. No usar el dominio
+del backend como APP_URL.
+
+Después, **hacer redeploy del backend** para que use el nuevo valor. Este
+repositorio no realiza ese cambio. Si local y producción necesitan distintos
+orígenes, configurar sus entornos por separado; no ampliar la lista de orígenes
+ni añadir comodines como atajo. Los dominios de preview tampoco quedan
+autorizados automáticamente por el dominio estable.
+
+### Comprobar conectividad sin confundirla con autenticación
+
+1. Abrir `https://DOMINIO-REAL-DEL-FRONTEND/api/health` y comprobar HTTP 200,
+   contenido JSON y el contrato:
+
+   ```json
+   {
+     "success": true,
+     "data": { "status": "ok" },
+     "message": "Backend operativo"
+   }
+   ```
+
+   Esa prueba debe hacerse **a través del frontend**, no solo del dominio remoto.
+   En DevTools, verificar que no se redirige el navegador al backend.
+
+2. Abrir `/login` y `/welcome` directamente y recargar: debe cargar React, no un
+   404 de hosting. Un `/api/no-existe` debe conservar el error de la API, no
+   responder con `index.html`.
+3. Según el estado comunicado del backend, en producción `/api/auth/*` devuelve
+   **503 / `AUTH_NOT_READY`**. La interfaz ya presenta “La autenticación no está
+   habilitada en este entorno” sin simular acceso ni realizar reintentos de login.
+4. Cuando el backend habilite oficialmente la autenticación, se deberá verificar
+   además el Origin recibido, el recorrido de cookies `Set-Cookie`, sus atributos
+   y el ciclo CSRF completo a través del proxy. Un health correcto no prueba
+   estas condiciones. No quitar el bloqueo desde este repositorio.
+
+Las pruebas de `src/test/vercel-config.test.ts` verifican la configuración y
+la exclusión del fallback, sin solicitudes remotas. No ejecutan el motor de
+Vercel ni sustituyen la prueba del despliegue. Todavía no se ha comprobado health
+a través del frontend porque no se ha facilitado su dominio público.
+Además, se verificó la transformación de reglas, destinos y cabeceras con
+`@vercel/routing-utils` 6.6.1, como herramienta temporal sin añadir dependencias
+al proyecto. Esa validación tampoco equivale a un despliegue real.
 
 ## Límites de seguridad y siguiente alcance
 
@@ -350,3 +445,5 @@ sistema. Quedan pendientes las verificaciones visuales a 320 px, 375 px,
 - [Prettier y ESLint](https://prettier.io/docs/integrating-with-linters)
 - [Zod](https://zod.dev/basics)
 - [MSW en Node](https://mswjs.io/docs/integrations/node/)
+- [Vite en Vercel](https://vercel.com/docs/frameworks/frontend/vite)
+- [Rewrites externas y caché en Vercel](https://vercel.com/docs/routing/rewrites)
