@@ -25,27 +25,27 @@ export function App() {
       >
         Saltar al contenido
       </a>
-      <header className="relative z-10 shrink-0 border-b-2 border-[#0F172A] bg-white shadow-[0px_3px_0px_#0F172A]">
-        <div className="mx-auto flex min-h-[4.5rem] max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-3 sm:px-6">
+      <header className="relative z-10 shrink-0 border-b-2 border-atento-primary bg-white shadow-[0px_3px_0px_#0F172A]">
+        <div className="mx-auto flex min-h-18 max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-3 sm:px-6">
           <Link
             to="/"
             aria-label="AI Trainer, inicio"
             className="group inline-flex items-center gap-3 rounded-xl"
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-lg border-2 border-[#0F172A] bg-[#F26430] text-white shadow-[3px_3px_0px_#0F172A] transition-transform duration-150 group-hover:-translate-y-0.5">
+            <span className="flex h-10 w-10 items-center justify-center rounded-lg border-2 border-atento-primary bg-[#F26430] text-white shadow-[3px_3px_0px_#0F172A] transition-transform duration-150 group-hover:-translate-y-0.5">
               <Bot className="h-5 w-5" aria-hidden />
             </span>
             <span className="flex flex-col">
-              <span className="text-lg font-black leading-tight tracking-[-0.03em] text-[#0F172A]">
+              <span className="text-lg font-black leading-tight tracking-[-0.03em] text-atento-primary">
                 AI Trainer
               </span>
-              <span className="font-mono text-[9px] font-bold uppercase tracking-[0.12em] text-[#1E3A8A]">
+              <span className="font-mono text-[9px] font-bold uppercase tracking-[0.12em] text-atento-secondary">
                 Entrenamiento inteligente
               </span>
             </span>
           </Link>
-          <span className="inline-flex items-center gap-2 rounded-full border-2 border-[#0F172A] bg-[#DBEAFE] px-3 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-[#1E3A8A] shadow-[2px_2px_0px_#0F172A] sm:px-4 sm:text-xs">
-            <span className="h-2.5 w-2.5 rounded-full border border-[#0F172A] bg-[#F26430]" />
+          <span className="inline-flex items-center gap-2 rounded-full border-2 border-atento-primary bg-atento-accent px-3 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-atento-secondary shadow-[2px_2px_0px_#0F172A] sm:px-4 sm:text-xs">
+            <span className="h-2.5 w-2.5 rounded-full border border-atento-primary bg-[#F26430]" />
             Plataforma en proceso de desarrollo
           </span>
         </div>
@@ -77,10 +77,10 @@ export function App() {
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
-      <footer className="shrink-0 border-t-2 border-[#0F172A] bg-[#1E3A8A] text-white">
+      <footer className="shrink-0 border-t-2 border-atento-primary bg-atento-secondary text-white">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-5 py-6 sm:px-6 md:flex-row md:items-center md:justify-between md:gap-8">
           <div className="flex items-start gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border-2 border-[#0F172A] bg-[#F26430] text-white shadow-[3px_3px_0px_#0F172A]">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border-2 border-atento-primary bg-[#F26430] text-white shadow-[3px_3px_0px_#0F172A]">
               <UsersRound className="h-5 w-5" aria-hidden />
             </span>
             <div>
@@ -90,7 +90,7 @@ export function App() {
               <p className="mt-1 text-lg font-black tracking-[-0.02em] sm:text-xl">
                 E-learning <span className="text-[#FDBA9A]">Solutions</span>
               </p>
-              <p className="mt-1 text-xs text-[#DBEAFE]">
+              <p className="mt-1 text-xs text-atento-accent">
                 AI Trainer · Plataforma de entrenamiento
               </p>
             </div>
@@ -107,7 +107,7 @@ export function App() {
               {['Jersson Osma', 'Federico Aldana', 'Juan Avendaño'].map((name) => (
                 <li
                   key={name}
-                  className="rounded-full border-2 border-[#0F172A] bg-white px-3 py-1.5 text-sm font-bold text-[#0F172A] shadow-[2px_2px_0px_#0F172A] transition-transform duration-150 hover:-translate-y-0.5"
+                  className="rounded-full border-2 border-atento-primary bg-white px-3 py-1.5 text-sm font-bold text-atento-primary shadow-[2px_2px_0px_#0F172A] transition-transform duration-150 hover:-translate-y-0.5"
                 >
                   {name}
                 </li>
