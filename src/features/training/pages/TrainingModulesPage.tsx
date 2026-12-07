@@ -184,8 +184,8 @@ export function TrainingModulesPage() {
   }
 
   return (
-    <div className="w-full">
-      <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
+    <div className="flex min-h-0 w-full flex-1 flex-col">
+      <header className="mb-4 flex shrink-0 flex-wrap items-end justify-between gap-4">
         <div>
           <p className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-[#F26430]">
             APRENDIZAJE CONTINUO
@@ -222,8 +222,8 @@ export function TrainingModulesPage() {
         </div>
       )}
 
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(16rem,0.65fr)_minmax(0,1.6fr)]">
-        <aside className="rounded-2xl border-2 border-atento-primary bg-white p-5 shadow-[5px_5px_0px_#0F172A]">
+      <div className="grid min-h-0 flex-1 items-stretch gap-4 xl:grid-cols-[minmax(18rem,0.68fr)_minmax(0,1.8fr)]">
+        <aside className="flex min-h-0 flex-col rounded-2xl border-2 border-atento-primary bg-white p-5 shadow-[5px_5px_0px_#0F172A] xl:overflow-y-auto">
           <div className="mb-4 flex items-center justify-between gap-2">
             <div>
               <h2 className="text-lg font-black">Manuales publicados</h2>
@@ -249,7 +249,7 @@ export function TrainingModulesPage() {
               </p>
             </div>
           ) : (
-            <ul className="space-y-2">
+            <ul className="space-y-2 xl:min-h-0 xl:flex-1 xl:overflow-y-auto xl:pr-1">
               {documents.map((document) => (
                 <li key={document.id}>
                   <button
@@ -277,7 +277,7 @@ export function TrainingModulesPage() {
           )}
         </aside>
 
-        <main className="min-w-0">
+        <main className="min-w-0 xl:min-h-0 xl:overflow-y-auto xl:overscroll-contain xl:pr-2">
           {!curriculum ? (
             <section className="flex min-h-72 flex-col items-center justify-center rounded-2xl border-2 border-atento-primary bg-white p-6 text-center shadow-[5px_5px_0px_#0F172A]">
               {busy || loading ? (
@@ -298,7 +298,7 @@ export function TrainingModulesPage() {
               </h2>
             </section>
           ) : (
-            <div className="space-y-5">
+            <div className="space-y-4">
               <section className="rounded-2xl border-2 border-atento-primary bg-[#F26430] p-5 text-white shadow-[5px_5px_0px_#0F172A]">
                 <p className="font-mono text-[10px] font-bold uppercase tracking-[0.12em]">
                   {curriculum.document.campaign}
@@ -310,21 +310,46 @@ export function TrainingModulesPage() {
                   {curriculum.document.description ||
                     'Recorrido pedagógico a partir del manual de formación.'}
                 </p>
-                <div className="mt-4 flex flex-wrap gap-2">
+                <div className="mt-4 grid gap-2 sm:grid-cols-2 2xl:grid-cols-3">
                   {curriculum.lessons.map((lesson, index) => (
                     <button
                       key={lesson.id}
                       type="button"
                       onClick={() => setLessonIndex(index)}
                       aria-current={lessonIndex === index ? 'step' : undefined}
-                      className={`flex h-9 min-w-9 items-center justify-center rounded-lg border-2 px-2 font-mono text-xs font-bold ${
+                      className={`min-h-24 rounded-xl border-2 p-3 text-left shadow-[2px_2px_0px_#0F172A] transition hover:-translate-y-0.5 hover:shadow-[3px_3px_0px_#0F172A] ${
                         lessonIndex === index
-                          ? 'border-white bg-white text-[#F26430]'
-                          : 'border-white/70 bg-transparent text-white hover:bg-white/15'
+                          ? 'border-atento-primary bg-white text-atento-primary'
+                          : 'border-white/70 bg-white/10 text-white hover:bg-white/20'
                       }`}
                       aria-label={`Ir a lección ${index + 1}: ${lesson.title}`}
                     >
-                      {index + 1}
+                      <span className="flex items-start justify-between gap-2">
+                        <span className="font-mono text-[10px] font-black uppercase tracking-[0.08em]">
+                          Lección {String(index + 1).padStart(2, '0')}
+                        </span>
+                        <span
+                          className={`rounded-full border px-2 py-0.5 font-mono text-[9px] font-bold ${
+                            lessonIndex === index
+                              ? 'border-atento-primary bg-[#DBEAFE] text-atento-secondary'
+                              : 'border-white/70 text-white'
+                          }`}
+                        >
+                          {lesson.estimatedMinutes} min
+                        </span>
+                      </span>
+                      <span className="mt-2 block line-clamp-2 text-sm font-black">
+                        {lesson.title}
+                      </span>
+                      <span
+                        className={`mt-1 block line-clamp-2 text-xs ${
+                          lessonIndex === index
+                            ? 'text-text-secondary'
+                            : 'text-white/80'
+                        }`}
+                      >
+                        {lesson.summary}
+                      </span>
                     </button>
                   ))}
                 </div>
@@ -590,7 +615,7 @@ function QuizAssessment({
           </span>
         )}
       </div>
-      <ol className="mt-4 space-y-4">
+      <ol className="mt-4 max-h-[34rem] space-y-4 overflow-y-auto overscroll-contain pr-2">
         {quizzes.map((quiz, index) => (
           <li
             key={quiz.id}

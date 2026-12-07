@@ -298,8 +298,8 @@ function Dashboard({
       className="w-full rounded-2xl border-2 border-atento-primary bg-white p-3 shadow-[4px_4px_0px_#0F172A] sm:p-5 lg:shadow-[8px_8px_0px_#0F172A]"
     >
       <div className="grid gap-4 lg:grid-cols-[15rem_minmax(0,1fr)]">
-        <aside className="flex min-w-0 flex-col rounded-xl border-2 border-atento-primary bg-[#F4F7FB] p-3 sm:p-4">
-          <div className="flex items-center gap-3 border-b-2 border-dashed border-[#CBD5E1] pb-4">
+        <aside className="flex min-w-0 flex-col rounded-xl border-2 border-atento-primary bg-atento-secondary p-3 text-white shadow-[4px_4px_0px_#0F172A] sm:p-4">
+          <div className="flex items-center gap-3 border-b-2 border-dashed border-white/30 pb-4">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border-2 border-atento-primary bg-[#F26430] text-white shadow-[3px_3px_0px_#0F172A]">
               <Sparkles className="h-5 w-5" aria-hidden />
             </span>
@@ -307,7 +307,7 @@ function Dashboard({
               <span className="block text-lg font-black tracking-[-0.03em]">
                 AI Trainer
               </span>
-              <span className="font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-text-secondary">
+              <span className="font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-[#DBEAFE]">
                 Espacio de trabajo
               </span>
             </span>
@@ -318,7 +318,7 @@ function Dashboard({
               {firstName.charAt(0)}
             </span>
             <span className="min-w-0">
-              <span className="block truncate text-sm font-bold">
+              <span className="block truncate text-sm font-bold text-atento-primary">
                 {firstName}
               </span>
               <span className="block truncate font-mono text-[10px] text-text-secondary">
@@ -327,7 +327,7 @@ function Dashboard({
             </span>
           </div>
 
-          <p className="mb-2 mt-5 px-2 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-text-secondary">
+          <p className="mb-2 mt-5 px-2 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#DBEAFE]">
             Menú principal
           </p>
           <nav
@@ -344,8 +344,8 @@ function Dashboard({
                   onClick={() => onSectionChange(id)}
                   className={`inline-flex min-h-11 shrink-0 items-center gap-3 rounded-lg border-2 px-3 text-left text-sm font-bold transition duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-atento-secondary lg:w-full ${
                     isActive
-                      ? 'border-atento-primary bg-[#1E3A8A] text-white shadow-[3px_3px_0px_#0F172A]'
-                      : 'border-transparent bg-transparent text-atento-primary hover:border-atento-primary hover:bg-white hover:shadow-[2px_2px_0px_#0F172A]'
+                      ? 'border-white bg-white text-atento-secondary shadow-[3px_3px_0px_#0F172A]'
+                      : 'border-transparent bg-transparent text-white hover:border-white/60 hover:bg-white/10 hover:shadow-[2px_2px_0px_#0F172A]'
                   }`}
                 >
                   <Icon className="h-4 w-4 shrink-0" aria-hidden />
@@ -357,7 +357,7 @@ function Dashboard({
           {role === 'asesor' ? (
             <Link
               to="/training/modules"
-              className="mt-2 inline-flex min-h-11 items-center gap-3 rounded-lg border-2 border-atento-primary bg-[#F26430] px-3 text-sm font-bold text-white shadow-[3px_3px_0px_#0F172A] transition hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_#0F172A]"
+              className="mt-2 inline-flex min-h-11 items-center gap-3 rounded-lg border-2 border-white bg-[#F26430] px-3 text-sm font-bold text-white shadow-[3px_3px_0px_#0F172A] transition hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_#0F172A]"
             >
               <GraduationCap className="h-4 w-4" aria-hidden />
               Mis Módulos de Formación
@@ -365,18 +365,18 @@ function Dashboard({
           ) : role === 'admin' || role === 'formador' ? (
             <Link
               to="/training/materials"
-              className="mt-2 inline-flex min-h-11 items-center gap-3 rounded-lg border-2 border-atento-primary bg-[#F26430] px-3 text-sm font-bold text-white shadow-[3px_3px_0px_#0F172A] transition hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_#0F172A]"
+              className="mt-2 inline-flex min-h-11 items-center gap-3 rounded-lg border-2 border-white bg-[#F26430] px-3 text-sm font-bold text-white shadow-[3px_3px_0px_#0F172A] transition hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_#0F172A]"
             >
               <BookOpen className="h-4 w-4" aria-hidden />
               Gestión de Material Formativo
             </Link>
           ) : null}
 
-          <div className="mt-auto hidden rounded-lg border-2 border-atento-primary bg-[#DBEAFE] p-3 lg:block">
-            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-atento-secondary">
+          <div className="mt-auto hidden rounded-lg border-2 border-white/70 bg-white/10 p-3 text-white lg:block">
+            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-[#BFDBFE]">
               Prototipo visual
             </p>
-            <p className="mt-1 text-xs leading-relaxed text-atento-primary">
+            <p className="mt-1 text-xs leading-relaxed text-white">
               Contenido de demostración. Las funciones de negocio se conectarán
               después.
             </p>

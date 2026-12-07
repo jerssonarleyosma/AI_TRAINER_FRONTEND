@@ -120,7 +120,7 @@ function LoginForm() {
   }
 
   return (
-    <div className="flex w-full flex-1 items-center bg-[#F4F7FB] bg-[linear-gradient(to_right,#DCE5F2_1px,transparent_1px),linear-gradient(to_bottom,#DCE5F2_1px,transparent_1px)] bg-size-[28px_28px] px-5 py-8 sm:px-8 sm:py-10 lg:px-10 lg:py-12">
+    <div className="flex w-full flex-1 items-center px-5 py-8 sm:px-8 sm:py-10 lg:px-10 lg:py-12">
       <div className="mx-auto grid w-full max-w-6xl items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:gap-16">
         <section
           aria-labelledby="login-title"

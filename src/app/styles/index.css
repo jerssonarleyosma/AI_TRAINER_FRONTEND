@@ -22,8 +22,24 @@
   }
 
   button:not(:disabled),
-  a {
+  a,
+  select,
+  label[for],
+  label:has(input[type='checkbox']),
+  label:has(input[type='radio']),
+  input[type='checkbox'],
+  input[type='radio'],
+  summary,
+  [role='button'] {
     touch-action: manipulation;
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  input:disabled,
+  textarea:disabled {
+    cursor: not-allowed;
   }
 
   :focus-visible {

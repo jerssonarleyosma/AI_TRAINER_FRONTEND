@@ -6,6 +6,7 @@ import {
   Routes,
   useLocation,
 } from 'react-router';
+import { ChevronRight, House } from 'lucide-react';
 import { RequireSession } from '../features/auth/components/RequireSession';
 import { LoginPage } from '../features/auth/pages/LoginPage';
 import { SessionProvider } from '../features/auth/session/SessionProvider';
@@ -17,10 +18,23 @@ import { RouteFocus } from './router/RouteFocus';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 export function App() {
-  const isLoginRoute = useLocation().pathname === '/login';
+  const { pathname } = useLocation();
+  const isLoginRoute = pathname === '/login';
+  const isTrainingRoute =
+    pathname === '/training/materials' || pathname === '/training/modules';
+  const breadcrumbLabel =
+    pathname === '/training/materials'
+      ? 'Gestión de Material Formativo'
+      : 'Mis Módulos de Formación';
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div
+      className={
+        isTrainingRoute
+          ? 'flex min-h-0 flex-col xl:fixed xl:inset-0 xl:h-dvh xl:overflow-hidden'
+          : 'flex min-h-screen flex-col'
+      }
+    >
       <a
         className="sr-only z-50 rounded bg-surface p-3 text-atento-secondary focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
         href="#main-content"
@@ -28,7 +42,7 @@ export function App() {
         Saltar al contenido
       </a>
       <header className="relative z-10 shrink-0 border-b-2 border-atento-primary bg-white shadow-[0px_3px_0px_#0F172A]">
-        <div className="mx-auto flex min-h-18 max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-3 sm:px-6">
+        <div className="mx-auto flex min-h-18 w-[80%] max-w-none flex-wrap items-center justify-between gap-3 px-1 py-3">
           <Link
             to="/"
             aria-label="AI Trainer, inicio"
@@ -58,10 +72,33 @@ export function App() {
         tabIndex={-1}
         className={
           isLoginRoute
-            ? 'flex w-full max-w-none flex-1 flex-col p-0 focus:outline-none'
-            : 'mx-auto flex w-full max-w-6xl flex-1 flex-col px-6 py-12 lg:py-16'
+            ? 'flex w-full max-w-none flex-1 flex-col bg-[#F4F7FB] bg-[linear-gradient(to_right,#DCE5F2_1px,transparent_1px),linear-gradient(to_bottom,#DCE5F2_1px,transparent_1px)] bg-size-[28px_28px] p-0 focus:outline-none'
+            : isTrainingRoute
+              ? 'mx-auto flex min-h-0 w-full px-[4%] max-w-none flex-1 flex-col bg-[#F4F7FB] bg-[linear-gradient(to_right,#DCE5F2_1px,transparent_1px),linear-gradient(to_bottom,#DCE5F2_1px,transparent_1px)] bg-size-[28px_28px] py-10 xl:overflow-hidden'
+              : 'mx-auto flex w-full max-w-none flex-1 flex-col bg-[#F4F7FB] bg-[linear-gradient(to_right,#DCE5F2_1px,transparent_1px),linear-gradient(to_bottom,#DCE5F2_1px,transparent_1px)] bg-size-[28px_28px] px-[4%] py-8 lg:py-10'
         }
       >
+        {isTrainingRoute && (
+          <nav
+            aria-label="Miga de pan"
+            className="mb-3 flex shrink-0 items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.08em]"
+          >
+            <Link
+              to="/welcome"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border-2 border-atento-primary bg-white px-2.5 text-atento-secondary shadow-[2px_2px_0px_#0F172A] transition hover:-translate-y-0.5 hover:bg-[#DBEAFE]"
+            >
+              <House className="h-3.5 w-3.5" aria-hidden />
+              Panel
+            </Link>
+            <ChevronRight className="h-4 w-4 text-text-secondary" aria-hidden />
+            <span
+              aria-current="page"
+              className="truncate rounded-lg border-2 border-atento-primary bg-[#DBEAFE] px-2.5 py-1.5 text-atento-primary shadow-[2px_2px_0px_#0F172A]"
+            >
+              {breadcrumbLabel}
+            </span>
+          </nav>
+        )}
         <Routes>
           <Route
             element={
@@ -88,7 +125,7 @@ export function App() {
         </Routes>
       </main>
       <footer className="shrink-0 border-t-2 border-atento-primary bg-atento-secondary text-white">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-5 py-6 sm:px-6 md:flex-row md:items-center md:justify-between md:gap-8">
+        <div className="mx-auto flex w-[90%] max-w-none flex-col gap-6 px-1 py-6 md:flex-row md:items-center md:justify-between md:gap-8">
           <div className="flex items-start gap-3">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border-2 border-atento-primary bg-[#F26430] text-white shadow-[3px_3px_0px_#0F172A]">
               <UsersRound className="h-5 w-5" aria-hidden />
@@ -114,14 +151,16 @@ export function App() {
               className="flex flex-wrap gap-2"
               aria-label="Integrantes del equipo"
             >
-              {['Jersson Osma', 'Federico Aldana', 'Juan Avendaño'].map((name) => (
-                <li
-                  key={name}
-                  className="rounded-full border-2 border-atento-primary bg-white px-3 py-1.5 text-sm font-bold text-atento-primary shadow-[2px_2px_0px_#0F172A] transition-transform duration-150 hover:-translate-y-0.5"
-                >
-                  {name}
-                </li>
-              ))}
+              {['Jersson Osma', 'Federico Aldana', 'Juan Avendaño'].map(
+                (name) => (
+                  <li
+                    key={name}
+                    className="rounded-full border-2 border-atento-primary bg-white px-3 py-1.5 text-sm font-bold text-atento-primary shadow-[2px_2px_0px_#0F172A] transition-transform duration-150 hover:-translate-y-0.5"
+                  >
+                    {name}
+                  </li>
+                ),
+              )}
             </ul>
           </div>
         </div>

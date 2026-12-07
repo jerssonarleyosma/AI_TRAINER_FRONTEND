@@ -149,6 +149,68 @@ describe('Navegación y autenticación', () => {
     },
   );
 
+  it('muestra la miga de pan y el canvas ancho en gestión de materiales', async () => {
+    server.use(
+      http.get(`${testOrigin}/api/auth/me`, () =>
+        HttpResponse.json({
+          ...testUserResponse,
+          data: {
+            user: {
+              ...testUserResponse.data.user,
+              roles: ['admin'],
+            },
+          },
+        }),
+      ),
+      http.get(`${testOrigin}/api/training/documents`, () =>
+        HttpResponse.json({
+          success: true,
+          data: {
+            documents: [
+              {
+                id: '00000000-0000-4000-8000-000000000003',
+                title: 'Manual de prueba',
+                description: null,
+                campaign: 'Onboarding',
+                fileName: 'manual.pdf',
+                mimeType: 'application/pdf',
+                fileSize: 1024,
+                status: 'uploaded',
+                errorMessage: null,
+                createdBy: '00000000-0000-4000-8000-000000000002',
+                createdAt: '2026-12-07T10:00:00Z',
+                updatedAt: '2026-12-07T10:00:00Z',
+              },
+            ],
+          },
+          message: 'Material formativo',
+        }),
+      ),
+    );
+    renderApp('/training/materials');
+
+    expect(
+      await screen.findByRole('navigation', { name: 'Miga de pan' }),
+    ).toBeVisible();
+    expect(screen.getByRole('link', { name: /Panel/ })).toHaveAttribute(
+      'href',
+      '/welcome',
+    );
+    expect(
+      screen.getByRole('heading', { name: 'Gestión de Material Formativo' }),
+    ).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Materiales' })).toBeVisible();
+    expect(
+      await screen.findByRole('button', { name: /Manual de prueba/ }),
+    ).toBeVisible();
+    expect(screen.getByRole('main')).toHaveClass('w-full', 'px-[4%]');
+    expect(screen.getByRole('main').parentElement).toHaveClass(
+      'xl:fixed',
+      'xl:h-dvh',
+      'xl:overflow-hidden',
+    );
+  });
+
   it('no inventa un panel si el usuario no tiene un rol de aplicación', async () => {
     server.use(
       http.get(`${testOrigin}/api/auth/me`, () =>

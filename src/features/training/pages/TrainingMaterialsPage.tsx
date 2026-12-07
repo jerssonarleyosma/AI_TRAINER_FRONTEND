@@ -261,8 +261,8 @@ export function TrainingMaterialsPage() {
   }
 
   return (
-    <div className="w-full">
-      <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
+    <div className="flex min-h-0 w-full flex-1 flex-col">
+      <header className="mb-4 flex shrink-0 flex-wrap items-end justify-between gap-4">
         <div>
           <p className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-[#F26430]">
             INGESTA PEDAGÓGICA CON IA
@@ -299,11 +299,11 @@ export function TrainingMaterialsPage() {
         </div>
       )}
 
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(18rem,0.8fr)_minmax(0,1.4fr)]">
-        <div className="space-y-5">
+      <div className="grid min-h-0 flex-1 items-stretch gap-4 xl:grid-cols-[minmax(19rem,0.82fr)_minmax(0,1.8fr)]">
+        <div className="flex min-h-0 flex-col gap-4 xl:overflow-y-auto xl:pr-2">
           <form
             onSubmit={(event) => void handleUpload(event)}
-            className="rounded-2xl border-2 border-atento-primary bg-white p-5 shadow-[5px_5px_0px_#0F172A]"
+            className="shrink-0 rounded-2xl border-2 border-atento-primary bg-white p-5 shadow-[5px_5px_0px_#0F172A]"
           >
             <div className="flex items-center gap-3">
               <span className="flex h-10 w-10 items-center justify-center rounded-lg border-2 border-atento-primary bg-[#F26430] text-white shadow-[2px_2px_0px_#0F172A]">
@@ -428,66 +428,11 @@ export function TrainingMaterialsPage() {
               </button>
             </div>
           </form>
-
-          <section className="rounded-2xl border-2 border-atento-primary bg-white p-5 shadow-[5px_5px_0px_#0F172A]">
-            <div className="mb-4 flex items-center justify-between gap-3">
-              <div>
-                <h2 className="text-lg font-black">Materiales</h2>
-                <p className="text-xs text-text-secondary">
-                  Visibles según tu rol
-                </p>
-              </div>
-              {loading && (
-                <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden />
-              )}
-            </div>
-            {documents.length === 0 && !loading ? (
-              <p className="rounded-lg border-2 border-dashed border-[#CBD5E1] bg-[#F4F7FB] p-4 text-sm text-text-secondary">
-                Aún no hay documentos en esta campaña.
-              </p>
-            ) : (
-              <ul className="space-y-2">
-                {documents.map((document) => (
-                  <li key={document.id}>
-                    <button
-                      type="button"
-                      onClick={() => void selectDocument(document)}
-                      className={`w-full rounded-xl border-2 p-3 text-left transition ${
-                        selectedDocument?.id === document.id
-                          ? 'border-atento-primary bg-[#EFF6FF] shadow-[3px_3px_0px_#0F172A]'
-                          : 'border-[#CBD5E1] bg-white hover:border-atento-primary'
-                      }`}
-                    >
-                      <span className="flex items-start justify-between gap-2">
-                        <span className="min-w-0">
-                          <span className="block truncate text-sm font-bold">
-                            {document.title}
-                          </span>
-                          <span className="mt-1 block truncate text-xs text-text-secondary">
-                            {document.campaign} · {document.fileName}
-                          </span>
-                        </span>
-                        <FileText
-                          className="h-4 w-4 shrink-0 text-atento-secondary"
-                          aria-hidden
-                        />
-                      </span>
-                      <span
-                        className={`mt-2 inline-flex rounded-full border border-atento-primary px-2 py-0.5 font-mono text-[9px] font-bold uppercase ${statusStyle(document.status)}`}
-                      >
-                        {statusLabels[document.status]}
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
         </div>
 
-        <section className="min-w-0 rounded-2xl border-2 border-atento-primary bg-white p-5 shadow-[5px_5px_0px_#0F172A] sm:p-6">
+        <section className="flex min-w-0 flex-col rounded-2xl border-2 border-atento-primary bg-white p-5 shadow-[5px_5px_0px_#0F172A] sm:p-6 xl:min-h-0 xl:overflow-y-auto xl:overscroll-contain">
           {!selectedDocument ? (
-            <div className="flex min-h-72 flex-col items-center justify-center text-center">
+            <div className="flex shrink-0 flex-col items-center justify-center py-5 text-center">
               <span className="flex h-14 w-14 items-center justify-center rounded-xl border-2 border-atento-primary bg-[#DBEAFE] text-atento-secondary shadow-[3px_3px_0px_#0F172A]">
                 <BookOpen className="h-6 w-6" aria-hidden />
               </span>
@@ -497,9 +442,16 @@ export function TrainingMaterialsPage() {
                 estructura de lecciones.
               </p>
             </div>
-          ) : (
+          ) : null}
+          <MaterialSelector
+            documents={documents}
+            selectedDocument={selectedDocument}
+            loading={loading}
+            onSelect={(document) => void selectDocument(document)}
+          />
+          {selectedDocument ? (
             <>
-              <div className="flex flex-wrap items-start justify-between gap-3 border-b-2 border-dashed border-[#CBD5E1] pb-4">
+              <div className="flex flex-wrap items-start justify-between gap-3 border-b-2 border-dashed border-[#CBD5E1] py-6">
                 <div>
                   <p className="font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-[#F26430]">
                     {selectedDocument.campaign} ·{' '}
@@ -565,6 +517,7 @@ export function TrainingMaterialsPage() {
                 )}
               {curriculum && (
                 <CurriculumReview
+                  key={selectedDocument.id}
                   curriculum={curriculum}
                   editable={selectedDocument.status === 'ready'}
                   saving={busy}
@@ -573,10 +526,91 @@ export function TrainingMaterialsPage() {
                 />
               )}
             </>
-          )}
+          ) : null}
         </section>
       </div>
     </div>
+  );
+}
+
+function MaterialSelector({
+  documents,
+  selectedDocument,
+  loading,
+  onSelect,
+}: {
+  documents: TrainingDocument[];
+  selectedDocument: TrainingDocument | null;
+  loading: boolean;
+  onSelect: (document: TrainingDocument) => void;
+}) {
+  return (
+    <section
+      aria-labelledby="materials-list-title"
+      className="shrink-0 rounded-xl border-2 border-atento-primary bg-[#F4F7FB] p-4 shadow-[3px_3px_0px_#0F172A]"
+    >
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <div>
+          <h3 id="materials-list-title" className="text-lg font-black">
+            Materiales
+          </h3>
+          <p className="text-xs text-text-secondary">
+            Selecciona un documento para revisarlo o procesarlo.
+          </p>
+        </div>
+        {loading && (
+          <LoaderCircle
+            className="h-4 w-4 shrink-0 animate-spin text-atento-secondary"
+            aria-label="Cargando materiales"
+          />
+        )}
+      </div>
+      {documents.length === 0 && !loading ? (
+        <p className="rounded-lg border-2 border-dashed border-[#CBD5E1] bg-white p-3 text-sm text-text-secondary">
+          Aún no hay documentos. Carga uno desde el formulario de la izquierda.
+        </p>
+      ) : (
+        <ul className="grid max-h-48 gap-2 overflow-y-auto overscroll-contain pr-1 sm:grid-cols-2 2xl:grid-cols-3">
+          {documents.map((document) => {
+            const isSelected = selectedDocument?.id === document.id;
+            return (
+              <li key={document.id}>
+                <button
+                  type="button"
+                  aria-current={isSelected ? 'true' : undefined}
+                  onClick={() => onSelect(document)}
+                  className={`h-full w-full rounded-xl border-2 p-3 text-left transition hover:-translate-y-0.5 hover:shadow-[3px_3px_0px_#0F172A] ${
+                    isSelected
+                      ? 'border-atento-primary bg-[#DBEAFE] shadow-[3px_3px_0px_#0F172A]'
+                      : 'border-[#CBD5E1] bg-white hover:border-atento-primary'
+                  }`}
+                >
+                  <span className="flex items-start justify-between gap-2">
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-bold">
+                        {document.title}
+                      </span>
+                      <span className="mt-1 block truncate text-xs text-text-secondary">
+                        {document.campaign} · {document.fileName}
+                      </span>
+                    </span>
+                    <FileText
+                      className="h-4 w-4 shrink-0 text-atento-secondary"
+                      aria-hidden
+                    />
+                  </span>
+                  <span
+                    className={`mt-2 inline-flex rounded-full border border-atento-primary px-2 py-0.5 font-mono text-[9px] font-bold uppercase ${statusStyle(document.status)}`}
+                  >
+                    {statusLabels[document.status]}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
   );
 }
 
@@ -593,6 +627,13 @@ function CurriculumReview({
   onSave: (lesson: TrainingLesson, revision: LessonRevision) => Promise<void>;
   onSaveQuiz: (quiz: TrainingQuiz, revision: QuizRevision) => Promise<void>;
 }) {
+  const [selectedLessonId, setSelectedLessonId] = useState(
+    curriculum.lessons[0]?.id ?? '',
+  );
+  const selectedLesson =
+    curriculum.lessons.find((lesson) => lesson.id === selectedLessonId) ??
+    curriculum.lessons[0];
+
   return (
     <div className="mt-5 space-y-5">
       <div className="rounded-xl border-2 border-atento-primary bg-[#EFF6FF] p-4">
@@ -606,35 +647,90 @@ function CurriculumReview({
         </p>
       </div>
 
-      {curriculum.lessons.map((lesson) => (
+      <section aria-label="Lecciones del material">
+        <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h3 className="text-lg font-black">Lecciones generadas</h3>
+            <p className="text-xs text-text-secondary">
+              Selecciona una tarjeta para revisar su contenido.
+            </p>
+          </div>
+          <span className="rounded-full border-2 border-atento-primary bg-[#DBEAFE] px-3 py-1 font-mono text-[10px] font-bold uppercase text-atento-secondary">
+            {curriculum.lessons.length} bloques
+          </span>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
+          {curriculum.lessons.map((lesson, index) => {
+            const isSelected = selectedLesson?.id === lesson.id;
+            return (
+              <button
+                key={`${lesson.id}-${JSON.stringify(lesson)}`}
+                type="button"
+                aria-pressed={isSelected}
+                onClick={() => setSelectedLessonId(lesson.id)}
+                className={`min-h-32 rounded-xl border-2 p-4 text-left shadow-[3px_3px_0px_#0F172A] transition hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_#0F172A] ${
+                  isSelected
+                    ? 'border-atento-primary bg-[#DBEAFE]'
+                    : 'border-[#CBD5E1] bg-white hover:border-atento-primary'
+                }`}
+              >
+                <span className="flex items-start justify-between gap-2">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg border-2 border-atento-primary bg-[#F26430] font-mono text-xs font-black text-white">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <span className="rounded-full border border-atento-primary bg-white px-2 py-1 font-mono text-[9px] font-bold uppercase text-atento-secondary">
+                    {lesson.estimatedMinutes} min
+                  </span>
+                </span>
+                <span className="mt-3 block line-clamp-2 text-sm font-black text-atento-primary">
+                  {lesson.title}
+                </span>
+                <span className="mt-1 block line-clamp-2 text-xs leading-relaxed text-text-secondary">
+                  {lesson.summary}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {selectedLesson && (
         <LessonReview
-          key={`${lesson.id}-${JSON.stringify(lesson)}`}
-          lesson={lesson}
+          key={`${selectedLesson.id}-${JSON.stringify(selectedLesson)}`}
+          lesson={selectedLesson}
           editable={editable}
           saving={saving}
-          onSave={(revision) => onSave(lesson, revision)}
+          onSave={(revision) => onSave(selectedLesson, revision)}
         />
-      ))}
+      )}
 
       <section
         aria-labelledby="quiz-review-title"
         className="rounded-xl border-2 border-atento-primary bg-white p-4 shadow-[3px_3px_0px_#0F172A]"
       >
-        <h3 id="quiz-review-title" className="text-lg font-black">
-          Banco de evaluación
-        </h3>
-        <ol className="mt-3 space-y-3">
-          {curriculum.quizzes.map((quiz, index) => (
-            <QuizReview
-              key={quiz.id}
-              quiz={quiz}
-              index={index}
-              editable={editable}
-              saving={saving}
-              onSave={(revision) => onSaveQuiz(quiz, revision)}
-            />
-          ))}
-        </ol>
+        <details>
+          <summary className="flex list-none items-center justify-between gap-3 text-lg font-black">
+            <span id="quiz-review-title">Banco de evaluación</span>
+            <span className="rounded-full border-2 border-atento-primary bg-[#DBEAFE] px-3 py-1 font-mono text-[10px] font-bold uppercase text-atento-secondary">
+              {curriculum.quizzes.length} preguntas
+            </span>
+          </summary>
+          <p className="mt-2 text-sm text-text-secondary">
+            Revisa el sustento y la respuesta correcta antes de publicar.
+          </p>
+          <ol className="mt-3 max-h-[28rem] space-y-3 overflow-y-auto overscroll-contain pr-2">
+            {curriculum.quizzes.map((quiz, index) => (
+              <QuizReview
+                key={quiz.id}
+                quiz={quiz}
+                index={index}
+                editable={editable}
+                saving={saving}
+                onSave={(revision) => onSaveQuiz(quiz, revision)}
+              />
+            ))}
+          </ol>
+        </details>
       </section>
     </div>
   );
