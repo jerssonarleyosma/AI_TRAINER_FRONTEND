@@ -7,6 +7,7 @@ export const currentUserResponseSchema = successSchema(
       id: z.uuid(),
       email: z.email().max(254),
       emailConfirmedAt: z.iso.datetime({ offset: true }),
+      roles: z.array(z.string().min(1).max(50)),
     }),
   }),
 );

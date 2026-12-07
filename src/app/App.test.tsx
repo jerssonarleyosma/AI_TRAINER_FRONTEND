@@ -69,7 +69,7 @@ describe('Navegación y autenticación', () => {
       screen.queryByRole('button', { name: 'Cerrar sesión' }),
     ).not.toBeInTheDocument();
     response.resolve(HttpResponse.json(testUserResponse));
-    await screen.findByRole('heading', { name: 'Bienvenido a AI Trainer' });
+    await screen.findByRole('heading', { name: 'Vista general' });
   });
 
   it.each([
@@ -103,7 +103,7 @@ describe('Navegación y autenticación', () => {
     await user.click(
       await screen.findByRole('button', { name: 'Comprobar sesión' }),
     );
-    await screen.findByRole('heading', { name: 'Bienvenido a AI Trainer' });
+    await screen.findByRole('heading', { name: 'Vista general' });
     expect(calls).toBe(2);
   });
 
@@ -118,6 +118,51 @@ describe('Navegación y autenticación', () => {
     expect(screen.getByTestId('location')).toHaveTextContent('/welcome');
     expect(screen.getByText('test@example.com')).toBeVisible();
     expect(screen.queryByRole('form')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['admin', 'Administrador', 'Vista general', 'Gestión de usuarios'],
+    ['formador', 'Formador', 'Tus cursos', 'Comunicación efectiva'],
+    ['asesor', 'Asesor', 'Seguimiento de hoy', 'Sesión de orientación'],
+  ])(
+    'muestra el panel %s según el rol devuelto por /me',
+    async (role, roleName, title, content) => {
+      server.use(
+        http.get(`${testOrigin}/api/auth/me`, () =>
+          HttpResponse.json({
+            ...testUserResponse,
+            data: {
+              user: {
+                ...testUserResponse.data.user,
+                roles: [role],
+              },
+            },
+          }),
+        ),
+      );
+      renderApp('/welcome');
+      await screen.findByRole('heading', { name: title });
+      expect(
+        screen.getByRole('navigation', { name: `Navegación de ${roleName}` }),
+      ).toBeVisible();
+      expect(screen.getByText(content)).toBeVisible();
+    },
+  );
+
+  it('no inventa un panel si el usuario no tiene un rol de aplicación', async () => {
+    server.use(
+      http.get(`${testOrigin}/api/auth/me`, () =>
+        HttpResponse.json({
+          ...testUserResponse,
+          data: {
+            user: { ...testUserResponse.data.user, roles: ['user'] },
+          },
+        }),
+      ),
+    );
+    renderApp('/welcome');
+    await screen.findByRole('heading', { name: 'No podemos elegir tu panel' });
+    expect(screen.queryByText('Gestión de usuarios')).not.toBeInTheDocument();
   });
 
   it('valida el formulario y enfoca el primer error sin enviar POST', async () => {

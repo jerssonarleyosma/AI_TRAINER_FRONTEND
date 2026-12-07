@@ -9,6 +9,8 @@ export function RouteFocus() {
       '/': 'AI Trainer',
       '/login': 'Iniciar sesión | AI Trainer',
       '/welcome': 'Bienvenida | AI Trainer',
+      '/training/materials': 'Gestión de Material Formativo | AI Trainer',
+      '/training/modules': 'Mis Módulos de Formación | AI Trainer',
     };
     document.title = titles[pathname] ?? 'Página no encontrada | AI Trainer';
     document.getElementById('main-content')?.focus();

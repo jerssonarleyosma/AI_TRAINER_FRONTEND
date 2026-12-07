@@ -19,6 +19,7 @@ const userResponse = {
       id: '6aa013c2-c9b4-48af-84f4-0011cc22dd33',
       email: 'test@example.com',
       emailConfirmedAt: '2026-12-04T10:00:00Z',
+      roles: ['admin'],
     },
   },
   message: 'Usuario autenticado',

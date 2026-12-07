@@ -6,10 +6,11 @@ export type ApiPath = `/api/${string}`;
 export type JsonBody = Record<string, unknown>;
 
 type RequestOptions = {
-  method?: 'GET' | 'POST';
+  method?: 'GET' | 'POST' | 'PATCH';
   body?: JsonBody;
   csrfToken?: string;
   signal?: AbortSignal;
+  timeoutMs?: number;
 };
 
 export const REQUEST_TIMEOUT_MS = 15_000;
@@ -74,15 +75,15 @@ async function request<T>(
     throw new ApiError('contract');
   }
   const method = options.method ?? 'GET';
-  if (method === 'POST' && !options.csrfToken) {
+  if (method !== 'GET' && !options.csrfToken) {
     throw new ApiError('contract');
   }
-  const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
+  const timeout = AbortSignal.timeout(options.timeoutMs ?? REQUEST_TIMEOUT_MS);
   const signal = options.signal
     ? AbortSignal.any([options.signal, timeout])
     : timeout;
   const headers: Record<string, string> = { Accept: 'application/json' };
-  if (method === 'POST') {
+  if (method !== 'GET') {
     headers['Content-Type'] = 'application/json';
     headers['X-CSRF-Token'] = options.csrfToken ?? '';
   }
@@ -96,7 +97,7 @@ async function request<T>(
       redirect: 'error',
       headers,
       signal,
-      ...(method === 'POST'
+      ...(method !== 'GET'
         ? { body: JSON.stringify(options.body ?? {}) }
         : {}),
     });

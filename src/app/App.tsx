@@ -10,6 +10,8 @@ import { RequireSession } from '../features/auth/components/RequireSession';
 import { LoginPage } from '../features/auth/pages/LoginPage';
 import { SessionProvider } from '../features/auth/session/SessionProvider';
 import { WelcomePage } from '../features/welcome/WelcomePage';
+import { TrainingMaterialsPage } from '../features/training/pages/TrainingMaterialsPage';
+import { TrainingModulesPage } from '../features/training/pages/TrainingModulesPage';
 import { Bot, UsersRound } from 'lucide-react';
 import { RouteFocus } from './router/RouteFocus';
 import { NotFoundPage } from './pages/NotFoundPage';
@@ -72,6 +74,14 @@ export function App() {
             <Route path="/login" element={<LoginPage />} />
             <Route element={<RequireSession />}>
               <Route path="/welcome" element={<WelcomePage />} />
+              <Route
+                path="/training/materials"
+                element={<TrainingMaterialsPage />}
+              />
+              <Route
+                path="/training/modules"
+                element={<TrainingModulesPage />}
+              />
             </Route>
           </Route>
           <Route path="*" element={<NotFoundPage />} />

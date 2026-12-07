@@ -8,11 +8,13 @@ import { requestEmpty, requestJson, type ApiPath, type JsonBody } from './http';
 type ReadOptions = {
   signal?: AbortSignal;
   retryBusyOnce?: boolean;
+  timeoutMs?: number;
 };
 
 type WriteOptions = {
   signal?: AbortSignal;
   expectedStatus?: 200 | 201;
+  timeoutMs?: number;
   // Solo activar cuando el contrato confirme rechazo ANTES de ejecutar la acción.
   retryCsrfOnce?: boolean;
 };
@@ -115,6 +117,27 @@ export function createApiClient() {
           body,
           csrfToken,
           ...(options.signal ? { signal: options.signal } : {}),
+          ...(options.timeoutMs ? { timeoutMs: options.timeoutMs } : {}),
+          expectedStatus: options.expectedStatus ?? 200,
+        }),
+      options,
+    );
+  }
+
+  function patch<T>(
+    path: ApiPath,
+    schema: z.ZodType<T>,
+    body: JsonBody,
+    options: WriteOptions = {},
+  ) {
+    return write(
+      (csrfToken) =>
+        requestJson(path, schema, {
+          method: 'PATCH',
+          body,
+          csrfToken,
+          ...(options.signal ? { signal: options.signal } : {}),
+          ...(options.timeoutMs ? { timeoutMs: options.timeoutMs } : {}),
           expectedStatus: options.expectedStatus ?? 200,
         }),
       options,
@@ -141,6 +164,7 @@ export function createApiClient() {
   return {
     get,
     post,
+    patch,
     postEmpty,
     prepareCsrf: csrf.getToken,
     clearCsrf,

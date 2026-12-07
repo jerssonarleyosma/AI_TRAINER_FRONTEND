@@ -227,6 +227,25 @@ describe('Transporte Fetch y contratos', () => {
     ).rejects.toMatchObject({ kind: 'http', code: null });
   });
 
+  it('muestra ayuda local para errores de configuración de IA', () => {
+    const error = new ApiError('http', {
+      status: 503,
+      code: 'AI_NOT_CONFIGURED',
+    });
+
+    expect(error.message).toContain('AI_PROVIDER, AI_API_KEY y AI_MODEL');
+    expect(error.status).toBe(503);
+  });
+
+  it('muestra ayuda local para errores de permisos del proveedor de IA', () => {
+    const error = new ApiError('http', {
+      status: 502,
+      code: 'AI_ACCESS_DENIED',
+    });
+
+    expect(error.message).toContain('Chat Completions y Embeddings');
+  });
+
   it('distingue un error de red sin conservar su causa', async () => {
     server.use(http.get(`${origin}/api/health`, () => HttpResponse.error()));
     await expect(
