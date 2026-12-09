@@ -9,6 +9,7 @@ type ReadOptions = {
   signal?: AbortSignal;
   retryBusyOnce?: boolean;
   timeoutMs?: number;
+  query?: URLSearchParams;
 };
 
 type WriteOptions = {

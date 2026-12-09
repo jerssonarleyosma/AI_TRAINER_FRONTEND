@@ -261,7 +261,7 @@ export function TrainingMaterialsPage() {
   }
 
   return (
-    <div className="flex min-h-0 w-full flex-1 flex-col">
+    <div className="training-route-page flex min-h-0 w-full flex-1 flex-col">
       <header className="mb-4 flex shrink-0 flex-wrap items-end justify-between gap-4">
         <div>
           <p className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-[#F26430]">
@@ -432,12 +432,12 @@ export function TrainingMaterialsPage() {
 
         <section className="flex min-w-0 flex-col rounded-2xl border-2 border-atento-primary bg-white p-5 shadow-[5px_5px_0px_#0F172A] sm:p-6 xl:min-h-0 xl:overflow-y-auto xl:overscroll-contain">
           {!selectedDocument ? (
-            <div className="flex shrink-0 flex-col items-center justify-center py-5 text-center">
-              <span className="flex h-14 w-14 items-center justify-center rounded-xl border-2 border-atento-primary bg-[#DBEAFE] text-atento-secondary shadow-[3px_3px_0px_#0F172A]">
+            <div className="flex items-center gap-3 flex-wrap">
+              <span className="flex h-14 w-14 items-center justify-center rounded-xl border-2 border-atento-primary bg-[#F26430] text-white shadow-[3px_3px_0px_#0F172A]">
                 <BookOpen className="h-6 w-6" aria-hidden />
               </span>
-              <h2 className="mt-4 text-xl font-black">Revisión pedagógica</h2>
-              <p className="mt-2 max-w-md text-sm text-text-secondary">
+              <h2 className="text-3xl font-black">Revisión pedagógica</h2>
+              <p className="w-full text-sm text-text-secondary">
                 Selecciona un material o carga uno nuevo para generar su
                 estructura de lecciones.
               </p>
@@ -547,17 +547,9 @@ function MaterialSelector({
   return (
     <section
       aria-labelledby="materials-list-title"
-      className="shrink-0 rounded-xl border-2 border-atento-primary bg-[#F4F7FB] p-4 shadow-[3px_3px_0px_#0F172A]"
+      className="shrink-0 rounded-xl bg-[#f6dfbf] px-4 py-2 pb-4 mt-3"
     >
       <div className="mb-3 flex items-center justify-between gap-3">
-        <div>
-          <h3 id="materials-list-title" className="text-lg font-black">
-            Materiales
-          </h3>
-          <p className="text-xs text-text-secondary">
-            Selecciona un documento para revisarlo o procesarlo.
-          </p>
-        </div>
         {loading && (
           <LoaderCircle
             className="h-4 w-4 shrink-0 animate-spin text-atento-secondary"
@@ -570,7 +562,7 @@ function MaterialSelector({
           Aún no hay documentos. Carga uno desde el formulario de la izquierda.
         </p>
       ) : (
-        <ul className="grid max-h-48 gap-2 overflow-y-auto overscroll-contain pr-1 sm:grid-cols-2 2xl:grid-cols-3">
+        <ul className="grid max-h-48 gap-2 overflow-y-auto overscroll-contain pr-1 py-1 sm:grid-cols-2 2xl:grid-cols-3">
           {documents.map((document) => {
             const isSelected = selectedDocument?.id === document.id;
             return (

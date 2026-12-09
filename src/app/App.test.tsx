@@ -20,6 +20,15 @@ function LocationProbe() {
 }
 
 function renderApp(path = '/', strict = false) {
+  server.use(
+    http.get(`${testOrigin}/api/admin/summary`, () =>
+      HttpResponse.json({
+        success: true,
+        data: { userCount: 35, documentCount: 9, sessionsToday: 6 },
+        message: 'Resumen administrativo',
+      }),
+    ),
+  );
   const content = (
     <MemoryRouter initialEntries={[path]}>
       <App />
@@ -69,7 +78,9 @@ describe('Navegación y autenticación', () => {
       screen.queryByRole('button', { name: 'Cerrar sesión' }),
     ).not.toBeInTheDocument();
     response.resolve(HttpResponse.json(testUserResponse));
-    await screen.findByRole('heading', { name: 'Vista general' });
+    await screen.findByRole('heading', {
+      name: 'Bienvenido al panel de información',
+    });
   });
 
   it.each([
@@ -103,7 +114,9 @@ describe('Navegación y autenticación', () => {
     await user.click(
       await screen.findByRole('button', { name: 'Comprobar sesión' }),
     );
-    await screen.findByRole('heading', { name: 'Vista general' });
+    await screen.findByRole('heading', {
+      name: 'Bienvenido al panel de información',
+    });
     expect(calls).toBe(2);
   });
 
@@ -121,7 +134,12 @@ describe('Navegación y autenticación', () => {
   });
 
   it.each([
-    ['admin', 'Administrador', 'Vista general', 'Gestión de usuarios'],
+    [
+      'admin',
+      'Administrador',
+      'Bienvenido al panel de información',
+      'Gestión de usuarios',
+    ],
     ['formador', 'Formador', 'Tus cursos', 'Comunicación efectiva'],
     ['asesor', 'Asesor', 'Seguimiento de hoy', 'Sesión de orientación'],
   ])(
@@ -148,6 +166,169 @@ describe('Navegación y autenticación', () => {
       expect(screen.getByText(content)).toBeVisible();
     },
   );
+
+  it('muestra conteos reales en los indicadores administrativos', async () => {
+    server.use(
+      http.get(`${testOrigin}/api/auth/me`, () =>
+        HttpResponse.json(testUserResponse),
+      ),
+    );
+    renderApp('/welcome');
+
+    expect(await screen.findByText('35')).toBeVisible();
+    expect(screen.getByText('9')).toBeVisible();
+    expect(screen.getByText('6')).toBeVisible();
+    expect(screen.getByText('Usuarios registrados')).toBeVisible();
+    expect(screen.getByText('Cuentas activas e inactivas')).toBeVisible();
+    expect(screen.getByText('Indicadores')).toBeVisible();
+  });
+
+  it('muestra tarjetas de roles y despliega los usuarios del rol elegido', async () => {
+    server.use(
+      http.get(`${testOrigin}/api/auth/me`, () =>
+        HttpResponse.json(testUserResponse),
+      ),
+      http.get(`${testOrigin}/api/admin/roles`, () =>
+        HttpResponse.json({
+          success: true,
+          data: {
+            roles: [
+              { role: 'admin', userCount: 2 },
+              { role: 'formador', userCount: 1 },
+              { role: 'asesor', userCount: 0 },
+            ],
+          },
+          message: 'Roles y cantidad de usuarios',
+        }),
+      ),
+      http.get(`${testOrigin}/api/admin/roles/:role/users`, () =>
+        HttpResponse.json({
+          success: true,
+          data: {
+            users: [
+              {
+                id: '086ad538-5ebc-4423-9fb7-abd633dba77d',
+                firstName: 'JERSSON',
+                lastName: 'OSMA',
+                avatarUrl: 'https://example.com/avatar.png',
+              },
+            ],
+          },
+          message: 'Usuarios del rol',
+        }),
+      ),
+    );
+    renderApp('/welcome');
+    const user = userEvent.setup();
+
+    await user.click(
+      await screen.findByRole('button', { name: /Usuarios y roles/ }),
+    );
+    expect(
+      await screen.findByRole('button', { name: /Administrador/ }),
+    ).toHaveTextContent('2');
+    expect(screen.getByRole('button', { name: /Formador/ })).toHaveTextContent(
+      '1',
+    );
+    expect(screen.getByRole('button', { name: /Asesor/ })).toHaveTextContent(
+      '0',
+    );
+    expect(screen.getByRole('button', { name: /Formador/ })).toHaveClass(
+      'bg-[#F26430]/30',
+      'text-slate-900',
+    );
+    expect(
+      screen.getByText(
+        'Rol básico de consulta: accede únicamente a materiales y contenidos publicados.',
+      ),
+    ).toBeVisible();
+
+    await user.click(screen.getByRole('button', { name: /Administrador/ }));
+    expect(
+      await screen.findByRole('heading', {
+        name: 'Usuarios con rol Administrador',
+      }),
+    ).toBeVisible();
+    expect(screen.getByText('JERSSON OSMA')).toBeVisible();
+    expect(
+      screen.getByRole('img', { name: 'Avatar de JERSSON OSMA' }),
+    ).toHaveAttribute('src', 'https://example.com/avatar.png');
+  });
+
+  it('abre desde Programas el módulo del material seleccionado', async () => {
+    const materials = [
+      {
+        id: '00000000-0000-4000-8000-000000000003',
+        title: 'Primer material',
+        description: null,
+        campaign: 'Onboarding',
+        fileName: 'primero.pdf',
+        mimeType: 'application/pdf',
+        fileSize: 1024,
+        status: 'published',
+        errorMessage: null,
+        createdBy: '00000000-0000-4000-8000-000000000002',
+        createdAt: '2026-12-09T10:00:00Z',
+        updatedAt: '2026-12-09T10:00:00Z',
+      },
+      {
+        id: '00000000-0000-4000-8000-000000000004',
+        title: 'Material seleccionado',
+        description: 'Contenido publicado',
+        campaign: 'Atención',
+        fileName: 'seleccionado.pdf',
+        mimeType: 'application/pdf',
+        fileSize: 2048,
+        status: 'published',
+        errorMessage: null,
+        createdBy: '00000000-0000-4000-8000-000000000002',
+        createdAt: '2026-12-09T11:00:00Z',
+        updatedAt: '2026-12-09T11:00:00Z',
+      },
+    ];
+    server.use(
+      http.get(`${testOrigin}/api/auth/me`, () =>
+        HttpResponse.json(testUserResponse),
+      ),
+      http.get(`${testOrigin}/api/training/documents`, () =>
+        HttpResponse.json({
+          success: true,
+          data: { documents: materials },
+          message: 'Material formativo',
+        }),
+      ),
+      http.get(
+        `${testOrigin}/api/training/documents/:documentId/curriculum`,
+        ({ params }) => {
+          const document = materials.find(
+            (material) => material.id === params.documentId,
+          );
+          if (!document) return HttpResponse.json({}, { status: 404 });
+          return HttpResponse.json({
+            success: true,
+            data: { document, lessons: [], quizzes: [] },
+            message: 'Currículo formativo',
+          });
+        },
+      ),
+    );
+    renderApp('/welcome');
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: /Programas/ }));
+    await user.click(
+      await screen.findByRole('link', { name: /Material seleccionado/ }),
+    );
+
+    expect(
+      await screen.findByRole('heading', {
+        name: 'Mis Módulos de Formación',
+      }),
+    ).toBeVisible();
+    expect(
+      await screen.findByRole('heading', { name: 'Material seleccionado' }),
+    ).toBeVisible();
+  });
 
   it('muestra la miga de pan y el canvas ancho en gestión de materiales', async () => {
     server.use(
@@ -199,16 +380,20 @@ describe('Navegación y autenticación', () => {
     expect(
       screen.getByRole('heading', { name: 'Gestión de Material Formativo' }),
     ).toBeVisible();
-    expect(screen.getByRole('heading', { name: 'Materiales' })).toBeVisible();
+    expect(
+      screen.getByRole('heading', { name: 'Revisión pedagógica' }),
+    ).toBeVisible();
     expect(
       await screen.findByRole('button', { name: /Manual de prueba/ }),
     ).toBeVisible();
     expect(screen.getByRole('main')).toHaveClass('w-full', 'px-[4%]');
     expect(screen.getByRole('main').parentElement).toHaveClass(
-      'xl:fixed',
-      'xl:h-dvh',
-      'xl:overflow-hidden',
+      'training-route-layout',
     );
+    expect(screen.getByRole('main')).toHaveClass('training-route-main');
+    expect(
+      screen.getByRole('main').querySelector('.training-route-page'),
+    ).toBeInTheDocument();
   });
 
   it('no inventa un panel si el usuario no tiene un rol de aplicación', async () => {

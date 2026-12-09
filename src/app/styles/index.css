@@ -52,6 +52,27 @@
   }
 }
 
+@media (min-width: 1280px) and (min-height: 800px) {
+  .training-route-layout {
+    position: fixed;
+    inset: 0;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .training-route-main {
+    min-height: 0;
+    overflow: hidden;
+  }
+}
+
+@media (max-height: 799px) {
+  .training-route-page {
+    min-height: 34rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

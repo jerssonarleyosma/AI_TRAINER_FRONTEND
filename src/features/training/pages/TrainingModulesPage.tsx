@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import {
   ArrowLeft,
   ArrowRight,
@@ -32,10 +32,14 @@ function messageFor(error: unknown): string {
 
 export function TrainingModulesPage() {
   const { state } = useSession();
+  const [searchParams] = useSearchParams();
+  const requestedDocumentId = searchParams.get('documentId');
   const userId = state.status === 'authenticated' ? state.user.id : null;
   const canStudy =
     state.status === 'authenticated' &&
-    state.user.roles.some((role) => role === 'asesor' || role === 'formador');
+    state.user.roles.some(
+      (role) => role === 'admin' || role === 'asesor' || role === 'formador',
+    );
   const [documents, setDocuments] = useState<TrainingDocument[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [curriculum, setCurriculum] = useState<TrainingCurriculum | null>(null);
@@ -64,11 +68,20 @@ export function TrainingModulesPage() {
           (document) => document.status === 'published',
         );
         setDocuments(published);
-        const firstDocument = published[0];
-        if (!firstDocument) return;
-        setSelectedId(firstDocument.id);
+        const selectedDocument = requestedDocumentId
+          ? published.find((document) => document.id === requestedDocumentId)
+          : published[0];
+        if (!selectedDocument) {
+          if (requestedDocumentId) {
+            setError(
+              'El material solicitado no está disponible o no está publicado.',
+            );
+          }
+          return;
+        }
+        setSelectedId(selectedDocument.id);
         const curriculumResponse = await trainingApi.getCurriculum(
-          firstDocument.id,
+          selectedDocument.id,
           controller.signal,
         );
         setCurriculum(curriculumResponse.data);
@@ -80,7 +93,7 @@ export function TrainingModulesPage() {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [userId, canStudy]);
+  }, [userId, canStudy, requestedDocumentId]);
 
   if (state.status !== 'authenticated') return null;
   if (!canStudy) {
@@ -88,7 +101,8 @@ export function TrainingModulesPage() {
       <section className="rounded-2xl border-2 border-atento-primary bg-white p-6 shadow-[6px_6px_0px_#0F172A]">
         <h1 className="text-2xl font-black">Acceso restringido</h1>
         <p className="mt-2 text-sm text-text-secondary">
-          Los módulos están disponibles para asesores y formadores.
+          Los módulos están disponibles para administradores, asesores y
+          formadores.
         </p>
         <Link
           className="mt-4 inline-flex font-bold text-atento-secondary underline"
@@ -184,7 +198,7 @@ export function TrainingModulesPage() {
   }
 
   return (
-    <div className="flex min-h-0 w-full flex-1 flex-col">
+    <div className="training-route-page flex min-h-0 w-full flex-1 flex-col">
       <header className="mb-4 flex shrink-0 flex-wrap items-end justify-between gap-4">
         <div>
           <p className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-[#F26430]">

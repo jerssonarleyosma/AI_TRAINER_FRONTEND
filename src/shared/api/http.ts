@@ -11,6 +11,7 @@ type RequestOptions = {
   csrfToken?: string;
   signal?: AbortSignal;
   timeoutMs?: number;
+  query?: URLSearchParams;
 };
 
 export const REQUEST_TIMEOUT_MS = 15_000;
@@ -74,6 +75,8 @@ async function request<T>(
   if (!/^\/api\/[a-z0-9/-]+$/i.test(path)) {
     throw new ApiError('contract');
   }
+  const query = options.query?.toString();
+  const requestPath = query ? `${path}?${query}` : path;
   const method = options.method ?? 'GET';
   if (method !== 'GET' && !options.csrfToken) {
     throw new ApiError('contract');
@@ -90,16 +93,14 @@ async function request<T>(
 
   try {
     signal.throwIfAborted();
-    const response = await fetch(path, {
+    const response = await fetch(requestPath, {
       method,
       credentials: 'include',
       cache: 'no-store',
       redirect: 'error',
       headers,
       signal,
-      ...(method !== 'GET'
-        ? { body: JSON.stringify(options.body ?? {}) }
-        : {}),
+      ...(method !== 'GET' ? { body: JSON.stringify(options.body ?? {}) } : {}),
     });
     if (!response.ok) {
       const error = await httpError(response);

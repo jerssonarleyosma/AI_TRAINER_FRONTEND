@@ -31,7 +31,7 @@ export function App() {
     <div
       className={
         isTrainingRoute
-          ? 'flex min-h-0 flex-col xl:fixed xl:inset-0 xl:h-dvh xl:overflow-hidden'
+          ? 'training-route-layout flex min-h-screen flex-col'
           : 'flex min-h-screen flex-col'
       }
     >
@@ -74,7 +74,7 @@ export function App() {
           isLoginRoute
             ? 'flex w-full max-w-none flex-1 flex-col bg-[#F4F7FB] bg-[linear-gradient(to_right,#DCE5F2_1px,transparent_1px),linear-gradient(to_bottom,#DCE5F2_1px,transparent_1px)] bg-size-[28px_28px] p-0 focus:outline-none'
             : isTrainingRoute
-              ? 'mx-auto flex min-h-0 w-full px-[4%] max-w-none flex-1 flex-col bg-[#F4F7FB] bg-[linear-gradient(to_right,#DCE5F2_1px,transparent_1px),linear-gradient(to_bottom,#DCE5F2_1px,transparent_1px)] bg-size-[28px_28px] py-10 xl:overflow-hidden'
+              ? 'training-route-main mx-auto flex w-full px-[4%] max-w-none flex-1 flex-col bg-[#F4F7FB] bg-[linear-gradient(to_right,#DCE5F2_1px,transparent_1px),linear-gradient(to_bottom,#DCE5F2_1px,transparent_1px)] bg-size-[28px_28px] py-8 xl:py-10'
               : 'mx-auto flex w-full max-w-none flex-1 flex-col bg-[#F4F7FB] bg-[linear-gradient(to_right,#DCE5F2_1px,transparent_1px),linear-gradient(to_bottom,#DCE5F2_1px,transparent_1px)] bg-size-[28px_28px] px-[4%] py-8 lg:py-10'
         }
       >
