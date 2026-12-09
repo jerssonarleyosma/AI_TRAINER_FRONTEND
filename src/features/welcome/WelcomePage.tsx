@@ -12,7 +12,6 @@ import {
   LayoutDashboard,
   LogOut,
   MessageSquare,
-  Settings2,
   ShieldCheck,
   Sparkles,
   UsersRound,
