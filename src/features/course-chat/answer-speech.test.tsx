@@ -105,6 +105,19 @@ describe('Lectura opcional, nunca dictado ni reproducción automática', () => {
     expect(screen.queryByText(courseAnswer.answer)).not.toBeInTheDocument();
   });
 
+  it('Escape cierra el panel y cancela la lectura de voz', async () => {
+    const { synth } = speechSetup();
+    const user = await prepareAnswer();
+    await user.click(screen.getByRole('button', { name: 'Leer respuesta 1' }));
+    const before = synth.cancel.mock.calls.length;
+    await user.keyboard('{Escape}');
+    expect(synth.cancel.mock.calls.length).toBeGreaterThan(before);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Preguntar sobre este curso' }),
+    ).toHaveFocus();
+  });
+
   it('un fallo de voz no elimina el texto ni repite la consulta', async () => {
     const { synth, api } = speechSetup();
     const user = await prepareAnswer();

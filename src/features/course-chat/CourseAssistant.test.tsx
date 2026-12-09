@@ -34,6 +34,69 @@ async function openAndAsk(question = '¿Cómo atender?') {
 }
 
 describe('Asistente contextual', () => {
+  it('presenta un botón flotante con pulse y movimiento reducido, sin una tarjeta en el contenido', () => {
+    const { container, api } = setup();
+    const launcher = screen.getByRole('button', {
+      name: 'Preguntar sobre este curso',
+    });
+    const region = screen.getByRole('region', { name: 'Asistente del curso' });
+    expect(region.parentElement).toBe(document.body);
+    expect(region).toHaveClass('fixed', 'right-4', 'z-50');
+    expect(
+      container.querySelector('[aria-label="Asistente del curso"]'),
+    ).toBeNull();
+    expect(launcher).toHaveAttribute('aria-expanded', 'false');
+    expect(launcher.querySelector('.animate-pulse')).toHaveClass(
+      'motion-reduce:animate-none',
+    );
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(api.ask).not.toHaveBeenCalled();
+  });
+
+  it('abre con teclado un panel no modal, detiene pulse y enfoca la pregunta', async () => {
+    setup();
+    const user = userEvent.setup();
+    await user.tab();
+    const launcher = screen.getByRole('button', {
+      name: 'Preguntar sobre este curso',
+    });
+    expect(launcher).toHaveFocus();
+    await user.keyboard('{Enter}');
+    const panel = screen.getByRole('dialog', { name: 'Asistente del curso' });
+    expect(panel).toHaveAccessibleDescription(
+      `Estás consultando el curso: ${courseA.title}. Las respuestas se basan únicamente en su material.`,
+    );
+    expect(panel).not.toHaveAttribute('aria-modal', 'true');
+    expect(
+      screen.getByRole('button', { name: 'Ocultar asistente' }),
+    ).toHaveAttribute('aria-controls', panel.id);
+    expect(panel).toHaveClass('sm:w-[26rem]');
+    expect(screen.getByLabelText('Pregunta sobre este curso')).toHaveFocus();
+    expect(
+      screen.getByRole('region').querySelector('.animate-pulse'),
+    ).toBeNull();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Preguntar sobre este curso' }),
+    ).toHaveFocus();
+  });
+
+  it('permite cerrar desde el botón flotante y devolver el foco al mismo control', async () => {
+    setup();
+    const user = userEvent.setup();
+    await user.click(
+      screen.getByRole('button', { name: 'Preguntar sobre este curso' }),
+    );
+    await user.click(screen.getByRole('button', { name: 'Ocultar asistente' }));
+    const launcher = screen.getByRole('button', {
+      name: 'Preguntar sobre este curso',
+    });
+    expect(launcher).toHaveFocus();
+    expect(launcher.querySelector('.animate-pulse')).not.toBeNull();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
   it('explica el curso y muestra respuesta y referencias sin porcentajes ni enlaces inventados', async () => {
     const { api } = setup();
     expect(
@@ -137,14 +200,14 @@ describe('Asistente contextual', () => {
         { ...courseAnswer.sources[0]!, excerpt: '<script>alert(1)</script>' },
       ],
     });
-    const { container } = setup(api);
+    setup(api);
     const user = await openAndAsk();
     expect(
       await screen.findByText('<img src=x onerror="alert(1)">'),
     ).toBeVisible();
     await user.click(screen.getByText('Referencias (1)'));
     expect(screen.getByText('<script>alert(1)</script>')).toBeVisible();
-    expect(container.querySelector('img,script')).toBeNull();
+    expect(document.body.querySelector('img,script')).toBeNull();
   });
 
   it('al cambiar de curso borra mensajes, cancela e ignora la respuesta anterior', async () => {
@@ -158,6 +221,7 @@ describe('Asistente contextual', () => {
       <CourseAssistant document={courseB} onVerifySession={verify} api={api} />,
     );
     expect(signal?.aborted).toBe(true);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.queryByText('Pregunta anterior')).not.toBeInTheDocument();
     expect(screen.getByRole('region')).toHaveTextContent(courseB.title);
     await act(async () => {
@@ -191,6 +255,25 @@ describe('Asistente contextual', () => {
     );
     expect(screen.queryByText(courseAnswer.answer)).not.toBeInTheDocument();
     expect(screen.getByLabelText('Pregunta sobre este curso')).toHaveValue('');
+  });
+
+  it('Escape cancela la espera, descarta la respuesta tardía y devuelve el foco', async () => {
+    const api = mockApi();
+    const late = deferred<CourseAnswer>();
+    api.ask.mockReturnValueOnce(late.promise);
+    setup(api);
+    const user = await openAndAsk('Pregunta pendiente');
+    await user.keyboard('{Escape}');
+    expect(api.ask.mock.calls[0]?.[2].aborted).toBe(true);
+    expect(
+      screen.getByRole('button', { name: 'Preguntar sobre este curso' }),
+    ).toHaveFocus();
+    await act(async () => {
+      late.resolve(courseAnswer);
+      await late.promise;
+    });
+    expect(screen.queryByText(courseAnswer.answer)).not.toBeInTheDocument();
+    expect(api.ask).toHaveBeenCalledTimes(1);
   });
 
   it('401 permite verificar sesión sin reenviar la pregunta', async () => {

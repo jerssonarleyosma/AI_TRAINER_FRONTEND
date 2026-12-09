@@ -430,9 +430,23 @@ sistema. Quedan pendientes las verificaciones visuales a 320 px, 375 px,
 ## Asistente contextual para cursos de documentos
 
 Se integra en `/training/modules` después de cargar un currículo publicado,
-con el botón **Preguntar sobre este curso**. No aparece fuera de esa vista
-y no pide al usuario pegar IDs. El encabezado indica siempre el título del
-curso sobre el que responde.
+con el botón flotante **Preguntar sobre este curso** en la esquina inferior
+derecha. Ya no ocupa una tarjeta entre el contenido del curso. No aparece fuera
+de esa vista y no pide al usuario pegar IDs. El panel indica siempre el título
+del curso sobre el que responde.
+
+El botón muestra un halo con `animate-pulse` de Tailwind solo mientras está
+cerrado, sin alterar la opacidad del icono o su contraste. Se desactiva con
+`motion-reduce:animate-none`. Al abrirlo, el panel no modal se superpone sin
+desplazar el contenido: tiene ancho acotado en escritorio, límites según el
+viewport en móvil, altura basada en `dvh`, área segura inferior y scroll interno.
+Un portal a `document.body` evita que los contenedores con scroll lo recorten.
+
+El botón expone nombre accesible, estado expandido y relación con el panel.
+Se enfoca la pregunta al abrir y se devuelve el foco al botón al cerrar con
+la X, el botón flotante o Escape. No se bloquea el resto del curso ni se atrapa
+el foco: el usuario puede cambiar de módulo. Cerrar conserva el comportamiento
+anterior de borrar la conversación y cancelar espera/voz.
 
 ### Contrato y límites
 
@@ -519,7 +533,8 @@ npm run check
 Para probar manualmente con una cuenta y un documento publicado autorizados:
 
 1. Abrir **Mis Módulos de Formación**, seleccionar un manual y abrir el asistente.
-   Comprobar título y foco en la pregunta.
+   Comprobar el botón flotante inferior derecho, pulse solo cerrado y sin
+   animación con movimiento reducido; verificar título y foco en la pregunta.
 2. Formular una pregunta de su contenido. En Red debe haber un único POST a
    `/api/training/documents/UUID/questions`, con solo `question` en el body,
    cookies y CSRF. Esta prueba real puede consumir API.
@@ -532,7 +547,10 @@ Para probar manualmente con una cuenta y un documento publicado autorizados:
 6. Pulsar Leer/Detener y cambiar de curso/cerrar durante una lectura. Revisar
    voz española cuando exista y que no se reproduzca automáticamente.
 7. Probar teclado, pantalla móvil, zoom y lector de pantalla. La revisión visual
-   en navegador real y la prueba real contra el RAG quedan pendientes.
+   en navegador real y la prueba real contra el RAG quedan pendientes. Comprobar
+   que el panel no desborde el viewport y su contenido se pueda recorrer con
+   scroll, que Escape cierre y devuelva el foco y que no quede una tarjeta
+   del asistente dentro de las lecciones.
 
 ### Pendiente: global, SCORM, notas y permisos
 

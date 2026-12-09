@@ -1,4 +1,13 @@
-import { useEffect, useId, useRef, useState, type SubmitEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type SubmitEvent,
+} from 'react';
+import { createPortal } from 'react-dom';
+import { MessageCircle, X } from 'lucide-react';
 import { Button } from '../../shared/ui/Button';
 import { StatusNotice } from '../../shared/ui/StatusNotice';
 import {
@@ -25,35 +34,96 @@ function ScopedAssistant({ document, onVerifySession, api }: Props) {
   const [open, setOpen] = useState(false);
   const [questionsApi] = useState(() => api ?? createCourseQuestionsApi());
   const panelId = useId();
-  return (
+  const headingId = useId();
+  const contextId = useId();
+  const launcher = useRef<HTMLButtonElement>(null);
+  const close = useCallback(() => {
+    setOpen(false);
+    launcher.current?.focus({ preventScroll: true });
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      event.preventDefault();
+      close();
+    };
+    globalThis.document.addEventListener('keydown', onEscape);
+    return () => globalThis.document.removeEventListener('keydown', onEscape);
+  }, [open, close]);
+
+  // Portal para no quedar recortado por los contenedores del curso con scroll.
+  return createPortal(
     <section
       aria-label="Asistente del curso"
-      className="min-w-0 rounded-xl border-2 border-atento-primary bg-surface p-5"
+      className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 flex max-w-[calc(100vw-2rem)] flex-col items-end gap-3"
     >
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h3 className="text-lg font-bold">Asistente del curso</h3>
-        <Button
-          aria-expanded={open}
-          aria-controls={panelId}
-          onClick={() => setOpen((value) => !value)}
+      {open ? (
+        <div
+          id={panelId}
+          role="dialog"
+          aria-labelledby={headingId}
+          aria-describedby={contextId}
+          className="flex max-h-[calc(100dvh-7rem-env(safe-area-inset-bottom))] w-[calc(100vw-2rem)] max-w-full flex-col overflow-hidden rounded-2xl border-2 border-atento-primary bg-surface shadow-xl sm:w-[26rem]"
         >
-          {open ? 'Cerrar asistente' : 'Preguntar sobre este curso'}
-        </Button>
-      </div>
-      <p className="mt-3 text-sm text-atento-primary">
-        Estás consultando el curso: <strong>{document.title}</strong>. Las
-        respuestas se basan únicamente en su material.
-      </p>
-      {open && (
-        <div id={panelId}>
-          <CourseChat
-            documentId={document.id}
-            api={questionsApi}
-            onVerifySession={onVerifySession}
-          />
+          <div className="shrink-0 border-b border-border p-4">
+            <div className="flex items-center justify-between gap-3">
+              <h2 id={headingId} className="text-lg font-bold">
+                Asistente del curso
+              </h2>
+              <button
+                type="button"
+                aria-label="Cerrar asistente"
+                onClick={close}
+                className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-atento-secondary hover:bg-background"
+              >
+                <X className="size-5" aria-hidden="true" />
+              </button>
+            </div>
+            <p id={contextId} className="mt-2 text-sm text-atento-primary">
+              Estás consultando el curso: <strong>{document.title}</strong>. Las
+              respuestas se basan únicamente en su material.
+            </p>
+          </div>
+          <div className="min-h-0 overflow-y-auto overscroll-contain p-4">
+            <CourseChat
+              documentId={document.id}
+              api={questionsApi}
+              onVerifySession={onVerifySession}
+            />
+          </div>
         </div>
+      ) : (
+        <span id={contextId} className="sr-only">
+          Curso: {document.title}
+        </span>
       )}
-    </section>
+      <button
+        ref={launcher}
+        type="button"
+        aria-label={open ? 'Ocultar asistente' : 'Preguntar sobre este curso'}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-controls={open ? panelId : undefined}
+        aria-describedby={contextId}
+        title={open ? 'Ocultar asistente' : 'Preguntar sobre este curso'}
+        onClick={() => {
+          if (open) close();
+          else setOpen(true);
+        }}
+        className="relative flex size-14 shrink-0 items-center justify-center rounded-full border-2 border-atento-primary bg-atento-secondary text-surface shadow-lg hover:bg-atento-primary"
+      >
+        {!open && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-2 animate-pulse rounded-full border-4 border-atento-accent motion-reduce:animate-none"
+          />
+        )}
+        <MessageCircle className="size-6" aria-hidden="true" />
+      </button>
+    </section>,
+    globalThis.document.body,
   );
 }
 
@@ -98,7 +168,7 @@ function CourseChat({
   }
 
   return (
-    <div className="mt-5 space-y-5">
+    <div className="space-y-5">
       <p className="text-sm text-text-secondary">
         Cada pregunta es independiente: no se envía el historial al backend. La
         conversación solo permanece en memoria y se borra al cerrar el
