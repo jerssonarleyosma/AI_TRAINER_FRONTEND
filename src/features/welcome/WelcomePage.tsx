@@ -444,10 +444,10 @@ function Dashboard({
                   {selectedItem.id === 'resumen'
                     ? config.description
                     : selectedItem.id === 'programas'
-                    ? 'Contenido cargado en la base de datos'
-                    : selectedItem.id === 'personas'
-                    ? 'Contenido cargado en la base de datos'
-                    : `Vista de tipo de roles existentes y usuarios.`}
+                      ? 'Contenido cargado en la base de datos'
+                      : selectedItem.id === 'personas'
+                        ? 'Contenido cargado en la base de datos'
+                        : `Vista de tipo de roles existentes y usuarios.`}
                 </p>
               </div>
               <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-atento-primary bg-[#FFF1E9] px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.08em] shadow-[2px_2px_0px_#0F172A]">
@@ -894,7 +894,10 @@ function AdminProgramsView() {
   }, []);
 
   return (
-    <section aria-label="Programas publicados" className="mt-6 bg-atento-secondary/10 px-4 py-2 pb-4 rounded-lg">
+    <section
+      aria-label="Programas publicados"
+      className="mt-6 bg-atento-secondary/10 px-4 py-2 pb-4 rounded-lg"
+    >
       <div className="mb-4">
         <p className="mt-1 text-sm text-text-secondary">
           Selecciona un material para abrir sus módulos de formación.
@@ -934,7 +937,7 @@ function AdminProgramsView() {
                 <div className="flex items-start justify-between gap-3">
                   <span className="rounded-full border border-atento-primary bg-[#DBEAFE] px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.06em] text-atento-secondary">
                     {document.campaign}
-                  </span>                  
+                  </span>
                   <span className="flex items-center gap-1 text-sm font-bold text-atento-secondary group-hover:text-[#F26430]">
                     Abrir módulos
                     <ArrowUpRight className="h-4 w-4" aria-hidden />
@@ -947,7 +950,7 @@ function AdminProgramsView() {
                       - {document.description}
                     </span>
                   )}
-                </p>                
+                </p>
               </Link>
             </li>
           ))}

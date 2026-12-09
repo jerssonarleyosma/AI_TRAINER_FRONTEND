@@ -427,6 +427,122 @@ pudo arrancar por falta de `libnspr4.so`. No se instalaron dependencias del
 sistema. Quedan pendientes las verificaciones visuales a 320 px, 375 px,
 768 px, 1366 × 768 y 1920 × 1080, y la revisión con lector de pantalla.
 
+## Asistente contextual para cursos de documentos
+
+Se integra en `/training/modules` después de cargar un currículo publicado,
+con el botón **Preguntar sobre este curso**. No aparece fuera de esa vista
+y no pide al usuario pegar IDs. El encabezado indica siempre el título del
+curso sobre el que responde.
+
+### Contrato y límites
+
+- Único endpoint consumido: `POST /api/training/documents/:id/questions`.
+  `:id` es el UUID real de `training_documents` del currículo cargado, nunca
+  el ID de una lección ni un identificador SCORM.
+- Body construido exclusivamente como `{ "question": "..." }`, con trim y
+  validación de entre 3 y 2000 caracteres. No se envían historial, roles,
+  contexto, embeddings, claves ni modelos.
+- Se reutiliza el cliente Fetch con cookies HttpOnly, CSRF y rutas relativas,
+  sin cambiar el proxy, Origin, CORS ni el backend. No se añaden dependencias.
+- Cada pregunta es independiente. La conversación solo vive en memoria y
+  se elimina al cerrar el asistente, cambiar de curso, abandonar la vista
+  o desmontarla por un cambio de sesión.
+- El selector actualiza `documentId` en la URL y reinicia la vista. Antes de
+  mostrar el currículo se comprueba que el documento recibido coincide con
+  el solicitado. No se permite abrir el asistente con un currículo anterior
+  mientras se carga el nuevo.
+- Las respuestas y cada fuente deben pertenecer al documento solicitado;
+  cualquier discrepancia es un fallo de contrato y no se muestra su contenido.
+  La autorización y el aislamiento real de la búsqueda siguen siendo
+  responsabilidades del backend; estas comprobaciones no los sustituyen.
+- `insufficient_context` es una respuesta normal: se muestra el mensaje real
+  del backend con referencias vacías. Nunca se hace fallback a una búsqueda
+  global ni se inventa una respuesta.
+- Respuestas y extractos se renderizan como texto escapado por React, sin
+  HTML ni Markdown interpretado. Las referencias desplegables solo muestran
+  sección y extracto; no inventan páginas, enlaces ni porcentajes de certeza.
+
+**No se reenvían preguntas automáticamente**, incluidos errores 401,
+CSRF_INVALID, 409, 429, 502/503, timeout y red. Una consulta aceptada puede
+consumir API aunque no se reciba su respuesta. Cerrar/cambiar de curso
+cancela la espera y descarta resultados tardíos, pero no garantiza cancelar
+el procesamiento ni su coste en el servidor. Se conserva el timeout del
+cliente existente.
+
+Un 401 ofrece **Comprobar sesión**, que llama al coordinador actual y permite
+su refresh single-flight cuando corresponda al comprobar `/me`; no vuelve
+a enviar la consulta. Esa comprobación puede desmontar la vista, por lo
+que habrá que abrir de nuevo el asistente y formular otra pregunta manualmente.
+CSRF_INVALID invalida el token para prepararlo antes de un envío manual posterior.
+
+Los errores tienen mensajes específicos: acceso/seguridad (403), material
+no disponible (404), no listo (409), entrada inválida (422), límite RAG (429),
+asistente no habilitado (`503 RAG_NOT_READY`) e indisponibilidad temporal
+(otros 502/503), sin detalles internos. Si un 429 incluye Retry-After, se
+muestra la espera y se bloquea el siguiente envío hasta que transcurra;
+al terminar el temporizador solo se desbloquea el formulario.
+
+### Lectura opcional, sin micrófono
+
+Web Speech API permite **Leer** y **Detener**. Solo se lee la respuesta y
+únicamente tras pulsar el botón, nunca referencias o errores técnicos.
+Se prefieren voces en español y se atiende `voiceschanged` para voces que
+se cargan de forma asíncrona. La lectura se cancela al cerrar el asistente,
+cambiar de curso o desmontar la vista.
+
+Si no hay soporte, el chat de texto sigue funcionando. Algunas voces pueden
+usar servicios del navegador o del sistema: no se promete procesamiento local.
+No hay dictado, grabación de audio ni envío automático desde voz.
+
+### Archivos
+
+- `src/features/course-chat/api/`: esquemas Zod, servicio de preguntas y
+  verificación de pertenencia de las fuentes.
+- `CourseAssistant.tsx`: apertura/cierre, formulario, conversación y referencias.
+- `use-course-conversation.ts`: solicitud única, cancelación, descarte de
+  respuestas tardías y espera de Retry-After.
+- `use-answer-speech.ts`: lectura opcional y limpieza de voz.
+- `question-errors.ts`: mensajes seguros para errores de consulta.
+- `src/features/training/pages/TrainingModulesPage.tsx`: integración con el
+  documento realmente abierto y selección segura por URL.
+
+### Verificación y pruebas manuales
+
+Las pruebas usan fixtures explícitos y MSW o servicios simulados; no llaman
+a OpenAI, Supabase ni al backend real y no contienen credenciales reales.
+
+```bash
+npm run test:run -- src/features/course-chat src/features/training/pages/TrainingModulesPage.test.tsx
+npm run check
+```
+
+Para probar manualmente con una cuenta y un documento publicado autorizados:
+
+1. Abrir **Mis Módulos de Formación**, seleccionar un manual y abrir el asistente.
+   Comprobar título y foco en la pregunta.
+2. Formular una pregunta de su contenido. En Red debe haber un único POST a
+   `/api/training/documents/UUID/questions`, con solo `question` en el body,
+   cookies y CSRF. Esta prueba real puede consumir API.
+3. Abrir referencias y comprobar sección/extracto, sin enlaces o certeza añadidos.
+4. Probar una pregunta sin evidencia: debe conservar la respuesta real
+   `insufficient_context`, no una respuesta inventada ni global.
+5. Cambiar de módulo durante una consulta: el chat anterior debe desaparecer,
+   no debe mostrarse hasta cargar el siguiente currículo y ningún resultado
+   tardío debe aparecer en el curso nuevo.
+6. Pulsar Leer/Detener y cambiar de curso/cerrar durante una lectura. Revisar
+   voz española cuando exista y que no se reproduzca automáticamente.
+7. Probar teclado, pantalla móvil, zoom y lector de pantalla. La revisión visual
+   en navegador real y la prueba real contra el RAG quedan pendientes.
+
+### Pendiente: global, SCORM, notas y permisos
+
+No hay chat global: falta su endpoint, contrato y reglas de acceso. Tampoco hay
+carga/reproducción de paquetes SCORM, persistencia de sus notas ni nuevos
+permisos. Se deberá acordar SCORM 1.2/2004, aislamiento del contenido ejecutable,
+seguimiento y contrato de calificaciones, y una relación explícita entre curso
+SCORM y base de conocimientos. Un ZIP no se convierte automáticamente en
+embeddings ni su ID se puede usar como `training_documents.id`.
+
 ## Fases siguientes (requieren aprobación individual)
 
 4. Registro y recuperación; integración de correo sujeta a acuerdo previo.
@@ -447,3 +563,4 @@ sistema. Quedan pendientes las verificaciones visuales a 320 px, 375 px,
 - [MSW en Node](https://mswjs.io/docs/integrations/node/)
 - [Vite en Vercel](https://vercel.com/docs/frameworks/frontend/vite)
 - [Rewrites externas y caché en Vercel](https://vercel.com/docs/routing/rewrites)
+- [Web Speech API: SpeechSynthesis](https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesis)

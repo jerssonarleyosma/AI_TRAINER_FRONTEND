@@ -13,6 +13,7 @@ import { useSession } from '../../auth/session/use-session';
 import { ApiError } from '../../../shared/api/errors';
 import { StatusNotice } from '../../../shared/ui/StatusNotice';
 import { createTrainingApi } from '../api/training-api';
+import { CourseAssistant } from '../../course-chat/CourseAssistant';
 import type {
   TrainingCheckpointResult,
   TrainingCurriculum,
@@ -31,9 +32,25 @@ function messageFor(error: unknown): string {
 }
 
 export function TrainingModulesPage() {
-  const { state } = useSession();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const requestedDocumentId = searchParams.get('documentId');
+  return (
+    <TrainingModulesContent
+      key={requestedDocumentId ?? 'first-published'}
+      requestedDocumentId={requestedDocumentId}
+      onSelectDocument={(id) => setSearchParams({ documentId: id })}
+    />
+  );
+}
+
+function TrainingModulesContent({
+  requestedDocumentId,
+  onSelectDocument,
+}: {
+  requestedDocumentId: string | null;
+  onSelectDocument: (id: string) => void;
+}) {
+  const { state, actions } = useSession();
   const userId = state.status === 'authenticated' ? state.user.id : null;
   const canStudy =
     state.status === 'authenticated' &&
@@ -64,6 +81,7 @@ export function TrainingModulesPage() {
     void trainingApi
       .listDocuments(controller.signal)
       .then(async (response) => {
+        if (controller.signal.aborted) return;
         const published = response.data.documents.filter(
           (document) => document.status === 'published',
         );
@@ -84,6 +102,10 @@ export function TrainingModulesPage() {
           selectedDocument.id,
           controller.signal,
         );
+        if (controller.signal.aborted) return;
+        if (curriculumResponse.data.document.id !== selectedDocument.id) {
+          throw new ApiError('contract');
+        }
         setCurriculum(curriculumResponse.data);
       })
       .catch((failure: unknown) => {
@@ -119,26 +141,6 @@ export function TrainingModulesPage() {
     (document) => document.id === selectedId,
   );
   const isPreview = state.user.roles.includes('formador');
-
-  async function selectModule(document: TrainingDocument) {
-    setSelectedId(document.id);
-    setCurriculum(null);
-    setLessonIndex(0);
-    setCheckpointChoices({});
-    setCheckpointResults({});
-    setQuizChoices({});
-    setQuizResults({});
-    setError(null);
-    setBusy(true);
-    try {
-      const response = await trainingApi.getCurriculum(document.id);
-      setCurriculum(response.data);
-    } catch (failure) {
-      setError(messageFor(failure));
-    } finally {
-      setBusy(false);
-    }
-  }
 
   async function submitCheckpoint(
     event: FormEvent<HTMLFormElement>,
@@ -194,7 +196,7 @@ export function TrainingModulesPage() {
   }
 
   function chooseDocument(document: TrainingDocument) {
-    void selectModule(document);
+    if (document.id !== selectedId) onSelectDocument(document.id);
   }
 
   return (
@@ -368,6 +370,12 @@ export function TrainingModulesPage() {
                   ))}
                 </div>
               </section>
+
+              <CourseAssistant
+                key={`${userId}:${curriculum.document.id}`}
+                document={curriculum.document}
+                onVerifySession={actions.check}
+              />
 
               {currentLesson && (
                 <>
