@@ -65,6 +65,37 @@ export const trainingCurriculumSchema = z.object({
 export const documentListResponseSchema = successSchema(
   z.object({ documents: z.array(trainingDocumentSchema) }),
 );
+export const formadorDashboardSummarySchema = z.object({
+  materialCount: z.number().int().nonnegative(),
+  advisorCount: z.number().int().nonnegative(),
+  quizCount: z.number().int().nonnegative(),
+});
+export const formadorDashboardSummaryResponseSchema = successSchema(
+  formadorDashboardSummarySchema,
+);
+export const asesorDashboardSummarySchema = z.object({
+  materialCount: z.number().int().nonnegative(),
+  pendingQuizCount: z.number().int().nonnegative(),
+});
+export const asesorDashboardSummaryResponseSchema = successSchema(
+  asesorDashboardSummarySchema,
+);
+export const trainingAssignmentSchema = z.object({
+  advisorId: z.uuid(),
+  firstName: z.string().nullable(),
+  lastName: z.string().nullable(),
+  documentId: z.uuid().nullable(),
+  documentTitle: z.string().nullable(),
+});
+export const trainingAssignmentDirectoryResponseSchema = successSchema(
+  z.object({ assignments: z.array(trainingAssignmentSchema) }),
+);
+export const trainingAssignmentChangeResponseSchema = successSchema(
+  z.object({ assigned: z.literal(true) }),
+);
+export const trainingAssignmentRevokeResponseSchema = successSchema(
+  z.object({ revoked: z.literal(true) }),
+);
 export const curriculumResponseSchema = successSchema(trainingCurriculumSchema);
 export const uploadUrlResponseSchema = successSchema(
   z.object({
@@ -95,6 +126,13 @@ export const checkpointResultResponseSchema = successSchema(
 );
 
 export type TrainingDocument = z.infer<typeof trainingDocumentSchema>;
+export type FormadorDashboardSummary = z.infer<
+  typeof formadorDashboardSummarySchema
+>;
+export type AsesorDashboardSummary = z.infer<
+  typeof asesorDashboardSummarySchema
+>;
+export type TrainingAssignment = z.infer<typeof trainingAssignmentSchema>;
 export type TrainingLesson = z.infer<typeof trainingLessonSchema>;
 export type TrainingQuiz = z.infer<typeof trainingQuizSchema>;
 export type TrainingCurriculum = z.infer<typeof trainingCurriculumSchema>;

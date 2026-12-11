@@ -13,6 +13,7 @@ import {
   testUserResponse,
 } from '../test/mocks/auth';
 import { server } from '../test/mocks/server';
+import { courseA, courseB } from '../test/mocks/course-chat';
 import { App } from './App';
 
 function LocationProbe() {
@@ -140,8 +141,13 @@ describe('Navegación y autenticación', () => {
       'Bienvenido al panel de información',
       'Gestión de usuarios',
     ],
-    ['formador', 'Formador', 'Tus cursos', 'Comunicación efectiva'],
-    ['asesor', 'Asesor', 'Seguimiento de hoy', 'Sesión de orientación'],
+    [
+      'formador',
+      'Formador',
+      'Bienvenido al panel de información',
+      'Cargar y procesar materiales',
+    ],
+    ['asesor', 'Asesor', 'Mi formación', 'Continúa tu formación'],
   ])(
     'muestra el panel %s según el rol devuelto por /me',
     async (role, roleName, title, content) => {
@@ -158,6 +164,28 @@ describe('Navegación y autenticación', () => {
           }),
         ),
       );
+      if (role === 'formador') {
+        server.use(
+          http.get(`${testOrigin}/api/training/formador/dashboard`, () =>
+            HttpResponse.json({
+              success: true,
+              data: { materialCount: 0, advisorCount: 0, quizCount: 0 },
+              message: 'Resumen de formación',
+            }),
+          ),
+        );
+      }
+      if (role === 'asesor') {
+        server.use(
+          http.get(`${testOrigin}/api/training/asesor/dashboard`, () =>
+            HttpResponse.json({
+              success: true,
+              data: { materialCount: 2, pendingQuizCount: 3 },
+              message: 'Resumen de asesoría',
+            }),
+          ),
+        );
+      }
       renderApp('/welcome');
       await screen.findByRole('heading', { name: title });
       expect(
@@ -181,6 +209,132 @@ describe('Navegación y autenticación', () => {
     expect(screen.getByText('Usuarios registrados')).toBeVisible();
     expect(screen.getByText('Cuentas activas e inactivas')).toBeVisible();
     expect(screen.getByText('Indicadores')).toBeVisible();
+  });
+
+  it('muestra métricas del formador y permite asignar un material publicado', async () => {
+    const advisorId = 'c60d73a8-f61e-4eab-90e8-7452a7f3670e';
+    const postedAssignments: unknown[] = [];
+    server.use(
+      http.get(`${testOrigin}/api/auth/me`, () =>
+        HttpResponse.json({
+          ...testUserResponse,
+          data: {
+            user: { ...testUserResponse.data.user, roles: ['formador'] },
+          },
+        }),
+      ),
+      http.get(`${testOrigin}/api/training/formador/dashboard`, () =>
+        HttpResponse.json({
+          success: true,
+          data: { materialCount: 2, advisorCount: 5, quizCount: 9 },
+          message: 'Resumen de formación',
+        }),
+      ),
+      http.get(`${testOrigin}/api/training/formador/assignments`, () =>
+        HttpResponse.json({
+          success: true,
+          data: {
+            assignments: [
+              {
+                advisorId,
+                firstName: 'Ana',
+                lastName: 'Asesora',
+                documentId: null,
+                documentTitle: null,
+              },
+            ],
+          },
+          message: 'Asignaciones de materiales',
+        }),
+      ),
+      http.get(`${testOrigin}/api/training/documents`, () =>
+        HttpResponse.json({
+          success: true,
+          data: { documents: [courseA, courseB] },
+          message: 'Material formativo',
+        }),
+      ),
+      http.get(`${testOrigin}/api/auth/csrf`, csrfResponse),
+      http.post(
+        `${testOrigin}/api/training/formador/assignments`,
+        async ({ request }) => {
+          postedAssignments.push(await request.json());
+          return HttpResponse.json(
+            {
+              success: true,
+              data: { assigned: true },
+              message: 'Acceso al material asignado',
+            },
+            { status: 201 },
+          );
+        },
+      ),
+    );
+
+    renderApp('/welcome');
+    expect(await screen.findByText('Materiales activos')).toBeVisible();
+    expect(await screen.findByText('2')).toBeVisible();
+    expect(await screen.findByText('5')).toBeVisible();
+    expect(await screen.findByText('9')).toBeVisible();
+
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Asignaciones' }));
+    expect(await screen.findByText('Ana Asesora')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Dar acceso' }));
+
+    await waitFor(() =>
+      expect(postedAssignments).toEqual([
+        { advisorId, documentId: courseA.id },
+      ]),
+    );
+    expect(screen.getByText(courseA.title)).toBeVisible();
+    await user.selectOptions(
+      screen.getByLabelText(`Material para Ana Asesora`),
+      courseB.id,
+    );
+    await user.click(screen.getByRole('button', { name: 'Dar acceso' }));
+    await waitFor(() =>
+      expect(postedAssignments).toEqual([
+        { advisorId, documentId: courseA.id },
+        { advisorId, documentId: courseB.id },
+      ]),
+    );
+    expect(screen.getByText(courseB.title)).toBeVisible();
+  });
+
+  it('muestra los materiales asignados y quizzes pendientes sin menú de agenda', async () => {
+    server.use(
+      http.get(`${testOrigin}/api/auth/me`, () =>
+        HttpResponse.json({
+          ...testUserResponse,
+          data: {
+            user: { ...testUserResponse.data.user, roles: ['asesor'] },
+          },
+        }),
+      ),
+      http.get(`${testOrigin}/api/training/asesor/dashboard`, () =>
+        HttpResponse.json({
+          success: true,
+          data: { materialCount: 4, pendingQuizCount: 6 },
+          message: 'Resumen de asesoría',
+        }),
+      ),
+    );
+    renderApp('/welcome');
+
+    expect(await screen.findByText('Materiales asignados')).toBeVisible();
+    expect(await screen.findByText('4')).toBeVisible();
+    expect(await screen.findByText('6')).toBeVisible();
+    const navigation = screen.getByRole('navigation', {
+      name: 'Navegación de Asesor',
+    });
+    expect(navigation.querySelectorAll('button')).toHaveLength(1);
+    expect(
+      screen.getByRole('link', { name: 'Mis Módulos de Formación' }),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole('button', { name: /Personas|Seguimientos|Agenda/ }),
+    ).not.toBeInTheDocument();
   });
 
   it('muestra tarjetas de roles y despliega los usuarios del rol elegido', async () => {

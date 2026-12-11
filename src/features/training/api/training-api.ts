@@ -3,9 +3,14 @@ import { createApiClient } from '../../../shared/api/client';
 import type { JsonBody } from '../../../shared/api/http';
 import {
   checkpointResultResponseSchema,
+  asesorDashboardSummaryResponseSchema,
   curriculumResponseSchema,
   documentListResponseSchema,
+  formadorDashboardSummaryResponseSchema,
   quizResultResponseSchema,
+  trainingAssignmentChangeResponseSchema,
+  trainingAssignmentDirectoryResponseSchema,
+  trainingAssignmentRevokeResponseSchema,
   trainingDocumentResponseSchema,
   updatedResponseSchema,
   uploadUrlResponseSchema,
@@ -91,6 +96,51 @@ export function createTrainingApi(client = createApiClient()) {
       return client.get('/api/training/documents', documentListResponseSchema, {
         ...(signal ? { signal } : {}),
       });
+    },
+    getFormadorDashboardSummary(signal?: AbortSignal) {
+      return client.get(
+        '/api/training/formador/dashboard',
+        formadorDashboardSummaryResponseSchema,
+        { ...(signal ? { signal } : {}) },
+      );
+    },
+    getAsesorDashboardSummary(signal?: AbortSignal) {
+      return client.get(
+        '/api/training/asesor/dashboard',
+        asesorDashboardSummaryResponseSchema,
+        { ...(signal ? { signal } : {}) },
+      );
+    },
+    getFormadorAssignments(signal?: AbortSignal) {
+      return client.get(
+        '/api/training/formador/assignments',
+        trainingAssignmentDirectoryResponseSchema,
+        { ...(signal ? { signal } : {}) },
+      );
+    },
+    assignDocument(
+      advisorId: string,
+      documentId: string,
+      signal?: AbortSignal,
+    ) {
+      return client.post(
+        '/api/training/formador/assignments',
+        trainingAssignmentChangeResponseSchema,
+        { advisorId, documentId },
+        { expectedStatus: 201, ...(signal ? { signal } : {}) },
+      );
+    },
+    revokeDocument(
+      advisorId: string,
+      documentId: string,
+      signal?: AbortSignal,
+    ) {
+      return client.post(
+        '/api/training/formador/assignments/revoke',
+        trainingAssignmentRevokeResponseSchema,
+        { advisorId, documentId },
+        { ...(signal ? { signal } : {}) },
+      );
     },
     getCurriculum(documentId: string, signal?: AbortSignal) {
       return client.get(
