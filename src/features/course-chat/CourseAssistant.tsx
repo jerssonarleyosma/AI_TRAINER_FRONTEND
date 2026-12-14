@@ -7,7 +7,7 @@ import {
   type SubmitEvent,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { MessageCircle, X } from 'lucide-react';
+import { MessageCircle, MicAudioLines, X } from 'lucide-react';
 import { Button } from '../../shared/ui/Button';
 import { StatusNotice } from '../../shared/ui/StatusNotice';
 import {
@@ -18,6 +18,7 @@ import { questionInputSchema } from './api/contracts';
 import { questionErrorMessage } from './question-errors';
 import { useCourseConversation } from './use-course-conversation';
 import { useAnswerSpeech } from './use-answer-speech';
+import { useQuestionDictation } from './use-question-dictation';
 
 type Props = {
   document: { id: string; title: string };
@@ -141,12 +142,16 @@ function CourseChat({
     api,
   );
   const speech = useAnswerSpeech();
+  const dictation = useQuestionDictation();
+  const [voiceMode, setVoiceMode] = useState(false);
+  const voiceEnabled = useRef(false);
   const [question, setQuestion] = useState('');
   const [validation, setValidation] = useState<string | null>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const questionId = useId();
   const helpId = useId();
   const errorId = useId();
+  const voiceHelpId = useId();
 
   useEffect(() => {
     input.current?.focus();
@@ -154,7 +159,7 @@ function CourseChat({
 
   function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending || blocked) return;
+    if (pending || blocked || dictation.active) return;
     const parsed = questionInputSchema.safeParse({ question });
     if (!parsed.success) {
       setValidation(parsed.error.issues[0]?.message ?? 'Revisa la pregunta.');
@@ -164,7 +169,30 @@ function CourseChat({
     speech.stop();
     setValidation(null);
     setQuestion('');
-    void send(parsed.data.question);
+    const readOnAnswer = voiceEnabled.current;
+    void send(parsed.data.question, (id, answer) => {
+      // La preferencia actual evita audio si se desactivó durante la petición.
+      // Solo se invoca para una respuesta nueva del contexto todavía abierto.
+      if (readOnAnswer && voiceEnabled.current) speech.read(id, answer.answer);
+    });
+  }
+
+  function startDictation() {
+    speech.stop();
+    dictation.start(question, setQuestion);
+  }
+
+  function toggleVoiceMode() {
+    if (voiceEnabled.current) {
+      voiceEnabled.current = false;
+      setVoiceMode(false);
+      dictation.cancel();
+      speech.stop();
+    } else {
+      voiceEnabled.current = true;
+      setVoiceMode(true);
+      startDictation();
+    }
   }
 
   return (
@@ -246,7 +274,10 @@ function CourseChat({
                 {speech.supported && (
                   <div className="flex flex-wrap gap-3">
                     <Button
-                      onClick={() => speech.read(turn.id, turn.answer.answer)}
+                      onClick={() => {
+                        dictation.cancel();
+                        speech.read(turn.id, turn.answer.answer);
+                      }}
                       aria-label={`Leer respuesta ${index + 1}`}
                     >
                       Leer
@@ -266,6 +297,73 @@ function CourseChat({
           {speech.error}
         </p>
       )}
+      <div className="space-y-3 rounded-lg border border-border p-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            aria-label="Modo voz"
+            aria-pressed={voiceMode}
+            aria-describedby={voiceHelpId}
+            disabled={
+              !dictation.supported || (!voiceMode && (pending || blocked))
+            }
+            onClick={toggleVoiceMode}
+            className={`flex min-h-11 min-w-11 items-center justify-center rounded-lg border-2 border-atento-primary disabled:cursor-not-allowed disabled:opacity-60 ${
+              voiceMode
+                ? 'bg-atento-secondary text-surface'
+                : 'bg-surface text-atento-secondary'
+            }`}
+          >
+            <MicAudioLines className="size-5" aria-hidden="true" />
+          </button>
+          <span className="text-sm font-semibold">
+            {voiceMode ? 'Modo voz activado' : 'Modo voz desactivado'}
+          </span>
+          {dictation.active && (
+            <Button
+              onClick={dictation.stop}
+              disabled={dictation.phase === 'stopping'}
+            >
+              Detener dictado
+            </Button>
+          )}
+          {voiceMode && !dictation.active && (
+            <Button onClick={startDictation} disabled={pending || blocked}>
+              Volver a dictar
+            </Button>
+          )}
+        </div>
+        <p id={voiceHelpId} className="text-xs text-text-secondary">
+          Activa el micrófono para dictar. El navegador puede enviar audio a su
+          proveedor de reconocimiento; esta aplicación no graba ni guarda audio.
+          Revisa la transcripción y pulsa Enviar pregunta. Mientras el modo voz
+          esté activo, las nuevas respuestas se leerán automáticamente si hay
+          soporte de lectura. Desactivarlo detiene micrófono y lectura.
+        </p>
+        {!dictation.supported && (
+          <p className="text-sm text-text-secondary">
+            El dictado no está disponible en este navegador. Puedes escribir tu
+            pregunta.
+          </p>
+        )}
+        {dictation.active && (
+          <p
+            role="status"
+            className="text-sm font-semibold text-atento-secondary"
+          >
+            {dictation.phase === 'starting'
+              ? 'Solicitando acceso al micrófono…'
+              : dictation.phase === 'stopping'
+                ? 'Finalizando dictado…'
+                : 'Escuchando…'}
+          </p>
+        )}
+        {dictation.error && (
+          <p role="status" className="text-sm text-error">
+            {dictation.error}
+          </p>
+        )}
+      </div>
       <form
         aria-label="Preguntar al asistente del curso"
         onSubmit={submit}
@@ -286,6 +384,7 @@ function CourseChat({
           onChange={(event) => setQuestion(event.target.value)}
           rows={3}
           disabled={pending || blocked}
+          readOnly={dictation.active}
           aria-invalid={validation ? true : undefined}
           aria-describedby={`${helpId}${validation ? ` ${errorId}` : ''}`}
           className="w-full resize-y rounded-lg border border-atento-secondary bg-surface p-3 text-atento-primary disabled:bg-background"
@@ -296,7 +395,11 @@ function CourseChat({
           </p>
         )}
         <div className="flex flex-wrap items-center gap-3">
-          <Button type="submit" pending={pending} disabled={blocked}>
+          <Button
+            type="submit"
+            pending={pending}
+            disabled={blocked || dictation.active}
+          >
             Enviar pregunta
           </Button>
           <span className="text-sm text-text-secondary">
