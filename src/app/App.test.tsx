@@ -22,6 +22,36 @@ function LocationProbe() {
 
 function renderApp(path = '/', strict = false) {
   server.use(
+    http.get(
+      `${testOrigin}/api/training/exams/documents/:id/preview`,
+      ({ params }) =>
+        HttpResponse.json({
+          success: true,
+          data: {
+            documentId: params.id,
+            ready: false,
+            questionCount: 0,
+            durationSeconds: null,
+          },
+          message: 'Preview de prueba',
+        }),
+    ),
+    http.get(
+      `${testOrigin}/api/training/exams/documents/:id/checkpoints`,
+      ({ params }) =>
+        HttpResponse.json({
+          success: true,
+          data: { documentId: params.id, checkpoints: [] },
+          message: 'Configuración de prueba',
+        }),
+    ),
+    http.get(`${testOrigin}/api/training/exams/attempts`, () =>
+      HttpResponse.json({
+        success: true,
+        data: [],
+        message: 'Sin intentos en esta prueba de navegación',
+      }),
+    ),
     http.get(`${testOrigin}/api/admin/summary`, () =>
       HttpResponse.json({
         success: true,

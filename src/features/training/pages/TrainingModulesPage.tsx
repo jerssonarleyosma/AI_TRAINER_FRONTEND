@@ -1,31 +1,30 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import {
   ArrowLeft,
   ArrowRight,
   BookOpenCheck,
-  Check,
-  CircleHelp,
   LoaderCircle,
-  RotateCcw,
 } from 'lucide-react';
 import { useSession } from '../../auth/session/use-session';
 import { ApiError } from '../../../shared/api/errors';
 import { StatusNotice } from '../../../shared/ui/StatusNotice';
 import { createTrainingApi } from '../api/training-api';
 import { CourseAssistant } from '../../course-chat/CourseAssistant';
+import { useExams } from '../../exams/state/use-exams';
+import { ExamChatGate } from '../../exams/components/ExamChatGate';
+import { PresentExam } from '../../exams/components/PresentExam';
 import type {
-  TrainingCheckpointResult,
   TrainingCurriculum,
   TrainingDocument,
   TrainingLesson,
-  TrainingQuiz,
-  TrainingQuizResult,
 } from '../api/contracts';
 
 const trainingApi = createTrainingApi();
 
 function messageFor(error: unknown): string {
+  if (error instanceof ApiError && error.code === 'EXAM_IN_PROGRESS')
+    return 'El material no se puede consultar durante el examen. Retoma el intento en curso.';
   return error instanceof ApiError
     ? error.message
     : 'No se pudo cargar el módulo. Inténtalo nuevamente.';
@@ -51,6 +50,7 @@ function TrainingModulesContent({
   onSelectDocument: (id: string) => void;
 }) {
   const { state, actions } = useSession();
+  const { state: examState, controller: exams } = useExams();
   const userId = state.status === 'authenticated' ? state.user.id : null;
   const canStudy =
     state.status === 'authenticated' &&
@@ -62,18 +62,8 @@ function TrainingModulesContent({
   const [curriculum, setCurriculum] = useState<TrainingCurriculum | null>(null);
   const [lessonIndex, setLessonIndex] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [checkpointChoices, setCheckpointChoices] = useState<
-    Record<string, number>
-  >({});
-  const [checkpointResults, setCheckpointResults] = useState<
-    Record<string, TrainingCheckpointResult>
-  >({});
-  const [quizChoices, setQuizChoices] = useState<Record<string, number>>({});
-  const [quizResults, setQuizResults] = useState<
-    Record<string, TrainingQuizResult>
-  >({});
+  const [materialBlocked, setMaterialBlocked] = useState(false);
 
   useEffect(() => {
     if (!userId || !canStudy) return;
@@ -109,13 +99,22 @@ function TrainingModulesContent({
         setCurriculum(curriculumResponse.data);
       })
       .catch((failure: unknown) => {
-        if (!controller.signal.aborted) setError(messageFor(failure));
+        if (!controller.signal.aborted) {
+          if (
+            failure instanceof ApiError &&
+            failure.code === 'EXAM_IN_PROGRESS'
+          ) {
+            setMaterialBlocked(true);
+            exams.chatGuard.onBlocked();
+          }
+          setError(messageFor(failure));
+        }
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [userId, canStudy, requestedDocumentId]);
+  }, [userId, canStudy, requestedDocumentId, exams]);
 
   if (state.status !== 'authenticated') return null;
   if (!canStudy) {
@@ -142,59 +141,6 @@ function TrainingModulesContent({
   );
   const isPreview = state.user.roles.includes('formador');
 
-  async function submitCheckpoint(
-    event: FormEvent<HTMLFormElement>,
-    lesson: TrainingLesson,
-  ) {
-    event.preventDefault();
-    const selectedIndex = checkpointChoices[lesson.id];
-    if (selectedIndex === undefined) return;
-    setBusy(true);
-    setError(null);
-    try {
-      const response = await trainingApi.submitCheckpoint(
-        lesson.id,
-        selectedIndex,
-      );
-      setCheckpointResults((current) => ({
-        ...current,
-        [lesson.id]: response.data,
-      }));
-    } catch (failure) {
-      setError(messageFor(failure));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function submitQuiz(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!curriculum || curriculum.quizzes.length === 0) return;
-    if (curriculum.quizzes.some((quiz) => quizChoices[quiz.id] === undefined)) {
-      setError('Responde todas las preguntas antes de enviar la evaluación.');
-      return;
-    }
-    setBusy(true);
-    setError(null);
-    try {
-      const results = await Promise.all(
-        curriculum.quizzes.map(async (quiz) => {
-          const selectedIndex = quizChoices[quiz.id];
-          if (selectedIndex === undefined) {
-            throw new ApiError('contract');
-          }
-          const response = await trainingApi.submitQuiz(quiz.id, selectedIndex);
-          return [quiz.id, response.data] as const;
-        }),
-      );
-      setQuizResults(Object.fromEntries(results));
-    } catch (failure) {
-      setError(messageFor(failure));
-    } finally {
-      setBusy(false);
-    }
-  }
-
   function chooseDocument(document: TrainingDocument) {
     if (document.id !== selectedId) onSelectDocument(document.id);
   }
@@ -210,8 +156,8 @@ function TrainingModulesContent({
             Mis Módulos de Formación
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-text-secondary">
-            Estudia cada bloque, responde sus preguntas de control y comprueba
-            lo aprendido con la evaluación final.
+            Estudia cada lección con ayuda del asistente y presenta el examen
+            final al terminar el curso.
           </p>
         </div>
         <Link
@@ -234,6 +180,18 @@ function TrainingModulesContent({
         <div className="mb-5">
           <StatusNotice title="No se pudo completar la operación" tone="error">
             {error}
+            {materialBlocked && (
+              <Link
+                to={
+                  examState.active
+                    ? `/training/exams/attempts/${examState.active.id}`
+                    : '/training/exams'
+                }
+                className="mt-2 inline-flex min-h-11 items-center font-bold underline"
+              >
+                Retomar examen
+              </Link>
+            )}
           </StatusNotice>
         </div>
       )}
@@ -296,7 +254,7 @@ function TrainingModulesContent({
         <main className="min-w-0 xl:min-h-0 xl:overflow-y-auto xl:overscroll-contain xl:pr-2">
           {!curriculum ? (
             <section className="flex min-h-72 flex-col items-center justify-center rounded-2xl border-2 border-atento-primary bg-white p-6 text-center shadow-[5px_5px_0px_#0F172A]">
-              {busy || loading ? (
+              {loading ? (
                 <LoaderCircle
                   className="h-8 w-8 animate-spin text-[#F26430]"
                   aria-hidden
@@ -371,11 +329,14 @@ function TrainingModulesContent({
                 </div>
               </section>
 
-              <CourseAssistant
-                key={`${userId}:${curriculum.document.id}`}
-                document={curriculum.document}
-                onVerifySession={actions.check}
-              />
+              <ExamChatGate>
+                <CourseAssistant
+                  key={`${userId}:${curriculum.document.id}`}
+                  document={curriculum.document}
+                  onVerifySession={actions.check}
+                  accessGuard={exams.chatGuard}
+                />
+              </ExamChatGate>
 
               {currentLesson && (
                 <>
@@ -383,18 +344,6 @@ function TrainingModulesContent({
                     lesson={currentLesson}
                     index={lessonIndex}
                     total={curriculum.lessons.length}
-                    choice={checkpointChoices[currentLesson.id]}
-                    result={checkpointResults[currentLesson.id]}
-                    busy={busy}
-                    onChoose={(selectedIndex) =>
-                      setCheckpointChoices((current) => ({
-                        ...current,
-                        [currentLesson.id]: selectedIndex,
-                      }))
-                    }
-                    onSubmit={(event) =>
-                      void submitCheckpoint(event, currentLesson)
-                    }
                     onPrevious={() =>
                       setLessonIndex((current) => Math.max(0, current - 1))
                     }
@@ -405,19 +354,7 @@ function TrainingModulesContent({
                     }
                   />
                   {lessonIndex === curriculum.lessons.length - 1 && (
-                    <QuizAssessment
-                      quizzes={curriculum.quizzes}
-                      choices={quizChoices}
-                      results={quizResults}
-                      busy={busy}
-                      onChoose={(quizId, selectedIndex) =>
-                        setQuizChoices((current) => ({
-                          ...current,
-                          [quizId]: selectedIndex,
-                        }))
-                      }
-                      onSubmit={(event) => void submitQuiz(event)}
-                    />
+                    <PresentExam documentId={curriculum.document.id} />
                   )}
                 </>
               )}
@@ -433,22 +370,12 @@ function LessonStudyCard({
   lesson,
   index,
   total,
-  choice,
-  result,
-  busy,
-  onChoose,
-  onSubmit,
   onPrevious,
   onNext,
 }: {
   lesson: TrainingLesson;
   index: number;
   total: number;
-  choice: number | undefined;
-  result: TrainingCheckpointResult | undefined;
-  busy: boolean;
-  onChoose: (index: number) => void;
-  onSubmit: (event: FormEvent<HTMLFormElement>) => void;
   onPrevious: () => void;
   onNext: () => void;
 }) {
@@ -502,68 +429,6 @@ function LessonStudyCard({
         </section>
       </div>
 
-      <form
-        onSubmit={onSubmit}
-        className="mt-5 rounded-xl border-2 border-atento-primary bg-[#EFF6FF] p-4"
-      >
-        <h4 className="flex items-center gap-2 font-black">
-          <CircleHelp className="h-4 w-4 text-atento-secondary" aria-hidden />
-          Pausa y comprueba lo aprendido
-        </h4>
-        <p className="mt-2 text-sm font-semibold">
-          {lesson.checkpointQuestion.question}
-        </p>
-        <fieldset className="mt-3 space-y-2">
-          <legend className="sr-only">Opciones de respuesta</legend>
-          {lesson.checkpointQuestion.options.map((option, optionIndex) => (
-            <label
-              key={option}
-              className={`flex cursor-pointer items-start gap-3 rounded-lg border-2 p-3 text-sm transition ${
-                choice === optionIndex
-                  ? 'border-atento-primary bg-white shadow-[2px_2px_0px_#0F172A]'
-                  : 'border-[#CBD5E1] bg-white/70 hover:border-atento-primary'
-              }`}
-            >
-              <input
-                type="radio"
-                name={`checkpoint-${lesson.id}`}
-                value={optionIndex}
-                checked={choice === optionIndex}
-                onChange={() => onChoose(optionIndex)}
-                className="mt-0.5 accent-[#F26430]"
-              />
-              <span>{option}</span>
-            </label>
-          ))}
-        </fieldset>
-        <div className="mt-3 flex flex-wrap items-center gap-3">
-          <button
-            type="submit"
-            disabled={choice === undefined || busy}
-            className="inline-flex min-h-10 items-center gap-2 rounded-lg border-2 border-atento-primary bg-[#1E3A8A] px-4 text-sm font-bold text-white shadow-[3px_3px_0px_#0F172A] disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {busy ? (
-              <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden />
-            ) : (
-              <Check className="h-4 w-4" aria-hidden />
-            )}
-            Comprobar respuesta
-          </button>
-          {result && (
-            <p
-              className={`text-sm font-bold ${result.isCorrect ? 'text-[#166534]' : 'text-[#B93812]'}`}
-            >
-              {result.feedback}
-            </p>
-          )}
-        </div>
-        {result && (
-          <p className="mt-2 border-t border-[#CBD5E1] pt-2 text-xs leading-relaxed text-text-secondary">
-            <strong>Respuesta esperada:</strong> {result.expectedAnswer}
-          </p>
-        )}
-      </form>
-
       <div className="mt-5 flex justify-between gap-3">
         <button
           type="button"
@@ -585,126 +450,5 @@ function LessonStudyCard({
         </button>
       </div>
     </article>
-  );
-}
-
-function QuizAssessment({
-  quizzes,
-  choices,
-  results,
-  busy,
-  onChoose,
-  onSubmit,
-}: {
-  quizzes: TrainingQuiz[];
-  choices: Record<string, number>;
-  results: Record<string, TrainingQuizResult>;
-  busy: boolean;
-  onChoose: (quizId: string, selectedIndex: number) => void;
-  onSubmit: (event: FormEvent<HTMLFormElement>) => void;
-}) {
-  const correctCount = Object.values(results).filter(
-    (result) => result.isCorrect,
-  ).length;
-  const hasResults = Object.keys(results).length > 0;
-
-  if (quizzes.length === 0) {
-    return (
-      <section className="rounded-2xl border-2 border-atento-primary bg-white p-5 shadow-[5px_5px_0px_#0F172A]">
-        <h3 className="text-xl font-black">Evaluación final</h3>
-        <p className="mt-2 text-sm text-text-secondary">
-          Este material no tiene preguntas de evaluación disponibles.
-        </p>
-      </section>
-    );
-  }
-
-  return (
-    <form
-      onSubmit={onSubmit}
-      className="rounded-2xl border-2 border-atento-primary bg-[#DBEAFE] p-5 shadow-[5px_5px_0px_#0F172A] sm:p-6"
-    >
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-atento-secondary">
-            CIERRE DEL MÓDULO
-          </p>
-          <h3 className="mt-1 text-2xl font-black">Evaluación final</h3>
-        </div>
-        {hasResults && (
-          <span className="rounded-full border-2 border-atento-primary bg-white px-3 py-1 font-mono text-xs font-bold">
-            {correctCount} / {quizzes.length} correctas
-          </span>
-        )}
-      </div>
-      <ol className="mt-4 max-h-[34rem] space-y-4 overflow-y-auto overscroll-contain pr-2">
-        {quizzes.map((quiz, index) => (
-          <li
-            key={quiz.id}
-            className="rounded-xl border-2 border-atento-primary bg-white p-4"
-          >
-            <p className="text-sm font-bold">
-              <span className="mr-2 font-mono text-atento-secondary">
-                {String(index + 1).padStart(2, '0')}.
-              </span>
-              {quiz.question}
-            </p>
-            <fieldset className="mt-3 space-y-2">
-              <legend className="sr-only">
-                Opciones de la pregunta {index + 1}
-              </legend>
-              {quiz.options.map((option, optionIndex) => {
-                const result = results[quiz.id];
-                const isCorrectOption = result?.correctIndex === optionIndex;
-                const isSelectedWrong =
-                  result !== undefined &&
-                  choices[quiz.id] === optionIndex &&
-                  !result.isCorrect;
-                return (
-                  <label
-                    key={option}
-                    className={`flex cursor-pointer items-start gap-3 rounded-lg border-2 p-3 text-sm ${
-                      result && isCorrectOption
-                        ? 'border-[#166534] bg-[#ECFDF5]'
-                        : isSelectedWrong
-                          ? 'border-[#DC2626] bg-[#FEF2F2]'
-                          : 'border-[#CBD5E1] bg-white hover:border-atento-primary'
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name={`quiz-${quiz.id}`}
-                      checked={choices[quiz.id] === optionIndex}
-                      onChange={() => onChoose(quiz.id, optionIndex)}
-                      className="mt-0.5 accent-[#F26430]"
-                    />
-                    <span>{option}</span>
-                  </label>
-                );
-              })}
-            </fieldset>
-            {results[quiz.id] && (
-              <p className="mt-2 text-xs leading-relaxed text-text-secondary">
-                {results[quiz.id]?.explanation}
-              </p>
-            )}
-          </li>
-        ))}
-      </ol>
-      <button
-        type="submit"
-        disabled={
-          busy || quizzes.some((quiz) => choices[quiz.id] === undefined)
-        }
-        className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-atento-primary bg-[#F26430] px-4 font-bold text-white shadow-[3px_3px_0px_#0F172A] disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        {busy ? (
-          <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden />
-        ) : (
-          <RotateCcw className="h-4 w-4" aria-hidden />
-        )}
-        {hasResults ? 'Enviar nuevamente' : 'Enviar evaluación'}
-      </button>
-    </form>
   );
 }

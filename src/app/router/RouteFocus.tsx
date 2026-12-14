@@ -12,7 +12,12 @@ export function RouteFocus() {
       '/training/materials': 'Gestión de Material Formativo | AI Trainer',
       '/training/modules': 'Mis Módulos de Formación | AI Trainer',
     };
-    document.title = titles[pathname] ?? 'Página no encontrada | AI Trainer';
+    document.title =
+      pathname === '/training/exams'
+        ? 'Historial de exámenes | AI Trainer'
+        : pathname.startsWith('/training/exams/attempts/')
+          ? 'Intento de examen | AI Trainer'
+          : (titles[pathname] ?? 'Página no encontrada | AI Trainer');
     document.getElementById('main-content')?.focus();
   }, [pathname]);
 

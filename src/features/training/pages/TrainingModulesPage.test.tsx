@@ -21,6 +21,13 @@ import { server } from '../../../test/mocks/server';
 
 function mockDocuments() {
   server.use(
+    http.get(`${testOrigin}/api/training/exams/attempts`, () =>
+      HttpResponse.json({
+        success: true,
+        data: [],
+        message: 'Sin intentos en esta prueba de cursos',
+      }),
+    ),
     http.get(`${testOrigin}/api/auth/me`, () =>
       HttpResponse.json(testUserResponse),
     ),

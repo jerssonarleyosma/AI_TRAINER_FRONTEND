@@ -2,6 +2,8 @@ import { ApiError } from '../../shared/api/errors';
 
 export function questionErrorMessage(error: ApiError) {
   if (error.kind === 'http') {
+    if (error.status === 409 && error.code === 'EXAM_IN_PROGRESS')
+      return 'Chat bloqueado durante el examen.';
     if (error.status === 401)
       return 'Comprueba tu sesión antes de continuar. La pregunta no se reenviará automáticamente.';
     if (error.status === 403)
