@@ -211,7 +211,7 @@ function CourseChat({
   return (
     <div className="space-y-5">
       <p className="text-sm text-text-secondary">
-        Cada pregunta es independiente: no se envía el historial al backend. La
+        Cada pregunta es independiente: La
         conversación solo permanece en memoria y se borra al cerrar el
         asistente, cambiar de curso o salir de esta vista.
       </p>
@@ -310,7 +310,7 @@ function CourseChat({
           {speech.error}
         </p>
       )}
-      <div className="space-y-3 rounded-lg border border-border p-3">
+      <div className="space-y-3 rounded-lg border border-atento-primary p-3 bg-blue-100">
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"

@@ -1,3 +1,4 @@
+import { CheckCircle2, Clock3, XCircle } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { ExamAttempt, ExamQuestionView } from '../api/contracts';
 
@@ -22,29 +23,48 @@ export function ExamQuestionResult({
   reviewer?: boolean;
   children?: ReactNode;
 }) {
+  const correction =
+    question.isCorrect === null
+      ? {
+          label: 'Pendiente',
+          Icon: Clock3,
+          className: 'border-amber-700 bg-amber-50 text-amber-950',
+        }
+      : question.isCorrect
+        ? {
+            label: 'Correcta',
+            Icon: CheckCircle2,
+            className: 'border-emerald-700 bg-emerald-50 text-emerald-950',
+          }
+        : {
+            label: 'Incorrecta',
+            Icon: XCircle,
+            className: 'border-red-700 bg-red-50 text-red-950',
+          };
+
   return (
-    <li className="space-y-3 rounded-2xl border-2 border-atento-primary bg-white p-5 shadow-[3px_3px_0px_#0F172A]">
+    <li className="space-y-3 rounded-2xl border-dashed border-2 border-atento-primary bg-white p-5">
       <h2 className="font-semibold">
         {question.ordinal}. {question.question}
       </h2>
       <p className="whitespace-pre-wrap wrap-anywhere">
-        <strong>Respuesta guardada:</strong> {answerText(question)}
+        <strong>Respuesta de asesor:</strong> {answerText(question)}
       </p>
       {status !== 'in_progress' && (
-        <p>
-          Corrección:{' '}
-          {question.isCorrect === null
-            ? 'Pendiente'
-            : question.isCorrect
-              ? 'Correcta'
-              : 'Incorrecta'}
-        </p>
+        <div
+          className={`flex items-center gap-3 rounded-xl border-2 p-3 font-semibold ${correction.className}`}
+        >
+          <correction.Icon className="h-5 w-5 shrink-0" aria-hidden />
+          <p>
+            Corrección: <span className="font-bold">{correction.label}</span>
+          </p>
+        </div>
       )}
       {(status === 'graded' || (reviewer && status === 'pending_review')) && (
         <>
           {question.correctIndices && (
             <p>
-              Opciones correctas entregadas por el backend:{' '}
+              <span className="font-bold">Respuesta:</span>{' '}
               {question.correctIndices
                 .map(
                   (index) => question.options[index] ?? 'Opción no disponible',
@@ -54,12 +74,12 @@ export function ExamQuestionResult({
           )}
           {question.explanation && (
             <p className="whitespace-pre-wrap">
-              Explicación: {question.explanation}
+              <span className="font-bold">Explicación:</span> {question.explanation}
             </p>
           )}
           {question.feedback && (
             <p className="whitespace-pre-wrap">
-              Comentario del formador: {question.feedback}
+              <span className="font-bold">Comentario del formador:</span> {question.feedback}
             </p>
           )}
         </>

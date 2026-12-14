@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BookOpen, Clock3, LayoutDashboard, Sparkles } from 'lucide-react';
 import type { ApiError } from '../../../shared/api/errors';
+import { ExamDashboardStatus } from '../../exams/components/ExamDashboardStatus';
 import { StatusNotice } from '../../../shared/ui/StatusNotice';
 import { createTrainingApi } from '../../training/api/training-api';
 import type { AsesorDashboardSummary } from '../../training/api/contracts';
@@ -84,6 +85,7 @@ export function AsesorDashboardPage({
       onSectionChange={() => undefined}
       onLogout={onLogout}
     >
+      <ExamDashboardStatus />
       {summaryError && (
         <div className="mt-5">
           <StatusNotice title="No se pudo cargar tu resumen" tone="error">

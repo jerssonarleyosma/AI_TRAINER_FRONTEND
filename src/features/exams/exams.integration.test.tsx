@@ -158,7 +158,7 @@ describe('Consulta de exámenes, no activación', () => {
       screen.getAllByText(/Chat bloqueado durante el examen/, {
         selector: 'p',
       }),
-    ).toHaveLength(2);
+    ).toHaveLength(1);
     view.unmount();
     app(`/training/exams/attempts/${attemptId}`);
     await screen.findByRole('heading', { name: activeAttempt.title });

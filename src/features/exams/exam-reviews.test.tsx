@@ -286,7 +286,7 @@ describe('Calificación humana de respuestas abiertas', () => {
       screen.getByRole('button', { name: 'Confirmar evaluación definitiva' }),
     );
     await screen.findByText(/Evaluación confirmada. El examen conserva/);
-    expect(screen.getByText('Pendiente', { selector: 'strong' })).toBeVisible();
+    expect(screen.getByText('Pendiente', { selector: 'span' })).toBeVisible();
     expect(
       screen.queryByRole('region', { name: 'Calificar respuesta 1' }),
     ).not.toBeInTheDocument();
@@ -335,6 +335,7 @@ describe('Calificación humana de respuestas abiertas', () => {
     app();
     await screen.findByRole('region', { name: 'Calificar respuesta 1' });
     expect(await screen.findByText(/Asesor: Asesor Prueba/)).toBeVisible();
+    expect(screen.queryByText(/ID del asesor/)).not.toBeInTheDocument();
   });
 
   it('material de revisión omitido no se inventa ni habilita controles', async () => {
@@ -373,6 +374,33 @@ describe('Calificación humana de respuestas abiertas', () => {
       screen.queryByRole('button', { name: 'Solicitar sugerencia de IA' }),
     ).not.toBeInTheDocument();
   });
+
+  it.each([
+    [true, 'Correcta', 'border-emerald-700'],
+    [false, 'Incorrecta', 'border-red-700'],
+    [null, 'Pendiente', 'border-amber-700'],
+  ] as const)(
+    'representa la corrección %s con su estado visual',
+    async (isCorrect, label, borderClass) => {
+      mocks({
+        initial: {
+          ...pendingAttempt,
+          questions: [
+            {
+              ...pendingAttempt.questions[0]!,
+              isCorrect,
+            },
+          ],
+        },
+      });
+      app();
+
+      const correction = await screen.findByText(label, {
+        selector: 'span',
+      });
+      expect(correction.parentElement?.parentElement).toHaveClass(borderClass);
+    },
+  );
 
   it('no permite revisar mientras el asesor sigue respondiendo', async () => {
     mocks({ initial: { ...pendingAttempt, status: 'in_progress' } });
@@ -713,8 +741,8 @@ describe('Bandeja autorizada del formador', () => {
     app('/welcome');
     const user = userEvent.setup();
     await user.click(
-      await screen.findByRole('button', {
-        name: 'Calificaciones',
+      await screen.findByRole('link', {
+        name: 'Calificaciones pendientes',
       }),
     );
     await screen.findByRole('heading', { name: 'Calificaciones pendientes' });

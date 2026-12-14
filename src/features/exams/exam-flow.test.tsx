@@ -372,7 +372,7 @@ describe('Estudiar sin checkpoints y presentar el examen final', () => {
       'Mi explicación',
     );
     await user.click(screen.getByRole('button', { name: 'Entregar examen' }));
-    await screen.findByText(/Estado: Pendiente de revisión/);
+    await screen.findByText('Pendiente de revisión', { selector: 'span' });
     expect(saves).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ answer: { selectedIndices: [0] } }),

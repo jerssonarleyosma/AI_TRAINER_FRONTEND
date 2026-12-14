@@ -111,18 +111,6 @@ export function PresentExam({ documentId }: { documentId: string }) {
       ) : (
         <p role="status">Comprobando configuración del examen…</p>
       )}
-      {!previewError && (
-        <Button
-          disabled={busy}
-          onClick={() => {
-            setPreview(null);
-            setConfirming(false);
-            setPreviewRequest((value) => value + 1);
-          }}
-        >
-          Actualizar configuración del examen
-        </Button>
-      )}
       {state.active ? (
         <Link
           className="inline-flex min-h-11 items-center font-bold text-atento-secondary underline"
@@ -146,13 +134,7 @@ export function PresentExam({ documentId }: { documentId: string }) {
           <h4 className="font-bold">Antes de comenzar</h4>
           <p className="text-sm">
             Al pulsar «Comenzar examen» se inicia el tiempo y se bloquea el chat
-            en todos los cursos. Recargar no reinicia el plazo. Tus respuestas
-            se guardan en el servidor; comprueba su estado antes de salir.
-          </p>
-          <p className="text-sm">
-            La duración previa es informativa. El backend vuelve a validar las
-            preguntas y los tiempos al comenzar; prevalecerá el plazo del
-            intento.
+            en todos los cursos. Recargar no reinicia el plazo.
           </p>
           {error ? (
             <ExamError

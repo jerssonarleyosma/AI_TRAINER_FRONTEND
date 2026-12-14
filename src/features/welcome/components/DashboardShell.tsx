@@ -1,7 +1,9 @@
 import {
   Bell,
   BookOpen,
+  ClipboardCheck,
   GraduationCap,
+  History,
   LogOut,
   Sparkles,
   UsersRound,
@@ -24,6 +26,15 @@ const roleNames: Record<DashboardRole, string> = {
   admin: 'Administrador',
   formador: 'Formador',
   asesor: 'Asesor',
+};
+
+const examHistoryLink = {
+  label: 'Historial de exámenes',
+  to: '/training/exams',
+};
+const examReviewLink = {
+  label: 'Calificaciones pendientes',
+  to: '/training/exams/reviews',
 };
 
 export function DashboardShell({
@@ -112,6 +123,22 @@ export function DashboardShell({
                 </button>
               );
             })}
+            <Link
+              to={examHistoryLink.to}
+              className="inline-flex min-h-11 shrink-0 items-center gap-3 rounded-lg border-2 border-transparent px-3 text-left text-sm font-bold text-white transition duration-150 hover:border-white/60 hover:bg-white/10 hover:shadow-[2px_2px_0px_#0F172A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-atento-secondary lg:w-full"
+            >
+              <History className="h-4 w-4 shrink-0" aria-hidden />
+              {examHistoryLink.label}
+            </Link>
+            {role !== 'asesor' && (
+              <Link
+                to={examReviewLink.to}
+                className="inline-flex min-h-11 shrink-0 items-center gap-3 rounded-lg border-2 border-transparent px-3 text-left text-sm font-bold text-white transition duration-150 hover:border-white/60 hover:bg-white/10 hover:shadow-[2px_2px_0px_#0F172A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-atento-secondary lg:w-full"
+              >
+                <ClipboardCheck className="h-4 w-4 shrink-0" aria-hidden />
+                {examReviewLink.label}
+              </Link>
+            )}
           </nav>
 
           {role === 'asesor' ? (

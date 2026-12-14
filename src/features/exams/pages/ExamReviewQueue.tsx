@@ -3,6 +3,12 @@ import { Link } from 'react-router';
 import { ApiError } from '../../../shared/api/errors';
 import { Button } from '../../../shared/ui/Button';
 import { useSession } from '../../auth/session/use-session';
+import { ClipboardCheck, 
+  RotateCcwClock,
+  SquareUserRound,
+  MousePointerClick,
+  ReceiptText
+} from 'lucide-react';
 import { createExamsApi } from '../api/exams-api';
 import type { ExamHistoryRow } from '../api/contracts';
 import { ExamError } from '../components/ExamError';
@@ -15,9 +21,9 @@ export function ExamReviewQueue() {
     !state.user.roles.some((role) => role === 'formador' || role === 'admin')
   ) {
     return (
-      <section>
-        <h1 className="text-2xl font-bold">Acceso restringido</h1>
-        <p>
+      <section className="rounded-2xl border-2 border-atento-primary bg-white p-6 shadow-[5px_5px_0px_#0F172A]">
+        <h1 className="text-2xl font-black">Acceso restringido</h1>
+        <p className="mt-2 text-sm leading-relaxed text-text-secondary">
           La calificación está disponible para formadores y administradores
           autorizados.
         </p>
@@ -78,33 +84,58 @@ function AuthorizedReviewQueue({ userId }: { userId: string }) {
     (row) => row.status === 'pending_review' && row.advisorId !== userId,
   );
   return (
-    <section aria-labelledby="review-queue-title" className="space-y-5">
-      <h1 id="review-queue-title" className="text-3xl font-black">
-        Calificaciones pendientes
-      </h1>
-      <p className="text-sm text-text-secondary">
-        Solo se muestran intentos pendientes devueltos por el backend para tu
-        ámbito autorizado. No puedes calificar tu propio intento. El filtro se
-        aplica a las páginas consultadas, no a un total global.
-      </p>
-      <Link
-        to="/training/exams"
-        className="inline-flex min-h-11 items-center font-semibold text-atento-secondary underline"
-      >
-        Ver historial completo
-      </Link>
-      {!error && (
-        <Button
-          disabled={loading}
-          onClick={() => {
-            setRows([]);
-            load();
-          }}
+    <section
+      aria-labelledby="review-queue-title"
+      className="space-y-5 p-5 sm:p-6 overflow-auto"
+    >
+      <header className="flex items-start gap-4 border-b-2 border-dashed border-orange-300 pb-5">
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border-2 border-atento-primary bg-[#F26430] text-white shadow-[3px_3px_0px_#0F172A]">
+          <ClipboardCheck className="h-6 w-6" aria-hidden />
+        </span>
+        <div>
+          <p className="font-mono text-[12px] font-bold uppercase tracking-[0.12em] text-[#F26430]">
+            SEGUIMIENTO DE EVALUACIONES
+          </p>
+          <h1
+            id="review-queue-title"
+            className="mt-1 text-4xl font-black tracking-[-0.04em]"
+          >
+            Calificaciones pendientes
+          </h1>
+          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-text-secondary">
+            Revisa las evaluaciones pendientes dentro de tu ámbito autorizado.
+            No puedes calificar tu propio intento; el filtro se aplica a las
+            páginas consultadas, no a un total global.
+          </p>
+        </div>
+      </header>
+      <div className="flex flex-wrap items-center gap-3">
+        <Link
+          to="/training/exams"
+          className="inline-flex gap-2 min-h-11 items-center justify-center rounded-lg bg-atento-secondary px-4 py-3 font-medium text-surface hover:bg-atento-primary active:bg-atento-complementary disabled:cursor-not-allowed disabled:bg-background disabled:text-text-secondary"
         >
-          Actualizar pendientes
-        </Button>
+          Ver historial completo <ReceiptText />
+        </Link>
+        {!error && (
+          <Button
+            disabled={loading}
+            onClick={() => {
+              setRows([]);
+              load();
+            }}
+          >
+            Actualizar pendientes <RotateCcwClock />
+          </Button>
+        )}
+      </div>
+      {loading && (
+        <p
+          role="status"
+          className="rounded-xl border-l-8 border-orange-300 bg-orange-300/40 p-4 text-lg text-shadow-atento-primary font-bold"
+        >
+          Consultando calificaciones…
+        </p>
       )}
-      {loading && <p role="status">Consultando calificaciones…</p>}
       {error && <ExamError error={error} onRetry={() => load(before)} />}
       <ul
         aria-label="Intentos pendientes de calificación"
@@ -113,41 +144,51 @@ function AuthorizedReviewQueue({ userId }: { userId: string }) {
         {pending.map((row) => (
           <li
             key={row.id}
-            className="space-y-2 rounded-2xl border-2 border-atento-primary bg-white p-5 shadow-[3px_3px_0px_#0F172A]"
+            className="space-y-2 rounded-2xl border-dashed border-2 border-orange-300 bg-white p-5"
           >
-            <h2 className="font-bold">{row.title}</h2>
-            <p>
-              {names.get(row.advisorId) ??
-                'Nombre no disponible en el directorio autorizado'}
-            </p>
-            <p className="text-xs wrap-anywhere">
-              ID del asesor: {row.advisorId}
-            </p>
-            <p>
-              Nota:{' '}
-              <strong>
-                {row.grade === null
-                  ? 'Pendiente'
-                  : `${row.grade.toLocaleString('es')} / 10`}
-              </strong>
-            </p>
-            <p className="text-sm">
-              Entrega:{' '}
-              {row.submittedAt
-                ? new Date(row.submittedAt).toLocaleString('es')
-                : 'Sin fecha de entrega'}
-            </p>
-            <Link
-              to={`/training/exams/attempts/${row.id}`}
-              className="inline-flex min-h-11 items-center font-bold text-atento-secondary underline"
-            >
-              Revisar examen de {names.get(row.advisorId) ?? row.advisorId}
-            </Link>
+            <h2 className="font-bold text-2xl flex justify-between gap-2">
+              <p>🟠 {row.title}</p>
+              
+              <Link
+                to={`/training/exams/attempts/${row.id}`}
+                className="inline-flex items-center font-bold text-atento-secondary text-xl gap-2 hover:bg-blue-100 rounded-lg px-2"
+              >
+                🔵 Seleccionar intento <MousePointerClick className="w-6 h-6" />
+              </Link>
+            </h2>
+            <div className="flex flex-row gap-4 text-atento-primary">
+              <p className="text-base wrap-anywhere flex gap-2 items-center">
+                <span className='bg-amber-100 p-2 rounded-lg'><SquareUserRound className='w-6 h-6 text-amber-700'/></span> 
+                Nombre de asesor: {' '}
+                <span className='font-bold'>
+                  {names.get(row.advisorId) ??
+                  'Nombre no disponible en el directorio autorizado'}
+                </span>
+              </p>
+              <p className="text-4xl wrap-anywhere flex gap-2 items-center text-orange-500">-</p>
+              <p className="text-base wrap-anywhere flex gap-2 items-center">
+                Nota:{' '}
+                <strong>
+                  {row.grade === null
+                    ? 'Pendiente'
+                    : `${row.grade.toLocaleString('es')} / 10`}
+                </strong>
+              </p>
+              <p className="text-4xl wrap-anywhere flex gap-2 items-center text-orange-500">-</p>
+              <p className="text-base wrap-anywhere flex gap-2 items-center">
+                Entrega:{' '}
+                <span className='font-bold'>
+                  {row.submittedAt
+                    ? new Date(row.submittedAt).toLocaleString('es')
+                    : 'Sin fecha de entrega'}
+                </span>
+              </p>
+            </div>            
           </li>
         ))}
       </ul>
       {!loading && !error && pending.length === 0 && (
-        <p>
+        <p className="rounded-xl border-l-8 border-atento-secondary bg-atento-secondary/40 p-4 text-lg text-shadow-atento-primary font-bold">
           {more
             ? 'No hay pendientes en las páginas consultadas. Carga más para continuar buscando.'
             : 'No hay calificaciones pendientes en los intentos consultados.'}

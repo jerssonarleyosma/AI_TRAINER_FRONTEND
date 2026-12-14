@@ -176,7 +176,7 @@ export function ExamQuestionReviewForm({
               </select>
             </label>
           )}
-          <Button type="submit">Revisar decisión antes de confirmar</Button>
+          <Button type="submit">Guardar</Button>
         </fieldset>
         {validation && (
           <p role="alert" className="text-sm text-error">

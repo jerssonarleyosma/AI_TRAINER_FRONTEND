@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { ClipboardCheck, RefreshCw } from 'lucide-react';
 import { ApiError } from '../../../shared/api/errors';
 import { Button } from '../../../shared/ui/Button';
 import { StatusNotice } from '../../../shared/ui/StatusNotice';
@@ -12,7 +13,6 @@ import { ExamError } from './ExamError';
 import { ExamQuestionResult } from './ExamQuestionResult';
 import { ExamQuestionReviewForm } from './ExamQuestionReviewForm';
 import { createReviewOperations } from '../state/review-operations';
-import { useAdvisorNames } from '../pages/use-advisor-names';
 
 export function ExamReviewPanel({
   attempt,
@@ -31,7 +31,6 @@ export function ExamReviewPanel({
   const [error, setError] = useState<ApiError | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [reloadVersion, setReloadVersion] = useState(0);
-  const names = useAdvisorNames();
   const [operations] = useState(createReviewOperations);
   useEffect(() => {
     operations.activate();
@@ -199,53 +198,72 @@ export function ExamReviewPanel({
   ).length;
   return (
     <section aria-label="Revisión del examen" className="space-y-5">
-      <p className="font-semibold">
-        Asesor:{' '}
-        {names.get(attempt.advisorId) ??
-          'Nombre no disponible en el directorio autorizado'}
-      </p>
-      <p className="text-xs wrap-anywhere">
-        ID del asesor: {attempt.advisorId}
-      </p>
-      <StatusNotice title="Calificación humana">
-        La autorización y la nota corresponden al backend. Revisa cada respuesta
-        abierta de forma independiente; las revisiones confirmadas son
-        definitivas.
-      </StatusNotice>
-      <p>
-        Respuestas abiertas pendientes en este intento:{' '}
-        <strong>{pending}</strong>
-      </p>
-      {busy && (
-        <p role="status">
-          {busy === 'suggestion'
-            ? 'Solicitando sugerencia de IA…'
-            : busy === 'review'
-              ? 'Confirmando evaluación con el servidor…'
-              : 'Actualizando intento…'}
-        </p>
-      )}
-      {notice && (
-        <StatusNotice title="Estado de revisión">{notice}</StatusNotice>
-      )}
-      {error ? (
-        <ExamError
-          key={`${error.kind}:${error.status}:${error.code}:${error.retryAfterMs}`}
-          error={error}
-          onRetry={() => {
-            void refresh();
-          }}
-        />
-      ) : (
-        <Button
-          disabled={busy !== null}
-          onClick={() => {
-            void refresh();
-          }}
-        >
-          Actualizar intento
-        </Button>
-      )}
+      <div className="grid gap-4 rounded-2xl bg-[#DBEAFE] p-4  md:grid-cols-[minmax(0,1.5fr)_minmax(10rem,0.7fr)_auto] md:items-center sm:p-5">
+        <div>
+          <div className="flex items-center gap-2">
+            <ClipboardCheck
+              className="h-5 w-5 shrink-0 text-atento-secondary"
+              aria-hidden
+            />
+            <h2 className="text-lg font-black tracking-[-0.02em]">
+              Calificación humana
+            </h2>
+          </div>
+          <p className="mt-2 text-sm leading-relaxed text-text-secondary">
+            Revisa cada
+            respuesta abierta de forma independiente; las revisiones confirmadas
+            son definitivas.
+          </p>
+        </div>
+        <div className="flex items-center justify-end-safe gap-3">
+          <p className="text-sm font-semibold text-atento-secondary">
+            Respuestas abiertas pendientes
+          </p>
+          <strong className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-atento-secondary text-lg text-white">
+            {pending}
+          </strong>
+        </div>
+        {error ? (
+          <div className="md:col-span-3">
+            <ExamError
+              key={`${error.kind}:${error.status}:${error.code}:${error.retryAfterMs}`}
+              error={error}
+              onRetry={() => {
+                void refresh();
+              }}
+            />
+          </div>
+        ) : (
+          <Button
+            disabled={busy !== null}
+            onClick={() => {
+              void refresh();
+            }}
+          >
+            <span className="inline-flex items-center gap-2">
+              <RefreshCw className="h-4 w-4" aria-hidden />
+              Actualizar intento
+            </span>
+          </Button>
+        )}
+        {busy && (
+          <p
+            role="status"
+            className="rounded-lg border border-atento-primary bg-white/70 p-3 text-sm md:col-span-3"
+          >
+            {busy === 'suggestion'
+              ? 'Solicitando sugerencia de IA…'
+              : busy === 'review'
+                ? 'Confirmando evaluación con el servidor…'
+                : 'Actualizando intento…'}
+          </p>
+        )}
+        {notice && (
+          <div className="md:col-span-3">
+            <StatusNotice title="Estado de revisión">{notice}</StatusNotice>
+          </div>
+        )}
+      </div>
       <ol className="space-y-5">
         {attempt.questions.map((question) => (
           <ExamQuestionResult

@@ -1,7 +1,7 @@
 import { StrictMode } from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { http, HttpResponse } from 'msw';
+import { http, HttpResponse, type RequestHandler } from 'msw';
 import { MemoryRouter, useLocation } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { deferred } from '../test/deferred';
@@ -14,13 +14,18 @@ import {
 } from '../test/mocks/auth';
 import { server } from '../test/mocks/server';
 import { courseA, courseB } from '../test/mocks/course-chat';
+import { activeAttempt, examSuccess, historyRow } from '../test/mocks/exams';
 import { App } from './App';
 
 function LocationProbe() {
   return <p data-testid="location">{useLocation().pathname}</p>;
 }
 
-function renderApp(path = '/', strict = false) {
+function renderApp(
+  path = '/',
+  strict = false,
+  examHandlers: RequestHandler[] = [],
+) {
   server.use(
     http.get(
       `${testOrigin}/api/training/exams/documents/:id/preview`,
@@ -45,6 +50,7 @@ function renderApp(path = '/', strict = false) {
           message: 'Configuración de prueba',
         }),
     ),
+    ...examHandlers,
     http.get(`${testOrigin}/api/training/exams/attempts`, () =>
       HttpResponse.json({
         success: true,
@@ -222,8 +228,60 @@ describe('Navegación y autenticación', () => {
         screen.getByRole('navigation', { name: `Navegación de ${roleName}` }),
       ).toBeVisible();
       expect(screen.getByText(content)).toBeVisible();
+      expect(
+        screen.getByRole('link', { name: 'Historial de exámenes' }),
+      ).toHaveAttribute('href', '/training/exams');
+      expect(
+        screen.queryByText('Comprobando si tienes un examen en curso…'),
+      ).not.toBeInTheDocument();
+      if (role === 'asesor') {
+        expect(
+          screen.queryByRole('link', { name: 'Calificaciones pendientes' }),
+        ).not.toBeInTheDocument();
+      } else {
+        expect(
+          screen.getByRole('link', { name: 'Calificaciones pendientes' }),
+        ).toHaveAttribute('href', '/training/exams/reviews');
+      }
     },
   );
+
+  it('mantiene el acceso al intento activo en el panel del asesor', async () => {
+    server.use(
+      http.get(`${testOrigin}/api/auth/me`, () =>
+        HttpResponse.json({
+          ...testUserResponse,
+          data: {
+            user: { ...testUserResponse.data.user, roles: ['asesor'] },
+          },
+        }),
+      ),
+      http.get(`${testOrigin}/api/training/asesor/dashboard`, () =>
+        HttpResponse.json({
+          success: true,
+          data: { materialCount: 0, pendingQuizCount: 0 },
+          message: 'Resumen de asesoría',
+        }),
+      ),
+    );
+
+    renderApp('/welcome', false, [
+      http.get(`${testOrigin}/api/training/exams/attempts`, () =>
+        HttpResponse.json(examSuccess([historyRow])),
+      ),
+      http.get(
+        `${testOrigin}/api/training/exams/attempts/${activeAttempt.id}`,
+        () => HttpResponse.json(examSuccess(activeAttempt)),
+      ),
+    ]);
+
+    expect(
+      await screen.findByRole('link', { name: 'Abrir intento en curso' }),
+    ).toHaveAttribute('href', `/training/exams/attempts/${activeAttempt.id}`);
+    expect(
+      screen.queryByText('Comprobando si tienes un examen en curso…'),
+    ).not.toBeInTheDocument();
+  });
 
   it('muestra conteos reales en los indicadores administrativos', async () => {
     server.use(
@@ -578,6 +636,33 @@ describe('Navegación y autenticación', () => {
     expect(
       screen.getByRole('main').querySelector('.training-route-page'),
     ).toBeInTheDocument();
+  });
+
+  it.each([
+    ['/training/exams', 'Historial de exámenes'],
+    ['/training/exams/reviews', 'Calificaciones pendientes'],
+  ])('muestra la miga de pan en %s', async (path, label) => {
+    server.use(
+      http.get(`${testOrigin}/api/auth/me`, () =>
+        HttpResponse.json(testUserResponse),
+      ),
+      http.get(`${testOrigin}/api/admin/roles/asesor/users`, () =>
+        HttpResponse.json(examSuccess({ users: [] })),
+      ),
+    );
+    renderApp(path);
+
+    const breadcrumb = await screen.findByRole('navigation', {
+      name: 'Miga de pan',
+    });
+    expect(breadcrumb.querySelector('[aria-current="page"]')).toHaveTextContent(
+      label,
+    );
+    expect(screen.getByRole('link', { name: /Panel/ })).toHaveAttribute(
+      'href',
+      '/welcome',
+    );
+    expect(screen.getByRole('main')).toHaveClass('training-route-main');
   });
 
   it('no inventa un panel si el usuario no tiene un rol de aplicación', async () => {

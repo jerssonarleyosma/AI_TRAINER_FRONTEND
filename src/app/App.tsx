@@ -17,7 +17,6 @@ import { Bot, UsersRound } from 'lucide-react';
 import { RouteFocus } from './router/RouteFocus';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { ExamProvider } from '../features/exams/state/ExamProvider';
-import { ExamStatusBanner } from '../features/exams/components/ExamStatusBanner';
 import { ExamHistoryPage } from '../features/exams/pages/ExamHistoryPage';
 import { ExamAttemptPage } from '../features/exams/pages/ExamAttemptPage';
 import { ExamReviewQueue } from '../features/exams/pages/ExamReviewQueue';
@@ -25,12 +24,14 @@ import { ExamReviewQueue } from '../features/exams/pages/ExamReviewQueue';
 export function App() {
   const { pathname } = useLocation();
   const isLoginRoute = pathname === '/login';
-  const isTrainingRoute =
-    pathname === '/training/materials' || pathname === '/training/modules';
-  const breadcrumbLabel =
-    pathname === '/training/materials'
-      ? 'Gestión de Material Formativo'
-      : 'Mis Módulos de Formación';
+  const breadcrumbLabels: Record<string, string> = {
+    '/training/materials': 'Gestión de Material Formativo',
+    '/training/modules': 'Mis Módulos de Formación',
+    '/training/exams': 'Historial de exámenes',
+    '/training/exams/reviews': 'Calificaciones pendientes',
+  };
+  const breadcrumbLabel = breadcrumbLabels[pathname];
+  const isTrainingRoute = breadcrumbLabel !== undefined;
 
   return (
     <div
@@ -83,7 +84,7 @@ export function App() {
               : 'mx-auto flex w-full max-w-none flex-1 flex-col bg-[#F4F7FB] bg-[linear-gradient(to_right,#DCE5F2_1px,transparent_1px),linear-gradient(to_bottom,#DCE5F2_1px,transparent_1px)] bg-size-[28px_28px] px-[4%] py-8 lg:py-10'
         }
       >
-        {isTrainingRoute && (
+        {breadcrumbLabel && (
           <nav
             aria-label="Miga de pan"
             className="mb-3 flex shrink-0 items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.08em]"
@@ -118,7 +119,6 @@ export function App() {
               <Route
                 element={
                   <ExamProvider>
-                    <ExamStatusBanner />
                     <Outlet />
                   </ExamProvider>
                 }
