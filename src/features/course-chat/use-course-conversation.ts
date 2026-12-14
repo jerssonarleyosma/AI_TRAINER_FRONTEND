@@ -48,7 +48,10 @@ export function useCourseConversation(
     return () => clearTimeout(timer);
   }, [blockedUntil]);
 
-  async function send(question: string) {
+  async function send(
+    question: string,
+    onAnswer?: (id: number, answer: CourseAnswer) => void,
+  ) {
     if (request.current || blockedUntil > Date.now()) return;
     const active = {
       controller: new AbortController(),
@@ -75,6 +78,7 @@ export function useCourseConversation(
             : turn,
         ),
       );
+      onAnswer?.(active.id, answer);
     } catch (failure) {
       if (request.current !== active || active.controller.signal.aborted)
         return;

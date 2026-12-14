@@ -48,7 +48,7 @@ async function prepareAnswer() {
   return user;
 }
 
-describe('Lectura opcional, nunca dictado ni reproducción automática', () => {
+describe('Lectura manual con modo voz desactivado por defecto', () => {
   it('lee solo la respuesta y elige una voz española cargada asincrónicamente', async () => {
     const { synth } = speechSetup();
     const user = await prepareAnswer();
@@ -73,9 +73,7 @@ describe('Lectura opcional, nunca dictado ni reproducción automática', () => {
     expect(
       screen.getByText(/no se garantiza procesamiento local/),
     ).toBeVisible();
-    expect(
-      screen.queryByRole('button', { name: /micrófono|dictar/i }),
-    ).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Modo voz' })).toBeDisabled();
   });
 
   it('permite detener y cancela al cerrar', async () => {

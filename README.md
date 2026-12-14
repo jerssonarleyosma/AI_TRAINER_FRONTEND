@@ -496,17 +496,54 @@ asistente no habilitado (`503 RAG_NOT_READY`) e indisponibilidad temporal
 muestra la espera y se bloquea el siguiente envío hasta que transcurra;
 al terminar el temporizador solo se desbloquea el formulario.
 
-### Lectura opcional, sin micrófono
+### Dictado y lectura: modo voz opcional
 
-Web Speech API permite **Leer** y **Detener**. Solo se lee la respuesta y
-únicamente tras pulsar el botón, nunca referencias o errores técnicos.
-Se prefieren voces en español y se atiende `voiceschanged` para voces que
-se cargan de forma asíncrona. La lectura se cancela al cerrar el asistente,
-cambiar de curso o desmontar la vista.
+El modo voz está desactivado inicialmente. El botón con icono `MicAudioLines`
+y nombre accesible **Modo voz** expone su estado mediante `aria-pressed`.
+Activarlo solicita acceso al micrófono con `SpeechRecognition` o
+`webkitSpeechRecognition`, si el navegador lo admite. Solo se inicia desde
+una interacción explícita, nunca al abrir el chat ni automáticamente después
+de una respuesta.
 
-Si no hay soporte, el chat de texto sigue funcionando. Algunas voces pueden
-usar servicios del navegador o del sistema: no se promete procesamiento local.
-No hay dictado, grabación de audio ni envío automático desde voz.
+La transcripción parcial y final aparece en el campo de pregunta, sin duplicar
+los parciales y conservando cualquier borrador previo. Mientras se captura o
+finaliza la captura el campo es de solo lectura y no se puede enviar.
+**Detener dictado** finaliza el reconocimiento; después se puede editar el
+texto y pulsar **Enviar pregunta**. No se envía al terminar de hablar, para
+evitar consultas accidentales con coste. **Volver a dictar** inicia otra captura
+explícita; no se reinicia el micrófono de forma continua.
+
+Mientras el modo voz siga activado, una nueva respuesta del envío realizado
+en ese modo se lee automáticamente mediante `speechSynthesis`, si hay soporte.
+No se leen preguntas, referencias ni errores técnicos y no se releen respuestas
+antiguas al activar el modo o renderizar de nuevo. `insufficient_context` sí
+puede leerse porque es una respuesta normal del asistente.
+
+Desactivar **Modo voz** cancela micrófono y lectura inmediatamente, conserva
+el borrador y evita leer una respuesta que todavía esté pendiente. Las
+siguientes respuestas se muestran solo como texto. **Leer/Detener** siguen
+disponibles como controles manuales explícitos. El navegador puede restringir
+la reproducción tras una respuesta asíncrona; si la lectura falla, el texto y
+el botón Leer siguen disponibles. Se prefieren voces en español y se atiende
+`voiceschanged` para voces que se cargan de forma asíncrona.
+
+Iniciar un dictado detiene la lectura para evitar transcribir al propio
+asistente. Cerrar el chat, cambiar de curso o desmontar por navegación/sesión
+aborta la captura, cancela la lectura, restablece el modo y descarta
+transcripciones y respuestas tardías.
+
+Se muestran errores de permiso, micrófono no disponible, ausencia de voz,
+idioma o servicio de reconocimiento no disponible. El chat de texto funciona
+sin soporte de dictado o síntesis; ambas capacidades se detectan por separado.
+Se recomienda probar en HTTPS o localhost y permitir el micrófono. La
+compatibilidad depende del navegador, dispositivo y servicio de voz.
+
+El aviso de privacidad se muestra antes de activar: el navegador puede
+enviar audio a su proveedor de reconocimiento, y las voces de síntesis
+también pueden usar servicios del navegador o sistema. No se garantiza
+procesamiento local. La aplicación no graba ni almacena audio, no usa
+MediaRecorder ni solicita claves de audio de OpenAI. Al backend propio se
+sigue enviando únicamente `{ question }` tras confirmación del usuario.
 
 ### Archivos
 
@@ -516,6 +553,8 @@ No hay dictado, grabación de audio ni envío automático desde voz.
 - `use-course-conversation.ts`: solicitud única, cancelación, descarte de
   respuestas tardías y espera de Retry-After.
 - `use-answer-speech.ts`: lectura opcional y limpieza de voz.
+- `use-question-dictation.ts`: detección estándar/prefijada, captura de texto,
+  errores de micrófono y descarte de eventos tardíos.
 - `question-errors.ts`: mensajes seguros para errores de consulta.
 - `src/features/training/pages/TrainingModulesPage.tsx`: integración con el
   documento realmente abierto y selección segura por URL.
@@ -544,9 +583,15 @@ Para probar manualmente con una cuenta y un documento publicado autorizados:
 5. Cambiar de módulo durante una consulta: el chat anterior debe desaparecer,
    no debe mostrarse hasta cargar el siguiente currículo y ningún resultado
    tardío debe aparecer en el curso nuevo.
-6. Pulsar Leer/Detener y cambiar de curso/cerrar durante una lectura. Revisar
-   voz española cuando exista y que no se reproduzca automáticamente.
-7. Probar teclado, pantalla móvil, zoom y lector de pantalla. La revisión visual
+6. Con modo voz apagado, comprobar que no hay audio automático. Activar el
+   micrófono, conceder permiso, dictar y comprobar el texto visible; detener
+   el dictado, revisar/editar y enviar. Solo entonces debe consultar al backend
+   y leer la respuesta si hay síntesis disponible. Probar Leer/Detener.
+7. Desactivar voz mientras llega una respuesta: debe mostrarse sin reproducirse.
+   Cambiar de curso/cerrar durante captura o lectura: ambas deben detenerse y
+   ningún evento anterior debe aparecer en el nuevo chat. Probar permiso
+   denegado, falta de soporte y voz española cuando esté disponible.
+8. Probar teclado, pantalla móvil, zoom y lector de pantalla. La revisión visual
    en navegador real y la prueba real contra el RAG quedan pendientes. Comprobar
    que el panel no desborde el viewport y su contenido se pueda recorrer con
    scroll, que Escape cierre y devuelva el foco y que no quede una tarjeta
@@ -582,3 +627,4 @@ embeddings ni su ID se puede usar como `training_documents.id`.
 - [Vite en Vercel](https://vercel.com/docs/frameworks/frontend/vite)
 - [Rewrites externas y caché en Vercel](https://vercel.com/docs/routing/rewrites)
 - [Web Speech API: SpeechSynthesis](https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesis)
+- [Web Speech API: SpeechRecognition y compatibilidad](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition)
