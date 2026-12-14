@@ -2,9 +2,11 @@ import { Link } from 'react-router';
 import { StatusNotice } from '../../../shared/ui/StatusNotice';
 import { useExams } from '../state/use-exams';
 import { ExamError } from './ExamError';
+import { useSession } from '../../auth/session/use-session';
 
 export function ExamStatusBanner() {
   const { state, controller } = useExams();
+  const { state: session } = useSession();
   return (
     <aside
       aria-label="Estado global de evaluaciones"
@@ -16,6 +18,17 @@ export function ExamStatusBanner() {
       >
         Historial de exámenes
       </Link>
+      {session.status === 'authenticated' &&
+        session.user.roles.some(
+          (role) => role === 'formador' || role === 'admin',
+        ) && (
+          <Link
+            to="/training/exams/reviews"
+            className="ml-4 inline-flex min-h-11 items-center rounded-lg font-semibold text-atento-secondary underline underline-offset-4"
+          >
+            Calificaciones pendientes
+          </Link>
+        )}
       {state.status === 'checking' && (
         <p role="status" className="text-sm text-text-secondary">
           Comprobando si tienes un examen en curso…

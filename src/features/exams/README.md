@@ -54,14 +54,31 @@ Los fixtures ficticios están exclusivamente en `src/test/`.
   soluciones no se guardan en localStorage ni se transmiten entre pestañas.
 - `409 EXAM_IN_PROGRESS` al consultar el currículo muestra acceso al intento
   sin depender de volver a descargar el material.
-- Sugerencia y revisión conservan servicios validados, pero siguen sin UI;
-  no hay reintentos automáticos de acciones facturables.
+- Formador → Calificaciones y `/training/exams/reviews`: bandeja de pendientes
+  sobre el historial paginado autorizado. No hay filtros de servidor inventados:
+  se filtran las páginas cargadas y el cursor siempre procede de la página
+  original. Los intentos propios se excluyen, incluso para administradores.
+- El detalle de intentos ajenos permite revisar abiertas contestadas pendientes
+  cuando el backend entrega referencia y rúbrica. Decisión correcta/incorrecta,
+  comentario obligatorio de 1–4000 caracteres y confirmación final separada.
+  No se revisan intentos en curso ni se reabren revisiones finalizadas.
+- Sugerencia de IA solo bajo petición explícita. No rellena la decisión ni el
+  comentario, no confirma revisiones y se puede contradecir. Asociar una sugerencia
+  a la decisión es opcional y exige que coincida `answerRevision`; las sugerencias
+  antiguas solo se muestran como información.
+- Las mutaciones de revisión se serializan por intento. No hay reintentos
+  automáticos de POST ni llamadas facturables. Un conflicto o `REVIEW_CLOSED`
+  consulta el estado actualizado; un fallo incierto bloquea nuevas mutaciones
+  hasta un GET de reconciliación. Se respeta Retry-After, se cancelan peticiones
+  al salir y se ignoran respuestas tardías.
+- Cada confirmación usa `submissionId` y `expectedRevision`, y actualiza el
+  intento completo devuelto por el backend. La última revisión puede cambiar
+  la nota pendiente por la nota definitiva; nunca se calcula en el navegador.
 - Se retiró de la pantalla del curso la entrega individual legacy. No hay
   respaldo legacy ni notas calculadas por el frontend.
 
 ## Pendiente
 
-- Revisión humana con sugerencia opcional.
 - Verificación end-to-end con cuentas de prueba y un entorno explícitamente
   autorizado. Las pruebas de este repositorio usan MSW, no sesiones reales.
 
@@ -82,4 +99,7 @@ bloqueo global, cancelación tardía, coordinación entre pestañas, errores,
 Retry-After, colas, guardados fallidos, entrega incierta y recorrido de estudio
 hasta el examen con los cuatro tipos, preview incompleto, límite de preguntas,
 contenido legacy inválido, tiempos pendientes, duplicados y definición completa
-del banco. La revisión interactiva requerirá pruebas cuando se implemente.
+del banco. La revisión se prueba con decisiones manuales, sugerencias
+contradichas u omitidas, calificación parcial/final, ámbito autorizado,
+autorrevisión impedida, revisiones cerradas, conflictos, errores HTTP,
+resultado incierto, doble clic, paginación y respuestas tardías.

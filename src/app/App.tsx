@@ -20,6 +20,7 @@ import { ExamProvider } from '../features/exams/state/ExamProvider';
 import { ExamStatusBanner } from '../features/exams/components/ExamStatusBanner';
 import { ExamHistoryPage } from '../features/exams/pages/ExamHistoryPage';
 import { ExamAttemptPage } from '../features/exams/pages/ExamAttemptPage';
+import { ExamReviewQueue } from '../features/exams/pages/ExamReviewQueue';
 
 export function App() {
   const { pathname } = useLocation();
@@ -132,6 +133,10 @@ export function App() {
                   element={<TrainingModulesPage />}
                 />
                 <Route path="/training/exams" element={<ExamHistoryPage />} />
+                <Route
+                  path="/training/exams/reviews"
+                  element={<ExamReviewQueue />}
+                />
                 <Route
                   path="/training/exams/attempts/:attemptId"
                   element={<ExamAttemptPage />}

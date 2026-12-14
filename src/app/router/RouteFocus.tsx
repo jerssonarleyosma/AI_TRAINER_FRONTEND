@@ -15,9 +15,11 @@ export function RouteFocus() {
     document.title =
       pathname === '/training/exams'
         ? 'Historial de exámenes | AI Trainer'
-        : pathname.startsWith('/training/exams/attempts/')
-          ? 'Intento de examen | AI Trainer'
-          : (titles[pathname] ?? 'Página no encontrada | AI Trainer');
+        : pathname === '/training/exams/reviews'
+          ? 'Calificaciones pendientes | AI Trainer'
+          : pathname.startsWith('/training/exams/attempts/')
+            ? 'Intento de examen | AI Trainer'
+            : (titles[pathname] ?? 'Página no encontrada | AI Trainer');
     document.getElementById('main-content')?.focus();
   }, [pathname]);
 

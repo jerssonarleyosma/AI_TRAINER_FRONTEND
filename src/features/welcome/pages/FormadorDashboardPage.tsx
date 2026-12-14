@@ -5,6 +5,7 @@ import { StatusNotice } from '../../../shared/ui/StatusNotice';
 import { createTrainingApi } from '../../training/api/training-api';
 import type { FormadorDashboardSummary } from '../../training/api/contracts';
 import { TrainerAssignmentsView } from '../components/formador/TrainerAssignmentsView';
+import { ExamReviewQueue } from '../../exams/pages/ExamReviewQueue';
 import {
   DashboardOverview,
   type DashboardActivityRow,
@@ -15,12 +16,13 @@ import {
   type DashboardNavigationItem,
 } from '../components/DashboardShell';
 
-type FormadorSection = 'resumen' | 'asignaciones';
+type FormadorSection = 'resumen' | 'asignaciones' | 'calificaciones';
 
 const trainingApi = createTrainingApi();
 const navigation: DashboardNavigationItem[] = [
   { id: 'resumen', label: 'Mi resumen', icon: GraduationCap },
   { id: 'asignaciones', label: 'Asignaciones', icon: BookOpen },
+  { id: 'calificaciones', label: 'Calificaciones', icon: BarChart3 },
 ];
 
 const activityRows: DashboardActivityRow[] = [
@@ -93,7 +95,11 @@ export function FormadorDashboardPage({
   ];
 
   function changeSection(section: string) {
-    if (section === 'resumen' || section === 'asignaciones') {
+    if (
+      section === 'resumen' ||
+      section === 'asignaciones' ||
+      section === 'calificaciones'
+    ) {
       setActiveSection(section);
     }
   }
@@ -108,12 +114,16 @@ export function FormadorDashboardPage({
       title={
         activeSection === 'resumen'
           ? 'Bienvenido al panel de información'
-          : 'Asignación a asesores'
+          : activeSection === 'asignaciones'
+            ? 'Asignación a asesores'
+            : 'Calificación de exámenes'
       }
       description={
         activeSection === 'resumen'
           ? 'Acompaña el avance de tus asesores y prepara nuevas actividades.'
-          : 'Consulta los materiales publicados y concede o retira acceso a cada asesor.'
+          : activeSection === 'asignaciones'
+            ? 'Consulta los materiales publicados y concede o retira acceso a cada asesor.'
+            : 'Revisa respuestas abiertas y confirma la evaluación de tus asesores.'
       }
       onSectionChange={changeSection}
       onLogout={onLogout}
@@ -137,6 +147,8 @@ export function FormadorDashboardPage({
             activityRows={activityRows}
           />
         </>
+      ) : activeSection === 'calificaciones' ? (
+        <ExamReviewQueue />
       ) : (
         <TrainerAssignmentsView userId={userId} />
       )}

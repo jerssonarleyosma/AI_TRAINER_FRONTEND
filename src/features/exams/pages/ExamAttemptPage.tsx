@@ -2,21 +2,13 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { ApiError } from '../../../shared/api/errors';
 import { useSession } from '../../auth/session/use-session';
-import type { ExamAttempt, ExamQuestionView } from '../api/contracts';
+import type { ExamAttempt } from '../api/contracts';
 import { createExamsApi } from '../api/exams-api';
 import { ExamError } from '../components/ExamError';
 import { ExamRunner } from '../components/ExamRunner';
 import { useExams } from '../state/use-exams';
-
-function answerText(question: ExamQuestionView) {
-  const response = question.response;
-  if (response === null) return 'Sin respuesta guardada';
-  if ('text' in response) return response.text;
-  if ('value' in response) return response.value ? 'Verdadero' : 'Falso';
-  return response.selectedIndices
-    .map((index) => question.options[index] ?? 'Opción no disponible')
-    .join(' · ');
-}
+import { ExamQuestionResult } from '../components/ExamQuestionResult';
+import { ExamReviewPanel } from '../components/ExamReviewPanel';
 
 export function ExamAttemptPage() {
   const { attemptId = '' } = useParams();
@@ -70,6 +62,17 @@ function AttemptDetails({ id }: { id: string }) {
       >
         Volver al curso
       </Link>
+      {session.status === 'authenticated' &&
+        session.user.roles.some(
+          (role) => role === 'formador' || role === 'admin',
+        ) && (
+          <Link
+            to="/training/exams/reviews"
+            className="ml-4 inline-flex min-h-11 items-center font-semibold text-atento-secondary underline"
+          >
+            Volver a calificaciones pendientes
+          </Link>
+        )}
       <p>
         Estado:{' '}
         {attempt.status === 'in_progress'
@@ -90,6 +93,17 @@ function AttemptDetails({ id }: { id: string }) {
         Plazo del servidor: {new Date(attempt.expiresAt).toLocaleString('es')}.
         Recargar no lo reinicia.
       </p>
+      {session.status === 'authenticated' &&
+        attempt.advisorId === session.user.id &&
+        session.user.roles.some(
+          (role) => role === 'formador' || role === 'admin',
+        ) &&
+        attempt.status === 'pending_review' && (
+          <p className="text-sm">
+            No puedes calificar tu propio intento. Debe revisarlo otra persona
+            autorizada.
+          </p>
+        )}
       {attempt.status === 'in_progress' &&
       session.status === 'authenticated' &&
       attempt.advisorId === session.user.id ? (
@@ -99,55 +113,27 @@ function AttemptDetails({ id }: { id: string }) {
           api={api}
           onResult={setAttempt}
         />
+      ) : session.status === 'authenticated' &&
+        attempt.advisorId !== session.user.id &&
+        session.user.roles.some(
+          (role) => role === 'formador' || role === 'admin',
+        ) &&
+        attempt.status !== 'in_progress' ? (
+        <ExamReviewPanel
+          key={attempt.id}
+          attempt={attempt}
+          reviewerId={session.user.id}
+          api={api}
+          onUpdate={setAttempt}
+        />
       ) : (
         <ol className="space-y-4">
           {attempt.questions.map((question) => (
-            <li
+            <ExamQuestionResult
               key={question.id}
-              className="space-y-3 rounded-xl border border-border bg-surface p-4"
-            >
-              <h2 className="font-semibold">
-                {question.ordinal}. {question.question}
-              </h2>
-              <p className="whitespace-pre-wrap wrap-anywhere">
-                <strong>Respuesta guardada:</strong> {answerText(question)}
-              </p>
-              {attempt.status !== 'in_progress' && (
-                <p>
-                  Corrección:{' '}
-                  {question.isCorrect === null
-                    ? 'Pendiente'
-                    : question.isCorrect
-                      ? 'Correcta'
-                      : 'Incorrecta'}
-                </p>
-              )}
-              {attempt.status === 'graded' && (
-                <>
-                  {question.correctIndices && (
-                    <p>
-                      Opciones correctas entregadas por el backend:{' '}
-                      {question.correctIndices
-                        .map(
-                          (index) =>
-                            question.options[index] ?? 'Opción no disponible',
-                        )
-                        .join(' · ')}
-                    </p>
-                  )}
-                  {question.explanation && (
-                    <p className="whitespace-pre-wrap">
-                      Explicación: {question.explanation}
-                    </p>
-                  )}
-                  {question.feedback && (
-                    <p className="whitespace-pre-wrap">
-                      Comentario del formador: {question.feedback}
-                    </p>
-                  )}
-                </>
-              )}
-            </li>
+              question={question}
+              status={attempt.status}
+            />
           ))}
         </ol>
       )}
