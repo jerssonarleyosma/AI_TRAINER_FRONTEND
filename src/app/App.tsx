@@ -16,6 +16,10 @@ import { TrainingModulesPage } from '../features/training/pages/TrainingModulesP
 import { Bot, UsersRound } from 'lucide-react';
 import { RouteFocus } from './router/RouteFocus';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { ExamProvider } from '../features/exams/state/ExamProvider';
+import { ExamStatusBanner } from '../features/exams/components/ExamStatusBanner';
+import { ExamHistoryPage } from '../features/exams/pages/ExamHistoryPage';
+import { ExamAttemptPage } from '../features/exams/pages/ExamAttemptPage';
 
 export function App() {
   const { pathname } = useLocation();
@@ -110,15 +114,29 @@ export function App() {
             <Route path="/" element={<Navigate to="/welcome" replace />} />
             <Route path="/login" element={<LoginPage />} />
             <Route element={<RequireSession />}>
-              <Route path="/welcome" element={<WelcomePage />} />
               <Route
-                path="/training/materials"
-                element={<TrainingMaterialsPage />}
-              />
-              <Route
-                path="/training/modules"
-                element={<TrainingModulesPage />}
-              />
+                element={
+                  <ExamProvider>
+                    <ExamStatusBanner />
+                    <Outlet />
+                  </ExamProvider>
+                }
+              >
+                <Route path="/welcome" element={<WelcomePage />} />
+                <Route
+                  path="/training/materials"
+                  element={<TrainingMaterialsPage />}
+                />
+                <Route
+                  path="/training/modules"
+                  element={<TrainingModulesPage />}
+                />
+                <Route path="/training/exams" element={<ExamHistoryPage />} />
+                <Route
+                  path="/training/exams/attempts/:attemptId"
+                  element={<ExamAttemptPage />}
+                />
+              </Route>
             </Route>
           </Route>
           <Route path="*" element={<NotFoundPage />} />

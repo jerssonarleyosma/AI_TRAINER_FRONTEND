@@ -17,15 +17,14 @@ import {
   createTrainingApi,
   uploadToSignedUrl,
   type LessonRevision,
-  type QuizRevision,
   type UploadInput,
 } from '../api/training-api';
 import type {
   TrainingCurriculum,
   TrainingDocument,
   TrainingLesson,
-  TrainingQuiz,
 } from '../api/contracts';
+import { ExamConfiguration } from '../../exams/components/ExamConfiguration';
 
 const trainingApi = createTrainingApi();
 const maxFileSize = 25 * 1024 * 1024;
@@ -239,22 +238,7 @@ export function TrainingMaterialsPage() {
       setNotice('Revisión guardada.');
     } catch (failure) {
       setError(messageFor(failure));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function saveQuiz(quiz: TrainingQuiz, revision: QuizRevision) {
-    if (!selectedDocument) return;
-    setBusy(true);
-    setError(null);
-    try {
-      await trainingApi.updateQuiz(selectedDocument.id, quiz.id, revision);
-      const response = await trainingApi.getCurriculum(selectedDocument.id);
-      setCurriculum(response.data);
-      setNotice('Pregunta de evaluación actualizada.');
-    } catch (failure) {
-      setError(messageFor(failure));
+      throw failure;
     } finally {
       setBusy(false);
     }
@@ -522,9 +506,19 @@ export function TrainingMaterialsPage() {
                   editable={selectedDocument.status === 'ready'}
                   saving={busy}
                   onSave={saveLesson}
-                  onSaveQuiz={saveQuiz}
                 />
               )}
+              {(selectedDocument.status === 'ready' ||
+                selectedDocument.status === 'published') &&
+                (state.user.roles.includes('admin') ||
+                  selectedDocument.createdBy === state.user.id) && (
+                  <ExamConfiguration
+                    key={selectedDocument.id}
+                    documentId={selectedDocument.id}
+                    contentVersion={curriculum}
+                    disabled={busy}
+                  />
+                )}
             </>
           ) : null}
         </section>
@@ -611,13 +605,11 @@ function CurriculumReview({
   editable,
   saving,
   onSave,
-  onSaveQuiz,
 }: {
   curriculum: TrainingCurriculum;
   editable: boolean;
   saving: boolean;
   onSave: (lesson: TrainingLesson, revision: LessonRevision) => Promise<void>;
-  onSaveQuiz: (quiz: TrainingQuiz, revision: QuizRevision) => Promise<void>;
 }) {
   const [selectedLessonId, setSelectedLessonId] = useState(
     curriculum.lessons[0]?.id ?? '',
@@ -695,171 +687,7 @@ function CurriculumReview({
           onSave={(revision) => onSave(selectedLesson, revision)}
         />
       )}
-
-      <section
-        aria-labelledby="quiz-review-title"
-        className="rounded-xl border-2 border-atento-primary bg-white p-4 shadow-[3px_3px_0px_#0F172A]"
-      >
-        <details>
-          <summary className="flex list-none items-center justify-between gap-3 text-lg font-black">
-            <span id="quiz-review-title">Banco de evaluación</span>
-            <span className="rounded-full border-2 border-atento-primary bg-[#DBEAFE] px-3 py-1 font-mono text-[10px] font-bold uppercase text-atento-secondary">
-              {curriculum.quizzes.length} preguntas
-            </span>
-          </summary>
-          <p className="mt-2 text-sm text-text-secondary">
-            Revisa el sustento y la respuesta correcta antes de publicar.
-          </p>
-          <ol className="mt-3 max-h-[28rem] space-y-3 overflow-y-auto overscroll-contain pr-2">
-            {curriculum.quizzes.map((quiz, index) => (
-              <QuizReview
-                key={quiz.id}
-                quiz={quiz}
-                index={index}
-                editable={editable}
-                saving={saving}
-                onSave={(revision) => onSaveQuiz(quiz, revision)}
-              />
-            ))}
-          </ol>
-        </details>
-      </section>
     </div>
-  );
-}
-
-function QuizReview({
-  quiz,
-  index,
-  editable,
-  saving,
-  onSave,
-}: {
-  quiz: TrainingQuiz;
-  index: number;
-  editable: boolean;
-  saving: boolean;
-  onSave: (revision: QuizRevision) => Promise<void>;
-}) {
-  const [draft, setDraft] = useState<QuizRevision>(() => ({
-    question: quiz.question,
-    options: quiz.options,
-    correctIndex: quiz.correctIndex ?? 0,
-    explanation: quiz.explanation ?? '',
-    difficulty: quiz.difficulty,
-  }));
-  const [saved, setSaved] = useState(false);
-
-  function update<K extends keyof QuizRevision>(
-    key: K,
-    value: QuizRevision[K],
-  ) {
-    setDraft((current) => ({ ...current, [key]: value }));
-    setSaved(false);
-  }
-
-  return (
-    <li className="rounded-lg border-2 border-[#CBD5E1] bg-[#F8FAFC] p-3">
-      <p className="font-mono text-[10px] font-bold uppercase text-atento-secondary">
-        Pregunta {index + 1}
-      </p>
-      <label className="mt-2 block text-xs font-bold">
-        Enunciado
-        <textarea
-          disabled={!editable}
-          rows={2}
-          value={draft.question}
-          onChange={(event) => update('question', event.target.value)}
-          className="mt-1 w-full rounded-lg border-2 border-atento-primary bg-white px-3 py-2 text-sm font-normal disabled:bg-[#F4F7FB]"
-        />
-      </label>
-      <label className="mt-2 block text-xs font-bold">
-        Opciones (una por línea)
-        <textarea
-          disabled={!editable}
-          rows={4}
-          value={draft.options.join('\n')}
-          onChange={(event) =>
-            update(
-              'options',
-              event.target.value
-                .split('\n')
-                .map((item) => item.trim())
-                .filter(Boolean),
-            )
-          }
-          className="mt-1 w-full rounded-lg border-2 border-atento-primary bg-white px-3 py-2 text-sm font-normal disabled:bg-[#F4F7FB]"
-        />
-      </label>
-      <div className="mt-2 grid gap-3 sm:grid-cols-2">
-        <label className="block text-xs font-bold">
-          Índice correcto (comienza en 0)
-          <input
-            disabled={!editable}
-            type="number"
-            min={0}
-            max={draft.options.length - 1}
-            value={draft.correctIndex}
-            onChange={(event) =>
-              update(
-                'correctIndex',
-                Number.parseInt(event.target.value, 10) || 0,
-              )
-            }
-            className="mt-1 w-full rounded-lg border-2 border-atento-primary bg-white px-3 py-2 text-sm font-normal disabled:bg-[#F4F7FB]"
-          />
-        </label>
-        <label className="block text-xs font-bold">
-          Dificultad
-          <select
-            disabled={!editable}
-            value={draft.difficulty}
-            onChange={(event) => {
-              const difficulty = event.target.value;
-              if (
-                difficulty === 'basico' ||
-                difficulty === 'intermedio' ||
-                difficulty === 'critico'
-              ) {
-                update('difficulty', difficulty);
-              }
-            }}
-            className="mt-1 min-h-10 w-full rounded-lg border-2 border-atento-primary bg-white px-3 text-sm font-normal disabled:bg-[#F4F7FB]"
-          >
-            <option value="basico">Básico</option>
-            <option value="intermedio">Intermedio</option>
-            <option value="critico">Crítico</option>
-          </select>
-        </label>
-      </div>
-      <label className="mt-2 block text-xs font-bold">
-        Explicación
-        <textarea
-          disabled={!editable}
-          rows={2}
-          value={draft.explanation}
-          onChange={(event) => update('explanation', event.target.value)}
-          className="mt-1 w-full rounded-lg border-2 border-atento-primary bg-white px-3 py-2 text-sm font-normal disabled:bg-[#F4F7FB]"
-        />
-      </label>
-      {editable && (
-        <button
-          type="button"
-          disabled={saving}
-          onClick={() => {
-            void onSave(draft).then(() => setSaved(true));
-          }}
-          className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-lg border-2 border-atento-primary bg-[#DBEAFE] px-3 text-sm font-bold text-atento-secondary shadow-[2px_2px_0px_#0F172A] disabled:opacity-60"
-        >
-          {saved ? (
-            <Check className="h-4 w-4" aria-hidden />
-          ) : (
-            <ArrowUpRight className="h-4 w-4" aria-hidden />
-          )}
-          {saved ? 'Pregunta guardada' : 'Guardar pregunta'}
-        </button>
-      )}
-    </li>
   );
 }
 
@@ -882,7 +710,7 @@ function LessonReview({
     criticalErrors: lesson.criticalErrors,
     checkpointQuestion: {
       ...lesson.checkpointQuestion,
-      correctIndex: lesson.checkpointQuestion.correctIndex ?? 0,
+      correctIndex: lesson.checkpointQuestion.correctIndex ?? -1,
       expectedAnswer: lesson.checkpointQuestion.expectedAnswer ?? '',
       feedback: lesson.checkpointQuestion.feedback ?? '',
     },
@@ -1025,11 +853,15 @@ function LessonReview({
               type="number"
               min={0}
               max={draft.checkpointQuestion.options.length - 1}
-              value={draft.checkpointQuestion.correctIndex}
+              value={
+                (draft.checkpointQuestion.correctIndex ?? -1) < 0
+                  ? ''
+                  : draft.checkpointQuestion.correctIndex
+              }
               onChange={(event) =>
                 updateCheckpoint(
                   'correctIndex',
-                  Number.parseInt(event.target.value, 10) || 0,
+                  event.target.value === '' ? -1 : Number(event.target.value),
                 )
               }
               className="mt-1 w-24 rounded-lg border-2 border-atento-primary bg-white px-3 py-2 text-sm font-normal disabled:bg-[#F4F7FB]"
@@ -1065,7 +897,10 @@ function LessonReview({
             type="button"
             disabled={saving}
             onClick={() => {
-              void onSave(draft).then(() => setSaved(true));
+              void onSave(draft).then(
+                () => setSaved(true),
+                () => setSaved(false),
+              );
             }}
             className="inline-flex min-h-10 items-center gap-2 rounded-lg border-2 border-atento-primary bg-[#DBEAFE] px-3 text-sm font-bold text-atento-secondary shadow-[2px_2px_0px_#0F172A] disabled:opacity-60"
           >

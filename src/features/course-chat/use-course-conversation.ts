@@ -12,9 +12,15 @@ export type ChatTurn = {
   | { status: 'failed'; error: ApiError }
 );
 
+export type ChatAccessGuard = {
+  isAllowed: () => boolean;
+  onBlocked: () => void;
+};
+
 export function useCourseConversation(
   documentId: string,
   api: CourseQuestionsApi,
+  accessGuard?: ChatAccessGuard,
 ) {
   const [turns, setTurns] = useState<ChatTurn[]>([]);
   const [pending, setPending] = useState(false);
@@ -52,7 +58,12 @@ export function useCourseConversation(
     question: string,
     onAnswer?: (id: number, answer: CourseAnswer) => void,
   ) {
-    if (request.current || blockedUntil > Date.now()) return;
+    if (
+      request.current ||
+      blockedUntil > Date.now() ||
+      (accessGuard && !accessGuard.isAllowed())
+    )
+      return;
     const active = {
       controller: new AbortController(),
       id: ++sequence.current,
@@ -69,7 +80,11 @@ export function useCourseConversation(
         question,
         active.controller.signal,
       );
-      if (request.current !== active || active.controller.signal.aborted)
+      if (
+        request.current !== active ||
+        active.controller.signal.aborted ||
+        (accessGuard && !accessGuard.isAllowed())
+      )
         return;
       setTurns((current) =>
         current.map((turn) =>
@@ -84,6 +99,10 @@ export function useCourseConversation(
         return;
       const error =
         failure instanceof ApiError ? failure : new ApiError('network');
+      if (error.status === 409 && error.code === 'EXAM_IN_PROGRESS') {
+        accessGuard?.onBlocked();
+        if (request.current !== active) return;
+      }
       setTurns((current) =>
         current.map((turn) =>
           turn.id === active.id

@@ -162,10 +162,31 @@ export function createApiClient() {
     );
   }
 
+  function put<T>(
+    path: ApiPath,
+    schema: z.ZodType<T>,
+    body: JsonBody,
+    options: WriteOptions = {},
+  ) {
+    return write(
+      (csrfToken) =>
+        requestJson(path, schema, {
+          method: 'PUT',
+          body,
+          csrfToken,
+          ...(options.signal ? { signal: options.signal } : {}),
+          ...(options.timeoutMs ? { timeoutMs: options.timeoutMs } : {}),
+          expectedStatus: options.expectedStatus ?? 200,
+        }),
+      options,
+    );
+  }
+
   return {
     get,
     post,
     patch,
+    put,
     postEmpty,
     prepareCsrf: csrf.getToken,
     clearCsrf,

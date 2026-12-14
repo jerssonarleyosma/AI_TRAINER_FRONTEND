@@ -16,7 +16,10 @@ import {
 } from './api/course-questions-api';
 import { questionInputSchema } from './api/contracts';
 import { questionErrorMessage } from './question-errors';
-import { useCourseConversation } from './use-course-conversation';
+import {
+  useCourseConversation,
+  type ChatAccessGuard,
+} from './use-course-conversation';
 import { useAnswerSpeech } from './use-answer-speech';
 import { useQuestionDictation } from './use-question-dictation';
 
@@ -24,6 +27,7 @@ type Props = {
   document: { id: string; title: string };
   onVerifySession: () => Promise<void>;
   api?: CourseQuestionsApi;
+  accessGuard?: ChatAccessGuard;
 };
 
 export function CourseAssistant(props: Props) {
@@ -31,7 +35,12 @@ export function CourseAssistant(props: Props) {
   return <ScopedAssistant key={props.document.id} {...props} />;
 }
 
-function ScopedAssistant({ document, onVerifySession, api }: Props) {
+function ScopedAssistant({
+  document,
+  onVerifySession,
+  api,
+  accessGuard,
+}: Props) {
   const [open, setOpen] = useState(false);
   const [questionsApi] = useState(() => api ?? createCourseQuestionsApi());
   const panelId = useId();
@@ -92,6 +101,7 @@ function ScopedAssistant({ document, onVerifySession, api }: Props) {
               documentId={document.id}
               api={questionsApi}
               onVerifySession={onVerifySession}
+              {...(accessGuard ? { accessGuard } : {})}
             />
           </div>
         </div>
@@ -132,14 +142,17 @@ function CourseChat({
   documentId,
   api,
   onVerifySession,
+  accessGuard,
 }: {
   documentId: string;
   api: CourseQuestionsApi;
   onVerifySession: () => Promise<void>;
+  accessGuard?: ChatAccessGuard;
 }) {
   const { turns, pending, blocked, send } = useCourseConversation(
     documentId,
     api,
+    accessGuard,
   );
   const speech = useAnswerSpeech();
   const dictation = useQuestionDictation();

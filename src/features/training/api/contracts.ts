@@ -53,6 +53,13 @@ export const trainingQuizSchema = z.object({
   correctIndex: z.number().int().optional(),
   explanation: z.string().optional(),
   difficulty: z.enum(['basico', 'intermedio', 'critico']),
+  questionType: z
+    .enum(['single_choice', 'multiple_choice', 'true_false', 'open_text'])
+    .optional(),
+  durationSeconds: z.number().int().positive().nullable().optional(),
+  correctIndices: z.array(z.number().int()).optional(),
+  referenceAnswer: z.string().optional(),
+  rubric: z.string().optional(),
   createdAt: z.iso.datetime({ offset: true }),
 });
 
