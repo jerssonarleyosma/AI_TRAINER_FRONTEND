@@ -333,6 +333,11 @@ function TrainingModulesContent({
                 <CourseAssistant
                   key={`${userId}:${curriculum.document.id}`}
                   document={curriculum.document}
+                  documents={documents.map(({ id, title, campaign }) => ({
+                    id,
+                    title,
+                    campaign,
+                  }))}
                   onVerifySession={actions.check}
                   accessGuard={exams.chatGuard}
                 />

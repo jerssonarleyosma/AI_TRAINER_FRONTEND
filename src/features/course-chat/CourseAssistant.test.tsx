@@ -53,7 +53,7 @@ describe('Asistente contextual', () => {
     expect(api.ask).not.toHaveBeenCalled();
   });
 
-  it('abre con teclado un panel no modal, detiene pulse y enfoca la pregunta', async () => {
+  it('abre con teclado el panel modal, detiene pulse y enfoca la pregunta', async () => {
     setup();
     const user = userEvent.setup();
     await user.tab();
@@ -64,13 +64,26 @@ describe('Asistente contextual', () => {
     await user.keyboard('{Enter}');
     const panel = screen.getByRole('dialog', { name: 'Asistente del curso' });
     expect(panel).toHaveAccessibleDescription(
-      `Estás consultando el curso: ${courseA.title}. Las respuestas se basan únicamente en su material.`,
+      'Consulta tus manuales publicados. Las respuestas se basan únicamente en el material seleccionado.',
     );
-    expect(panel).not.toHaveAttribute('aria-modal', 'true');
+    expect(panel).toHaveAttribute('aria-modal', 'true');
     expect(
-      screen.getByRole('button', { name: 'Ocultar asistente' }),
+      screen.getByRole('button', { name: 'Cerrar asistente' }),
     ).toHaveAttribute('aria-controls', panel.id);
-    expect(panel).toHaveClass('sm:w-[26rem]');
+    expect(panel).toHaveClass('w-[95vw]', 'h-[95dvh]');
+    expect(
+      screen.getByRole('heading', { name: /Materiales publicados/ }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole('searchbox', { name: 'Buscar materiales' }),
+    ).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Modo voz' })).toBeVisible();
+    expect(
+      screen.getByRole('img', { name: 'Ayudante de AI Trainer' }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole('list', { name: 'Conversación del curso' }),
+    ).toHaveClass('min-h-[18rem]');
     expect(screen.getByLabelText('Pregunta sobre este curso')).toHaveFocus();
     expect(
       screen.getByRole('region').querySelector('.animate-pulse'),
@@ -88,7 +101,7 @@ describe('Asistente contextual', () => {
     await user.click(
       screen.getByRole('button', { name: 'Preguntar sobre este curso' }),
     );
-    await user.click(screen.getByRole('button', { name: 'Ocultar asistente' }));
+    await user.click(screen.getByRole('button', { name: 'Cerrar asistente' }));
     const launcher = screen.getByRole('button', {
       name: 'Preguntar sobre este curso',
     });
@@ -236,6 +249,55 @@ describe('Asistente contextual', () => {
     });
     await openAndAsk('Pregunta nueva');
     expect(api.ask.mock.calls[1]?.[0]).toBe(courseB.id);
+  });
+
+  it('filtra y cambia el material activo en el selector del asistente', async () => {
+    const api = mockApi();
+    api.ask.mockResolvedValueOnce({
+      ...courseAnswer,
+      documentId: courseB.id,
+      sources: [],
+    });
+    const verify = vi.fn(() => Promise.resolve());
+    const user = userEvent.setup();
+    render(
+      <CourseAssistant
+        document={courseA}
+        documents={[courseA, courseB]}
+        onVerifySession={verify}
+        api={api}
+      />,
+    );
+    await user.click(
+      screen.getByRole('button', { name: 'Preguntar sobre este curso' }),
+    );
+
+    await user.type(
+      screen.getByRole('searchbox', { name: 'Buscar materiales' }),
+      'protección',
+    );
+    expect(
+      screen.getByRole('button', { name: new RegExp(courseB.title) }),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole('button', { name: new RegExp(courseA.title) }),
+    ).not.toBeInTheDocument();
+    await user.click(
+      screen.getByRole('button', { name: new RegExp(courseB.title) }),
+    );
+    expect(screen.getByLabelText('Pregunta sobre este curso')).toHaveValue('');
+    await user.type(
+      screen.getByLabelText('Pregunta sobre este curso'),
+      '¿Qué debo proteger?',
+    );
+    await user.click(screen.getByRole('button', { name: 'Enviar pregunta' }));
+
+    expect(await screen.findByText(courseAnswer.answer)).toBeVisible();
+    expect(api.ask).toHaveBeenCalledWith(
+      courseB.id,
+      '¿Qué debo proteger?',
+      expect.any(AbortSignal),
+    );
   });
 
   it('cerrar el asistente cancela la espera y al abrirlo no conserva mensajes', async () => {

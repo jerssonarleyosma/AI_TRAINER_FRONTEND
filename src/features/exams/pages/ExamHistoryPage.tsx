@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { ClipboardList,
-  MousePointerClick
- } from 'lucide-react';
+import { Award, ClipboardList, MousePointerClick } from 'lucide-react';
 import { ApiError } from '../../../shared/api/errors';
 import { Button } from '../../../shared/ui/Button';
+import { useSession } from '../../auth/session/use-session';
 import { createExamsApi } from '../api/exams-api';
 import type { ExamHistoryRow } from '../api/contracts';
 import { ExamError } from '../components/ExamError';
@@ -15,7 +14,9 @@ const statusLabels = {
   pending_review: 'Pendiente de revisión',
   graded: 'Calificado',
 };
+
 export function ExamHistoryPage() {
+  const { state: session } = useSession();
   const names = useAdvisorNames();
   const [api] = useState(createExamsApi);
   const [rows, setRows] = useState<ExamHistoryRow[]>([]);
@@ -53,6 +54,18 @@ export function ExamHistoryPage() {
     setCursor(next);
     setRequest((value) => value + 1);
   }
+
+  const description =
+    session.status !== 'authenticated'
+      ? 'Consulta el estado y los resultados de los exámenes disponibles.'
+      : session.user.roles.includes('admin')
+        ? 'Consulta los intentos y resultados de los asesores para supervisar el avance de las evaluaciones.'
+        : session.user.roles.includes('formador')
+          ? 'Da seguimiento a los intentos de tus asesores, sus resultados y los exámenes que requieren revisión.'
+          : session.user.roles.includes('asesor')
+            ? 'Consulta tus intentos, revisa las evaluaciones y obtén tu certificado cuando apruebes con una nota de 10/10.'
+            : 'Consulta el estado y los resultados de los exámenes disponibles.';
+
   return (
     <section
       aria-labelledby="exam-history-title"
@@ -73,8 +86,7 @@ export function ExamHistoryPage() {
             Historial de exámenes
           </h1>
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-text-secondary">
-            Consulta un listado de todos los examenes realizados y pendientes de hacer.
-            Recuerda revisar las preguntas abiertas.
+            {description}
           </p>
         </div>
       </header>
@@ -100,17 +112,32 @@ export function ExamHistoryPage() {
                     to={`/training/exams/attempts/${row.id}`}
                     className="text-atento-secondary underline underline-offset-4"
                   >
-                    Revisa: {row.title} <MousePointerClick className="w-5 h-5 inline-block" />
+                    Revisa: {row.title}{' '}
+                    <MousePointerClick className="w-5 h-5 inline-block" />
                   </Link>
                 </h2>
               </div>
-              <span className="inline-flex min-h-8 items-center rounded-full bg-orange-100 px-3 font-mono text-[12px] font-bold uppercase tracking-[0.06em] text-orange-700">
-                {statusLabels[row.status]}
-              </span>
+              <div className='flex gap-2'>
+                <span className="inline-flex min-h-8 items-center rounded-full bg-orange-100 px-3 font-mono text-[12px] font-bold uppercase tracking-[0.06em] text-orange-700">
+                  {statusLabels[row.status]}
+                </span>
+                {row.status === 'graded' &&
+                  (row.grade === 10 ? (
+                    <Link
+                      to={`/training/exams/attempts/${row.id}/certificate`}
+                      className="inline-flex text-xs items-center gap-2 rounded-lg border-dashed border-2 border-blue-500 bg-blue-100 px-4 font-bold text-blue-900 transition hover:-translate-y-0.5"
+                    >
+                      <Award className="h-4 w-4" aria-hidden />
+                      Ver certificado
+                    </Link>
+                  ) : (
+                    ""
+                  ))}
+              </div>
             </div>
             <div className="grid gap-2 border-t border-dashed border-[#CBD5E1] pt-3 text-sm sm:grid-cols-2">
               <p className="wrap-anywhere text-atento-primary">
-                Nombre del asesor: 
+                Nombre del asesor:
                 <span className="font-bold">
                   {names.get(row.advisorId) ??
                     'Nombre no disponible en el directorio autorizado'}
@@ -128,7 +155,8 @@ export function ExamHistoryPage() {
                 {row.grade !== null && ' / 10'}
               </p>
               <p className="text-atento-primary">
-                Inicio: <strong>{new Date(row.startedAt).toLocaleString('es')}</strong>
+                Inicio:{' '}
+                <strong>{new Date(row.startedAt).toLocaleString('es')}</strong>
               </p>
               <p className="text-atento-primary">
                 Entrega:{' '}
@@ -139,6 +167,15 @@ export function ExamHistoryPage() {
                 </strong>
               </p>
             </div>
+            {row.status === 'graded' &&
+              (row.grade === 10 ? (
+                ""
+              ) : (
+                <p className="rounded-lg border-l-4 border-amber-600 bg-amber-50 p-3 text-sm text-amber-950 mt-4">
+                  Aún no estás certificado. Debes aprobar con una nota de 10/10.
+                  Recuerda que puedes volver a presentar el examen.
+                </p>
+              ))}
           </li>
         ))}
       </ul>

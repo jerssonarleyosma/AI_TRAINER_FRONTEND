@@ -19,6 +19,7 @@ import { NotFoundPage } from './pages/NotFoundPage';
 import { ExamProvider } from '../features/exams/state/ExamProvider';
 import { ExamHistoryPage } from '../features/exams/pages/ExamHistoryPage';
 import { ExamAttemptPage } from '../features/exams/pages/ExamAttemptPage';
+import { ExamCertificatePage } from '../features/exams/pages/ExamCertificatePage';
 import { ExamReviewQueue } from '../features/exams/pages/ExamReviewQueue';
 
 export function App() {
@@ -30,7 +31,11 @@ export function App() {
     '/training/exams': 'Historial de exámenes',
     '/training/exams/reviews': 'Calificaciones pendientes',
   };
-  const breadcrumbLabel = breadcrumbLabels[pathname];
+  const isCertificateRoute =
+    /^\/training\/exams\/attempts\/[^/]+\/certificate$/.test(pathname);
+  const breadcrumbLabel = isCertificateRoute
+    ? 'Certificado de aprobación'
+    : breadcrumbLabels[pathname];
   const isTrainingRoute = breadcrumbLabel !== undefined;
 
   return (
@@ -140,6 +145,10 @@ export function App() {
                 <Route
                   path="/training/exams/attempts/:attemptId"
                   element={<ExamAttemptPage />}
+                />
+                <Route
+                  path="/training/exams/attempts/:attemptId/certificate"
+                  element={<ExamCertificatePage />}
                 />
               </Route>
             </Route>

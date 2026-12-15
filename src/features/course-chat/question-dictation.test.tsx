@@ -129,6 +129,9 @@ describe('Dictado y modo voz explícito', () => {
       );
       await user.click(screen.getByRole('button', { name: 'Modo voz' }));
       const recognition = activeRecognition();
+      expect(
+        document.querySelector('[data-listening="true"] img'),
+      ).toBeVisible();
       expect(recognition.lang).toBe('es');
       expect(recognition.interimResults).toBe(true);
       expect(recognition.continuous).toBe(false);
@@ -155,6 +158,7 @@ describe('Dictado y modo voz explícito', () => {
         recognition.onresult?.(result('cómo atender al cliente.'));
         recognition.onend?.();
       });
+      expect(document.querySelector('[data-listening="true"] img')).toBeNull();
       expect(
         screen.getByLabelText('Pregunta sobre este curso'),
       ).not.toHaveAttribute('readonly');
@@ -184,6 +188,18 @@ describe('Dictado y modo voz explícito', () => {
     expect(synth.speak.mock.calls[0]?.[0].text).toBe(courseAnswer.answer);
     await user.click(screen.getByText('Referencias (1)'));
     expect(synth.speak).toHaveBeenCalledTimes(1);
+  });
+
+  it('mantiene visible la imagen animada al volver a dictar después de una respuesta', async () => {
+    const { api } = setup();
+    const user = await open();
+    await dictate(user);
+    await user.click(screen.getByRole('button', { name: 'Enviar pregunta' }));
+    await screen.findByText(courseAnswer.answer);
+
+    await user.click(screen.getByRole('button', { name: 'Volver a dictar' }));
+    expect(document.querySelector('[data-listening="true"] img')).toBeVisible();
+    expect(api.ask).toHaveBeenCalledTimes(1);
   });
 
   it('desactivar durante una solicitud evita audio al recibir la respuesta', async () => {

@@ -96,6 +96,139 @@ describe('Consulta de exámenes, no activación', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('solo ofrece certificado para un intento calificado con 10/10', async () => {
+    directory();
+    server.use(
+      http.get(`${base}/attempts`, () =>
+        HttpResponse.json(
+          examSuccess([
+            { ...historyRow, status: 'graded', grade: 10, isBest: true },
+            {
+              ...historyRow,
+              id: activeAttempt.documentId,
+              status: 'graded',
+              grade: 9.75,
+              sequenceNumber: 11,
+            },
+          ]),
+        ),
+      ),
+    );
+    app('/training/exams');
+
+    expect(
+      await screen.findByRole('link', { name: 'Ver certificado' }),
+    ).toHaveAttribute(
+      'href',
+      `/training/exams/attempts/${historyRow.id}/certificate`,
+    );
+    expect(screen.getByText(/Aún no estás certificado/)).toBeVisible();
+  });
+
+  it('genera la vista del certificado desde el intento verificado por el backend', async () => {
+    directory();
+    server.use(
+      http.get(`${base}/attempts`, () => HttpResponse.json(examSuccess([]))),
+      http.get(`${base}/attempts/${attemptId}`, () =>
+        HttpResponse.json(
+          examSuccess({
+            ...activeAttempt,
+            title: 'JavaScript asíncrono',
+            status: 'graded',
+            grade: 10,
+            submittedAt: '2026-12-14T12:30:00Z',
+          }),
+        ),
+      ),
+    );
+    app(`/training/exams/attempts/${attemptId}/certificate`);
+
+    expect(
+      await screen.findByRole('heading', {
+        name: 'Certificado de aprobación',
+      }),
+    ).toBeVisible();
+    expect(
+      await screen.findByRole('article', {
+        name: 'Certificado de aprobación',
+      }),
+    ).toBeVisible();
+    expect(screen.getByText('Asesor Prueba')).toBeVisible();
+    expect(screen.getByText('JavaScript asíncrono')).toBeVisible();
+    expect(screen.getByText('10 / 10')).toBeVisible();
+    expect(
+      screen.getByRole('navigation', { name: 'Miga de pan' }),
+    ).toHaveTextContent('Certificado de aprobación');
+  });
+
+  it('no muestra un certificado si la nota final es inferior a 10/10', async () => {
+    directory();
+    server.use(
+      http.get(`${base}/attempts`, () => HttpResponse.json(examSuccess([]))),
+      http.get(`${base}/attempts/${attemptId}`, () =>
+        HttpResponse.json(
+          examSuccess({
+            ...activeAttempt,
+            status: 'graded',
+            grade: 3.75,
+          }),
+        ),
+      ),
+    );
+    app(`/training/exams/attempts/${attemptId}/certificate`);
+
+    expect(
+      await screen.findByRole('heading', { name: 'Aún no estás certificado' }),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole('article', { name: 'Certificado de aprobación' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it.each([
+    [
+      'asesor',
+      'Consulta tus intentos, revisa las evaluaciones y obtén tu certificado',
+    ],
+    [
+      'formador',
+      'Da seguimiento a los intentos de tus asesores, sus resultados',
+    ],
+    [
+      'admin',
+      'Consulta los intentos y resultados de los asesores para supervisar',
+    ],
+  ])(
+    'adapta la descripción del historial para el rol %s',
+    async (role, copy) => {
+      server.use(
+        http.get(`${testOrigin}/api/auth/me`, () =>
+          HttpResponse.json({
+            ...testUserResponse,
+            data: { user: { ...testUser, roles: [role] } },
+          }),
+        ),
+        http.get(`${base}/attempts`, () => HttpResponse.json(examSuccess([]))),
+        ...(role === 'formador'
+          ? [
+              http.get(`${testOrigin}/api/training/formador/assignments`, () =>
+                HttpResponse.json(examSuccess({ assignments: [] })),
+              ),
+            ]
+          : role === 'admin'
+            ? [
+                http.get(`${testOrigin}/api/admin/roles/asesor/users`, () =>
+                  HttpResponse.json(examSuccess({ users: [] })),
+                ),
+              ]
+            : []),
+      );
+      app('/training/exams');
+
+      expect(await screen.findByText(new RegExp(copy))).toBeVisible();
+    },
+  );
+
   it('pagina con la última secuencia sin inventar total o filtros', async () => {
     directory();
     const cursors: (string | null)[] = [];

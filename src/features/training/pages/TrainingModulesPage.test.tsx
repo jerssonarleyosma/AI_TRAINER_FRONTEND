@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { MemoryRouter } from 'react-router';
@@ -71,6 +71,10 @@ describe('Integración del asistente con el curso cargado', () => {
     await user.click(
       await screen.findByRole('button', { name: 'Preguntar sobre este curso' }),
     );
+    const dialog = screen.getByRole('dialog', { name: 'Asistente del curso' });
+    expect(
+      within(dialog).getByRole('button', { name: new RegExp(courseB.title) }),
+    ).toBeVisible();
     expect(
       screen.getByRole('region', { name: 'Asistente del curso' }),
     ).toHaveTextContent(courseA.title);
@@ -104,6 +108,7 @@ describe('Integración del asistente con el curso cargado', () => {
       screen.getByLabelText('Pregunta sobre este curso'),
       'Borrador del curso anterior',
     );
+    await user.click(screen.getByRole('button', { name: 'Cerrar asistente' }));
     await user.click(
       screen.getByRole('button', { name: new RegExp(courseB.title) }),
     );
