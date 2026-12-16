@@ -121,6 +121,7 @@ describe('Asistente contextual', () => {
       courseA.id,
       '¿Cómo atender?',
       expect.any(AbortSignal),
+      [],
     );
     await user.click(screen.getByText('Referencias (1)'));
     expect(screen.getByText('Escucha activa')).toBeVisible();
@@ -129,7 +130,7 @@ describe('Asistente contextual', () => {
     ).toBeVisible();
     expect(screen.queryByText(/80%/)).not.toBeInTheDocument();
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
-    expect(screen.getByText(/Cada pregunta es independiente/)).toBeVisible();
+    expect(screen.getByText(/hasta seis intercambios recientes/)).toBeVisible();
     expect(fetch).not.toHaveBeenCalled();
   });
 
@@ -163,6 +164,54 @@ describe('Asistente contextual', () => {
     ).toBeVisible();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(screen.queryByText(/Referencias/)).not.toBeInTheDocument();
+  });
+
+  it('presenta un saludo como conversación social, no como falta de evidencia', async () => {
+    const api = mockApi();
+    api.ask.mockResolvedValue({
+      documentId: courseA.id,
+      status: 'answered',
+      answer:
+        '¡Hola! Bienvenido al material. Podemos empezar por escucha activa.',
+      sources: [],
+    });
+    setup(api);
+    await openAndAsk('Hola');
+    expect(
+      await screen.findByText(
+        '¡Hola! Bienvenido al material. Podemos empezar por escucha activa.',
+      ),
+    ).toBeVisible();
+    expect(
+      screen.getByRole('heading', { name: 'Asistente del curso' }),
+    ).toBeVisible();
+    expect(
+      screen.queryByText('Sin evidencia suficiente en este curso'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('envía el intercambio anterior para entender preguntas de seguimiento', async () => {
+    const api = mockApi();
+    setup(api);
+    const user = await openAndAsk('¿Qué es la escucha activa?');
+    await screen.findByText(courseAnswer.answer);
+    await user.type(
+      screen.getByLabelText('Pregunta sobre este curso'),
+      'No entiendo eso',
+    );
+    await user.click(screen.getByRole('button', { name: 'Enviar pregunta' }));
+    await screen.findAllByText(courseAnswer.answer);
+    expect(api.ask).toHaveBeenLastCalledWith(
+      courseA.id,
+      'No entiendo eso',
+      expect.any(AbortSignal),
+      [
+        {
+          question: '¿Qué es la escucha activa?',
+          answer: courseAnswer.answer,
+        },
+      ],
+    );
   });
 
   it('valida y enfoca la pregunta antes de enviar', async () => {

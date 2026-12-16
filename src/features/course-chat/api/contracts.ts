@@ -7,6 +7,15 @@ export const questionInputSchema = z.object({
     .trim()
     .min(3, 'Escribe una pregunta de al menos 3 caracteres.')
     .max(2000, 'La pregunta no puede superar los 2000 caracteres.'),
+  history: z
+    .array(
+      z.object({
+        question: z.string().trim().min(3).max(2000),
+        answer: z.string().trim().min(1).max(4000),
+      }),
+    )
+    .max(6)
+    .default([]),
 });
 
 const sourceSchema = z.object({
@@ -33,6 +42,11 @@ export const questionResponseSchema = successSchema(
     z.object({
       ...common,
       status: z.literal('insufficient_context'),
+      sources: z.array(sourceSchema).length(0),
+    }),
+    z.object({
+      ...common,
+      status: z.literal('redirected'),
       sources: z.array(sourceSchema).length(0),
     }),
   ]),

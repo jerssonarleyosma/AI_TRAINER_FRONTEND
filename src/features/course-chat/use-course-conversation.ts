@@ -69,6 +69,16 @@ export function useCourseConversation(
       id: ++sequence.current,
     };
     request.current = active;
+    const history = turns
+      .filter(
+        (turn): turn is Extract<ChatTurn, { status: 'complete' }> =>
+          turn.status === 'complete',
+      )
+      .slice(-6)
+      .map((turn) => ({
+        question: turn.question,
+        answer: turn.answer.answer,
+      }));
     setPending(true);
     setTurns((current) => [
       ...current,
@@ -79,6 +89,7 @@ export function useCourseConversation(
         documentId,
         question,
         active.controller.signal,
+        history,
       );
       if (
         request.current !== active ||

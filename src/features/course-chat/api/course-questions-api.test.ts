@@ -16,7 +16,7 @@ const url = `${testOrigin}/api/training/documents/${courseA.id}/questions`;
 const signal = () => new AbortController().signal;
 
 describe('Contrato y solicitudes del chat contextual', () => {
-  it('solo envía question recortada, cookies y CSRF; nunca historial ni claves', async () => {
+  it('envía pregunta e historial reciente con cookies y CSRF, nunca claves', async () => {
     const bodies: unknown[] = [];
     let token: string | null = null;
     let contentType: string | null = null;
@@ -35,8 +35,8 @@ describe('Contrato y solicitudes del chat contextual', () => {
     );
     await api.ask(courseA.id, '¿Qué más indica?', signal());
     expect(bodies).toEqual([
-      { question: '¿Cómo atender?' },
-      { question: '¿Qué más indica?' },
+      { question: '¿Cómo atender?', history: [] },
+      { question: '¿Qué más indica?', history: [] },
     ]);
     expect(token).toBe('csrf-test-only');
     expect(contentType).toBe('application/json');
@@ -47,6 +47,28 @@ describe('Contrato y solicitudes del chat contextual', () => {
         method: 'POST',
       }),
     );
+  });
+
+  it('limita el historial a seis turnos completos', async () => {
+    const history = Array.from({ length: 6 }, (_, index) => ({
+      question: `Pregunta ${index} del material`,
+      answer: `Respuesta ${index}`,
+    }));
+    let body: unknown;
+    server.use(
+      http.get(`${testOrigin}/api/auth/csrf`, csrfResponse),
+      http.post(url, async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json(questionSuccess());
+      }),
+    );
+    await createCourseQuestionsApi().ask(
+      courseA.id,
+      '¿Qué sigue?',
+      signal(),
+      history,
+    );
+    expect(body).toEqual({ question: '¿Qué sigue?', history });
   });
 
   it('acepta insufficient_context como resultado normal sin referencias', async () => {
@@ -62,6 +84,26 @@ describe('Contrato y solicitudes del chat contextual', () => {
     );
     await expect(
       createCourseQuestionsApi().ask(courseA.id, '¿Qué indica?', signal()),
+    ).resolves.toEqual(answer);
+  });
+
+  it('acepta redirecciones fuera del tema como respuestas normales', async () => {
+    const answer = {
+      ...courseAnswer,
+      status: 'redirected' as const,
+      answer: 'Retomemos un tema del manual.',
+      sources: [],
+    };
+    server.use(
+      http.get(`${testOrigin}/api/auth/csrf`, csrfResponse),
+      http.post(url, () => HttpResponse.json(questionSuccess(answer))),
+    );
+    await expect(
+      createCourseQuestionsApi().ask(
+        courseA.id,
+        '¿Quién es Michael Jackson?',
+        signal(),
+      ),
     ).resolves.toEqual(answer);
   });
 

@@ -8,9 +8,10 @@ export function createCourseQuestionsApi(client = createApiClient()) {
     documentId: string,
     question: string,
     signal: AbortSignal,
+    history: Array<{ question: string; answer: string }> = [],
   ) {
     const id = z.uuid().safeParse(documentId);
-    const input = questionInputSchema.safeParse({ question });
+    const input = questionInputSchema.safeParse({ question, history });
     if (!id.success || !input.success) throw new ApiError('validation');
     const response = await client.post(
       `/api/training/documents/${encodeURIComponent(id.data)}/questions`,

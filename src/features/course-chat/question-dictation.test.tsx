@@ -183,6 +183,7 @@ describe('Dictado y modo voz explícito', () => {
       courseA.id,
       '¿Cómo atender?',
       expect.any(AbortSignal),
+      [],
     );
     expect(synth.speak).toHaveBeenCalledTimes(1);
     expect(synth.speak.mock.calls[0]?.[0].text).toBe(courseAnswer.answer);

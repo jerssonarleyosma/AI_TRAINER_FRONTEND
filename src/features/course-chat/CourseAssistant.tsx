@@ -12,7 +12,6 @@ import {
   MessageCircle,
   MessageSquareText,
   MicAudioLines,
-  Search,
   X,
 } from 'lucide-react';
 import { Button } from '../../shared/ui/Button';
@@ -167,7 +166,10 @@ function ScopedAssistant({
                     <div className="mb-2 flex items-center justify-between gap-3">
                       <div>
                         <h3 className="text-sm font-black text-atento-primary">
-                          Materiales publicados: <span className='font-extralight'>{documents.length} materiales disponibles</span>
+                          Materiales publicados:{' '}
+                          <span className="font-extralight">
+                            {documents.length} materiales disponibles
+                          </span>
                         </h3>
                       </div>
                     </div>
@@ -213,7 +215,7 @@ function ScopedAssistant({
                         </p>
                       )}
                     </div>
-                  </div>                  
+                  </div>
                 </div>
               </div>
             </header>
@@ -356,7 +358,8 @@ function CourseChat({
             </p>
             <p className="mt-1 text-sm leading-relaxed text-text-secondary">
               Escribe una pregunta sobre el material seleccionado y el asistente
-              buscará información relevante en el manual.
+              te acompañará usando únicamente el manual y el contexto reciente
+              de esta conversación.
             </p>
           </li>
         )}
@@ -608,15 +611,15 @@ function CourseChat({
         <footer className="mt-3 grid gap-2 border-t border-dashed border-[#CBD5E1] pt-3 text-xs leading-relaxed text-white/80 sm:grid-cols-2">
           <p>
             <strong className="text-white">
-              Cada pregunta es independiente.
+              El contexto de la conversación es temporal.
             </strong>{' '}
-            La conversación solo permanece en memoria y se borra al cerrar el
-            asistente, cambiar de curso o salir de esta vista.
+            Se comparten hasta seis intercambios recientes con el servicio de IA
+            para entender seguimientos; permanecen en la interfaz solo mientras
+            el asistente está abierto y se borran al cerrarlo, cambiar de curso
+            o salir de esta vista.
           </p>
           <p>
-            <strong className="text-white">
-              La lectura es opcional.
-            </strong>{' '}
+            <strong className="text-white">La lectura es opcional.</strong>{' '}
             {speech.supported
               ? 'Algunas voces pueden utilizar servicios del navegador o del sistema; no se garantiza procesamiento local.'
               : 'La lectura en voz no está disponible en este navegador. Puedes usar el chat de texto.'}
