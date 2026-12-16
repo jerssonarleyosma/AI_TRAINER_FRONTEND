@@ -43,7 +43,7 @@ export function ExamQuestionResult({
           };
 
   return (
-    <li className="space-y-3 rounded-2xl border-dashed border-2 border-atento-primary bg-white p-5">
+    <li className="space-y-3 rounded-2xl border-dashed border-2 border-atento-primary bg-white p-5 dark:text-white">
       <h2 className="font-semibold">
         {question.ordinal}. {question.question}
       </h2>

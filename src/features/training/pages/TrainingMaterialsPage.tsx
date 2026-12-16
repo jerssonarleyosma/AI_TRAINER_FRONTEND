@@ -288,7 +288,7 @@ export function TrainingMaterialsPage() {
                 <Plus className="h-5 w-5" aria-hidden />
               </span>
               <div>
-                <h2 className="text-lg font-black">Cargar documento</h2>
+                <h2 className="text-lg font-black dark:text-white">Cargar documento</h2>
                 <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-text-secondary">
                   PDF · DOCX · TXT · MD / máx. 25 MB
                 </p>
@@ -297,7 +297,7 @@ export function TrainingMaterialsPage() {
 
             <div className="mt-5 space-y-4">
               <label
-                className="block text-sm font-bold"
+                className="block text-sm font-bold dark:text-white"
                 htmlFor="training-title"
               >
                 Título
@@ -312,7 +312,7 @@ export function TrainingMaterialsPage() {
                 />
               </label>
               <label
-                className="block text-sm font-bold"
+                className="block text-sm font-bold dark:text-white"
                 htmlFor="training-campaign"
               >
                 Campaña
@@ -327,7 +327,7 @@ export function TrainingMaterialsPage() {
                 />
               </label>
               <label
-                className="block text-sm font-bold"
+                className="block text-sm font-bold dark:text-white"
                 htmlFor="training-description"
               >
                 Descripción{' '}
@@ -356,7 +356,7 @@ export function TrainingMaterialsPage() {
                   className="mx-auto h-7 w-7 text-atento-secondary"
                   aria-hidden
                 />
-                <p className="mt-2 text-sm font-bold">
+                <p className="mt-2 text-sm font-bold dark:text-white">
                   {file ? file.name : 'Arrastra tu archivo aquí'}
                 </p>
                 <label
@@ -414,7 +414,7 @@ export function TrainingMaterialsPage() {
               <span className="flex h-14 w-14 items-center justify-center rounded-xl border-2 border-atento-primary bg-[#F26430] text-white shadow-[3px_3px_0px_#0F172A]">
                 <BookOpen className="h-6 w-6" aria-hidden />
               </span>
-              <h2 className="text-3xl font-black">Revisión pedagógica</h2>
+              <h2 className="text-3xl font-black dark:text-white">Revisión pedagógica</h2>
               <p className="w-full text-sm text-text-secondary">
                 Selecciona un material o carga uno nuevo para generar su
                 estructura de lecciones.
@@ -435,7 +435,7 @@ export function TrainingMaterialsPage() {
                     {selectedDocument.campaign} ·{' '}
                     {statusLabels[selectedDocument.status]}
                   </p>
-                  <h2 className="mt-1 text-2xl font-black tracking-[-0.03em]">
+                  <h2 className="mt-1 text-2xl font-black tracking-[-0.03em] dark:text-white">
                     {selectedDocument.title}
                   </h2>
                 </div>
@@ -535,7 +535,7 @@ function MaterialSelector({
   return (
     <section
       aria-labelledby="materials-list-title"
-      className="shrink-0 rounded-xl bg-[#f6dfbf] px-4 py-2 pb-4 mt-3"
+      className="shrink-0 rounded-xl bg-[#f6dfbf] px-4 py-2 pb-4 mt-3 dark:bg-blue-900"
     >
       <div className="mb-3 flex items-center justify-between gap-3">
         {loading && (
@@ -550,7 +550,7 @@ function MaterialSelector({
           Aún no hay documentos. Carga uno desde el formulario de la izquierda.
         </p>
       ) : (
-        <ul className="grid max-h-48 gap-2 overflow-y-auto overscroll-contain pr-1 py-1 sm:grid-cols-2 2xl:grid-cols-3">
+        <ul className="grid gap-2 overflow-y-auto overscroll-contain pr-1 py-1 sm:grid-cols-2 2xl:grid-cols-3">
           {documents.map((document) => {
             const isSelected = selectedDocument?.id === document.id;
             return (
@@ -566,7 +566,7 @@ function MaterialSelector({
                 >
                   <span className="flex items-start justify-between gap-2">
                     <span className="min-w-0">
-                      <span className="block truncate text-sm font-bold">
+                      <span className="block truncate text-sm font-bold dark:text-white">
                         {document.title}
                       </span>
                       <span className="mt-1 block truncate text-xs text-text-secondary">
@@ -613,7 +613,7 @@ function CurriculumReview({
 
   return (
     <div className="mt-5 space-y-5">
-      <div className="rounded-xl border-2 border-atento-primary bg-[#EFF6FF] p-4">
+      <div className="rounded-xl border-2 border-atento-primary bg-[#EFF6FF] p-4 dark:bg-blue-950/20">
         <p className="font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-atento-secondary">
           Vista previa de revisión · {curriculum.lessons.length} lecciones ·{' '}
           {curriculum.quizzes.length} preguntas
@@ -627,7 +627,7 @@ function CurriculumReview({
       <section aria-label="Lecciones del material">
         <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h3 className="text-lg font-black">Lecciones generadas</h3>
+            <h3 className="text-lg font-black dark:text-white">Lecciones generadas</h3>
             <p className="text-xs text-text-secondary">
               Selecciona una tarjeta para revisar su contenido.
             </p>
@@ -732,9 +732,9 @@ function LessonReview({
   }
 
   return (
-    <article className="rounded-xl border-2 border-atento-primary bg-white p-4 shadow-[3px_3px_0px_#0F172A]">
+    <article className="rounded-xl border-2 border-atento-primary bg-white p-4 shadow-[3px_3px_0px_#0F172A] dark:text-white">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-lg font-black">Lección {lesson.lessonOrder}</h3>
+        <h3 className="text-lg font-black dark:text-white">Lección {lesson.lessonOrder}</h3>
         <span className="rounded-full border-2 border-atento-primary bg-[#DBEAFE] px-2.5 py-1 font-mono text-[10px] font-bold uppercase text-atento-secondary">
           {lesson.estimatedMinutes} min
         </span>

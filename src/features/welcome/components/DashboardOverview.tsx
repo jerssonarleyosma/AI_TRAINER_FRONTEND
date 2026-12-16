@@ -47,7 +47,7 @@ export function DashboardOverview({
                 <Icon className="h-4 w-4" aria-hidden />
               </span>
             </div>
-            <p className="mt-3 text-4xl font-black tracking-[-0.04em]">
+            <p className="mt-3 text-4xl font-black tracking-[-0.04em] dark:text-white">
               {value}
             </p>
             <p className="mt-1 text-xs font-semibold text-text-secondary">
@@ -86,7 +86,7 @@ export function DashboardOverview({
                   )}
                 </span>
                 <span className="min-w-0">
-                  <span className="block truncate text-sm font-bold">
+                  <span className="block truncate text-sm font-bold dark:text-white">
                     {row.name}
                   </span>
                   <span className="block truncate text-xs text-text-secondary">
@@ -94,7 +94,7 @@ export function DashboardOverview({
                   </span>
                 </span>
               </div>
-              <span className="rounded-full border-2 border-atento-primary bg-white px-2.5 py-1 font-mono text-[9px] font-bold tracking-[0.06em] shadow-[1px_1px_0px_#0F172A]">
+              <span className="rounded-full border-2 border-atento-primary bg-white px-2.5 py-1 font-mono text-[9px] font-bold tracking-[0.06em] shadow-[1px_1px_0px_#0F172A] dark:text-white">
                 {row.status}
               </span>
             </li>

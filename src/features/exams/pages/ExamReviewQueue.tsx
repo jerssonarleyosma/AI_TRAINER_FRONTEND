@@ -98,7 +98,7 @@ function AuthorizedReviewQueue({ userId }: { userId: string }) {
       <div className="flex flex-wrap items-center gap-3">
         <Link
           to="/training/exams"
-          className="inline-flex gap-2 min-h-11 items-center justify-center rounded-lg bg-atento-secondary px-4 py-3 font-medium text-surface hover:bg-atento-primary active:bg-atento-complementary disabled:cursor-not-allowed disabled:bg-background disabled:text-text-secondary"
+          className="inline-flex gap-2 min-h-11 items-center justify-center rounded-lg bg-atento-secondary px-4 py-3 font-medium text-surface hover:bg-atento-primary active:bg-atento-complementary disabled:cursor-not-allowed disabled:bg-background disabled:text-text-secondary dark:text-white"
         >
           Ver historial completo <ReceiptText />
         </Link>
@@ -132,12 +132,12 @@ function AuthorizedReviewQueue({ userId }: { userId: string }) {
             key={row.id}
             className="space-y-2 rounded-2xl border-dashed border-2 border-orange-300 bg-white p-5"
           >
-            <h2 className="font-bold text-2xl flex justify-between gap-2">
+            <h2 className="font-bold text-2xl flex justify-between gap-2 dark:text-white">
               <p>🟠 {row.title}</p>
               
               <Link
                 to={`/training/exams/attempts/${row.id}`}
-                className="inline-flex items-center font-bold text-atento-secondary text-xl gap-2 hover:bg-blue-100 rounded-lg px-2"
+                className="inline-flex items-center font-bold text-atento-secondary text-xl gap-2 hover:bg-blue-100 rounded-lg px-2 dark:hover:bg-blue-950"
               >
                 🔵 Seleccionar intento <MousePointerClick className="w-6 h-6" />
               </Link>

@@ -84,7 +84,7 @@ function AttemptDetails({ id }: { id: string }) {
               {attempt.status !== 'in_progress' && (
                 <Link
                   to={`/training/modules?documentId=${attempt.documentId}`}
-                  className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-atento-secondary px-4 py-2 text-sm font-medium text-surface hover:bg-atento-primary active:bg-atento-complementary disabled:cursor-not-allowed disabled:bg-background disabled:text-text-secondary"
+                  className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-atento-secondary px-4 py-2 text-sm font-medium text-surface hover:bg-atento-primary active:bg-atento-complementary disabled:cursor-not-allowed disabled:bg-background disabled:text-text-secondary dark:text-white"
                 >
                   <BookOpen className="h-4 w-4" aria-hidden />
                   Volver al curso
@@ -111,7 +111,7 @@ function AttemptDetails({ id }: { id: string }) {
 
       <div
         aria-label="Datos del intento"
-        className="flex flew-row gap-4 rounded-xl border-2 border-atento-primary bg-white shadow-[3px_3px_0px_#0F172A] p-1"
+        className="flex flew-row gap-4 rounded-xl border-2 border-atento-primary bg-white shadow-[3px_3px_0px_#0F172A] p-1 dark:text-white"
       >
         <div className="p-2 pl-6">
           <p className="font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-text-secondary">

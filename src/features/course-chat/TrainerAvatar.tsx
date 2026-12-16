@@ -4,24 +4,25 @@ import assistantImage from './ayudante.png';
 
 export type TrainerVisualState = 'idle' | 'listening' | 'thinking' | 'speaking';
 
-const stateLabels: Record<TrainerVisualState, { text: string; pill: string }> = {
-  idle: {
-    text: 'Listo',
-    pill: 'border-white/40 bg-[#1E3A8A] text-[#DBEAFE]',
-  },
-  listening: {
-    text: 'Escuchando…',
-    pill: 'border-[#E85A2A] bg-[#E85A2A] text-white',
-  },
-  thinking: {
-    text: 'Pensando…',
-    pill: 'border-[#93C5FD] bg-[#1E3A8A] text-white',
-  },
-  speaking: {
-    text: 'Hablando…',
-    pill: 'border-[#86EFAC] bg-[#166534] text-white',
-  },
-};
+const stateLabels: Record<TrainerVisualState, { text: string; pill: string }> =
+  {
+    idle: {
+      text: 'Listo',
+      pill: 'border-white/40 bg-[#1E3A8A] text-[#DBEAFE]',
+    },
+    listening: {
+      text: 'Escuchando…',
+      pill: 'border-[#E85A2A] bg-[#E85A2A] text-white',
+    },
+    thinking: {
+      text: 'Pensando…',
+      pill: 'border-[#93C5FD] bg-[#1E3A8A] text-white',
+    },
+    speaking: {
+      text: 'Hablando…',
+      pill: 'border-[#86EFAC] bg-[#166534] text-white',
+    },
+  };
 
 const speakingTransforms = [
   'scale-[1.01] translate-y-0 rotate-0',
@@ -62,7 +63,7 @@ export function TrainerAvatar({
       className="flex w-full flex-row items-center justify-between gap-3 overflow-hidden rounded-xl border-2 border-[#0F172A] bg-[#13315C] p-2.5 shadow-[inset_0_0_24px_rgba(15,23,42,0.55)] lg:h-full lg:min-h-0 lg:flex-col lg:gap-0 lg:p-0"
     >
       {/* Escenario pizarra de aula con trazos educativos sutiles */}
-      <div className="relative flex items-center justify-center overflow-hidden lg:min-h-0 lg:flex-1 lg:px-2 lg:pt-3">
+      <div className="relative flex h-32 w-32 shrink-0 items-center justify-center overflow-hidden lg:h-auto lg:w-auto lg:min-h-0 lg:flex-1 lg:px-2 lg:pt-3">
         <svg
           aria-hidden="true"
           viewBox="0 0 260 220"
@@ -92,59 +93,68 @@ export function TrainerAvatar({
           />
         </svg>
 
-        {listening && (
-          <>
-            <span
-              aria-hidden="true"
-              className="trainer-wave pointer-events-none absolute bottom-4 h-52 w-52 rounded-full border-2 border-[#E85A2A]/75"
-            />
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute bottom-2 h-60 w-60 animate-ping rounded-full border-2 border-[#E85A2A]/35 motion-reduce:animate-none"
-            />
-          </>
-        )}
-
-        {speaking && (
-          <span
-            aria-hidden="true"
-            className="trainer-wave pointer-events-none absolute bottom-4 h-52 w-52 rounded-full border-2 border-[#E85A2A]/55 bg-[#E85A2A]/10"
-          />
-        )}
-
-        {imgFailed ? (
-          <span
-            aria-label="Formador Virtual IA"
-            className="flex h-16 w-16 items-center justify-center rounded-full bg-[#DBEAFE] text-[#0D448C] lg:mb-4 lg:h-32 lg:w-32"
-          >
-            <Bot className="h-8 w-8 lg:h-16 lg:w-16" aria-hidden />
-          </span>
-        ) : (
-          <div
-            className={`relative h-16 w-16 shrink-0 transition-transform duration-100 lg:h-44 lg:w-44 xl:h-52 xl:w-52 ${
-              speaking
+        <div
+          className={`relative flex h-16 w-16 shrink-0 items-center justify-center transition-transform duration-100 ${
+            imgFailed ? 'lg:h-32 lg:w-32' : 'lg:h-44 lg:w-44 xl:h-52 xl:w-52'
+          } ${
+            imgFailed
+              ? ''
+              : speaking
                 ? speakingTransforms[frame]
                 : thinking
                   ? 'animate-pulse'
                   : 'trainer-breathe'
-            }`}
-          >
-            <img
-              src={assistantImage}
-              alt="Formador Virtual IA"
-              onError={() => setImgFailed(true)}
-              className="h-full w-full object-contain drop-shadow-[0_10px_18px_rgba(15,23,42,0.45)]"
-            />
-            {speaking && (
+          }`}
+        >
+          {listening && (
+            <>
               <span
+                data-animation-ring
                 aria-hidden="true"
-                className={`absolute bottom-[31%] left-1/2 -translate-x-1/2 rounded-full bg-[#E85A2A] transition-all duration-75 ${
-                  mouthOpen ? 'h-3 w-4.5 opacity-90' : 'h-1 w-3 opacity-60'
-                }`}
+                className="trainer-wave pointer-events-none absolute left-1/2 top-1/2 z-0 h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#E85A2A]/75 lg:h-52 lg:w-52"
               />
-            )}
-          </div>
-        )}
+              <span
+                data-animation-ring
+                aria-hidden="true"
+                className="pointer-events-none absolute left-1/2 top-1/2 z-0 h-28 w-28 -translate-x-1/2 -translate-y-1/2 animate-ping rounded-full border-2 border-[#E85A2A]/35 motion-reduce:animate-none lg:h-60 lg:w-60"
+              />
+            </>
+          )}
+
+          {speaking && (
+            <span
+              data-animation-ring
+              aria-hidden="true"
+              className="trainer-wave pointer-events-none absolute left-1/2 top-1/2 z-0 h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#E85A2A]/55 bg-[#E85A2A]/10 lg:h-52 lg:w-52"
+            />
+          )}
+
+          {imgFailed ? (
+            <span
+              aria-label="Formador Virtual IA"
+              className="relative z-10 flex h-full w-full items-center justify-center rounded-full bg-[#DBEAFE] text-[#0D448C]"
+            >
+              <Bot className="h-8 w-8 lg:h-16 lg:w-16" aria-hidden />
+            </span>
+          ) : (
+            <>
+              <img
+                src={assistantImage}
+                alt="Formador Virtual IA"
+                onError={() => setImgFailed(true)}
+                className="relative z-10 h-full w-full object-contain drop-shadow-[0_10px_18px_rgba(15,23,42,0.45)]"
+              />
+              {speaking && (
+                <span
+                  aria-hidden="true"
+                  className={`absolute bottom-[31%] left-1/2 z-20 -translate-x-1/2 rounded-full bg-[#E85A2A] transition-all duration-75 ${
+                    mouthOpen ? 'h-3 w-4.5 opacity-90' : 'h-1 w-3 opacity-60'
+                  }`}
+                />
+              )}
+            </>
+          )}
+        </div>
       </div>
 
       {/* Repisa inferior de la pizarra */}

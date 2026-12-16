@@ -200,7 +200,7 @@ export function AdminUsersView() {
                   .trim();
 
                 return (
-                  <li key={user.id} className="flex items-center gap-3 py-3">
+                  <li key={user.id} className="flex items-center gap-3 py-3 dark:text-white">
                     <UserAvatar user={user} name={fullName} />
                     <span className="min-w-0">
                       <span className="block truncate text-sm font-bold">

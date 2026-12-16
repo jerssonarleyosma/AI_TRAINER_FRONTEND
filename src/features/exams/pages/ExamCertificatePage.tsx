@@ -99,7 +99,7 @@ function CertificateDetails({ attemptId }: { attemptId: string }) {
   return (
     <section
       aria-labelledby="certificate-title"
-      className="mx-auto w-full max-w-6xl"
+      className="mx-auto w-full max-w-6xl pt-4"
     >
       <article
         aria-label="Certificado de aprobación"

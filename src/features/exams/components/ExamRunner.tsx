@@ -87,7 +87,7 @@ export function ExamRunner({
     error: 'No guardada',
   };
   return (
-    <section aria-label="Resolver examen" className="space-y-5">
+    <section aria-label="Resolver examen" className="space-y-5 dark:text-white">
       <StatusNotice title="Chat bloqueado durante el examen">
         Responde sin ayuda del asistente. Las respuestas se guardan
         automáticamente. Antes de entregar se confirmarán todos los guardados

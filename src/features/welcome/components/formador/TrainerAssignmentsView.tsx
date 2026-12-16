@@ -204,7 +204,7 @@ export function TrainerAssignmentsView({ userId }: { userId: string }) {
                         {advisor.documents.map((document) => (
                           <li
                             key={document.id}
-                            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border-l-4 border-[#e27638] bg-[#eabfa4] px-3 py-2"
+                            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border-l-4 border-[#e27638] bg-[#eabfa4] px-3 py-2 dark:text-orange-950"
                           >
                             <span className="flex min-w-0 items-center gap-2 text-sm font-semibold">
                               <BookOpen

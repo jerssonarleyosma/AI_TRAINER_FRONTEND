@@ -157,7 +157,7 @@ function LoginForm() {
           <ul className="mt-8 space-y-4">
             {loginBenefits.map(({ icon, text }) => (
               <li key={text} className="flex items-center gap-3.5">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border-2 border-atento-primary bg-atento-accent text-atento-secondary shadow-[2px_2px_0px_#0F172A]">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border-2 border-atento-primary bg-atento-accent dark:bg-atento-primary text-atento-secondary shadow-[2px_2px_0px_#0F172A]">
                   {icon === 'shield-check' && (
                     <ShieldCheck className="h-4.5 w-4.5" aria-hidden />
                   )}
@@ -181,7 +181,7 @@ function LoginForm() {
               <span className="h-2.5 w-2.5 rounded-full bg-[#38BDF8]" />
               <span className="h-2.5 w-2.5 rounded-full bg-white" />
             </div>
-            <p className="bg-[#EFF6FF] px-4 py-3 font-mono text-xs leading-relaxed text-atento-primary">
+            <p className="bg-[#EFF6FF] dark:bg-atento-primary px-4 py-3 font-mono text-xs leading-relaxed text-atento-primary">
               Registro y recuperación de contraseña estarán disponibles en una
               fase posterior.
             </p>
