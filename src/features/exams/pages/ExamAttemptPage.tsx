@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { ArrowLeft, BookOpen, ClipboardCheck } from 'lucide-react';
 import { ApiError } from '../../../shared/api/errors';
+import { PageHeader } from '../../../shared/ui/PageHeader';
 import { useSession } from '../../auth/session/use-session';
 import type { ExamAttempt } from '../api/contracts';
 import { createExamsApi } from '../api/exams-api';
@@ -65,49 +66,48 @@ function AttemptDetails({ id }: { id: string }) {
     'Nombre no disponible en el directorio autorizado';
 
   return (
-    <section aria-labelledby="attempt-title" className="space-y-5">
-      <header className="flex flex-wrap items-start justify-between gap-4 p-5 sm:p-6">
-        <div className="flex min-w-0 items-start gap-4">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border-2 border-atento-primary bg-[#F26430] text-white shadow-[3px_3px_0px_#0F172A]">
-            <ClipboardCheck className="h-6 w-6" aria-hidden />
-          </span>
-          <div className="min-w-0">
-            <p className="font-mono text-[12px] font-bold uppercase tracking-[0.12em] text-[#F26430]">
-              DETALLE DE EVALUACIÓN
-            </p>
-            <h1
-              id="attempt-title"
-              className="mt-1 break-words text-4xl font-black tracking-[-0.04em]"
+    <section
+      aria-labelledby="attempt-title"
+      className="flex min-h-0 flex-1 flex-col space-y-4 overflow-hidden"
+    >
+      <div className="shrink-0">
+        <PageHeader
+          icon={ClipboardCheck}
+          titleId="attempt-title"
+          title={attempt.title}
+          subtitle={`Detalle de evaluación · ${statusLabel}`}
+          actions={
+            <nav
+              aria-label="Acciones del intento"
+              className="flex flex-wrap gap-2"
             >
-              {attempt.title}
-            </h1>
-          </div>
-        </div>
-        <nav
-          aria-label="Acciones del intento"
-          className="flex flex-wrap gap-2 sm:ml-auto"
-        >
-          <Link
-            to={`/training/modules?documentId=${attempt.documentId}`}
-            className="inline-flex gap-2 min-h-11 items-center justify-center rounded-lg bg-atento-secondary px-4 py-3 font-medium text-surface hover:bg-atento-primary active:bg-atento-complementary disabled:cursor-not-allowed disabled:bg-background disabled:text-text-secondary"
-          >
-            <BookOpen className="h-4 w-4" aria-hidden />
-            Volver al curso
-          </Link>
-          {session.status === 'authenticated' &&
-            session.user.roles.some(
-              (role) => role === 'formador' || role === 'admin',
-            ) && (
-              <Link
-                to="/training/exams/reviews"
-                className="inline-flex gap-2 min-h-11 items-center justify-center rounded-lg bg-atento-secondary px-4 py-3 font-medium text-surface hover:bg-atento-primary active:bg-atento-complementary disabled:cursor-not-allowed disabled:bg-background disabled:text-text-secondary"
-              >
-                <ArrowLeft className="h-4 w-4" aria-hidden />
-                Volver a calificaciones pendientes
-              </Link>
-            )}
-        </nav>
-      </header>
+              {attempt.status !== 'in_progress' && (
+                <Link
+                  to={`/training/modules?documentId=${attempt.documentId}`}
+                  className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-atento-secondary px-4 py-2 text-sm font-medium text-surface hover:bg-atento-primary active:bg-atento-complementary disabled:cursor-not-allowed disabled:bg-background disabled:text-text-secondary"
+                >
+                  <BookOpen className="h-4 w-4" aria-hidden />
+                  Volver al curso
+                </Link>
+              )}
+              {session.status === 'authenticated' &&
+                session.user.roles.some(
+                  (role) => role === 'formador' || role === 'admin',
+                ) && (
+                  <Link
+                    to="/training/exams/reviews"
+                    className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-atento-secondary px-4 py-2 text-sm font-medium text-surface hover:bg-atento-primary active:bg-atento-complementary disabled:cursor-not-allowed disabled:bg-background disabled:text-text-secondary"
+                  >
+                    <ArrowLeft className="h-4 w-4" aria-hidden />
+                    Volver a calificaciones pendientes
+                  </Link>
+                )}
+            </nav>
+          }
+        />
+      </div>
+
+      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto pb-6 pr-1">
 
       <div
         aria-label="Datos del intento"
@@ -161,8 +161,8 @@ function AttemptDetails({ id }: { id: string }) {
           </p>
         )}
       {attempt.status === 'in_progress' &&
-      session.status === 'authenticated' &&
-      attempt.advisorId === session.user.id ? (
+        session.status === 'authenticated' &&
+        attempt.advisorId === session.user.id ? (
         <ExamRunner
           key={attempt.id}
           initial={attempt}
@@ -193,6 +193,7 @@ function AttemptDetails({ id }: { id: string }) {
           ))}
         </ol>
       )}
+      </div>
     </section>
   );
 }

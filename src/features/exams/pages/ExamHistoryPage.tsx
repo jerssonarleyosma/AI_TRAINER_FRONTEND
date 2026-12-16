@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { Award, ClipboardList, MousePointerClick } from 'lucide-react';
 import { ApiError } from '../../../shared/api/errors';
 import { Button } from '../../../shared/ui/Button';
+import { PageHeader } from '../../../shared/ui/PageHeader';
 import { useSession } from '../../auth/session/use-session';
 import { createExamsApi } from '../api/exams-api';
 import type { ExamHistoryRow } from '../api/contracts';
@@ -69,27 +70,14 @@ export function ExamHistoryPage() {
   return (
     <section
       aria-labelledby="exam-history-title"
-      className="space-y-5 p-5 sm:p-6 overflow-auto"
+      className="space-y-4 overflow-auto"
     >
-      <header className="flex items-start gap-4 border-b-2 border-dashed border-orange-300 pb-5">
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border-2 border-atento-primary bg-[#F26430] text-white shadow-[3px_3px_0px_#0F172A]">
-          <ClipboardList className="h-6 w-6" aria-hidden />
-        </span>
-        <div>
-          <p className="font-mono text-[12px] font-bold uppercase tracking-[0.12em] text-[#F26430]">
-            SEGUIMIENTO DE EVALUACIONES
-          </p>
-          <h1
-            id="exam-history-title"
-            className="mt-1 text-4xl font-black tracking-[-0.04em]"
-          >
-            Historial de exámenes
-          </h1>
-          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-text-secondary">
-            {description}
-          </p>
-        </div>
-      </header>
+      <PageHeader
+        icon={ClipboardList}
+        titleId="exam-history-title"
+        title="Historial de exámenes"
+        subtitle={description}
+      />
       {loading && (
         <p
           role="status"

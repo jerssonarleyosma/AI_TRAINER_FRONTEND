@@ -5,7 +5,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import type { DashboardRole } from './DashboardShell';
+import type { AppRole } from '../../../app/layout/AppSidebar';
 
 export type DashboardMetric = {
   label: string;
@@ -26,13 +26,13 @@ export function DashboardOverview({
   activityTitle,
   activityRows,
 }: {
-  role: DashboardRole;
+  role: AppRole;
   metrics: DashboardMetric[];
   activityTitle: string;
   activityRows: DashboardActivityRow[];
 }) {
   return (
-    <div className="mt-6">
+    <div className="mt-2">
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {metrics.map(({ label, value, caption, icon: Icon }) => (
           <article
@@ -57,7 +57,7 @@ export function DashboardOverview({
         ))}
       </div>
 
-      <section className="mt-6 overflow-hidden rounded-xl border-2 border-atento-primary bg-white shadow-[3px_3px_0px_#0F172A]">
+      <section className="mt-4 overflow-hidden rounded-xl border-2 border-atento-primary bg-white shadow-[3px_3px_0px_#0F172A]">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-atento-primary bg-[#c9d8ed] px-4 py-3">
           <div>
             <h2 className="font-black tracking-[-0.02em] text-atento-secondary">

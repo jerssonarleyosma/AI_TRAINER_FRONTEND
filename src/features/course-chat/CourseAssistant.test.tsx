@@ -309,30 +309,24 @@ describe('Asistente contextual', () => {
     });
     const verify = vi.fn(() => Promise.resolve());
     const user = userEvent.setup();
-    render(
+    const { rerender } = render(
       <CourseAssistant
         document={courseA}
-        documents={[courseA, courseB]}
         onVerifySession={verify}
         api={api}
       />,
     );
-    await user.click(
-      screen.getByRole('button', { name: 'Preguntar sobre este curso' }),
-    );
 
     await user.type(
-      screen.getByRole('searchbox', { name: 'Buscar materiales' }),
-      'protección',
+      screen.getByLabelText('Pregunta sobre este curso'),
+      'Borrador anterior',
     );
-    expect(
-      screen.getByRole('button', { name: new RegExp(courseB.title) }),
-    ).toBeVisible();
-    expect(
-      screen.queryByRole('button', { name: new RegExp(courseA.title) }),
-    ).not.toBeInTheDocument();
-    await user.click(
-      screen.getByRole('button', { name: new RegExp(courseB.title) }),
+    rerender(
+      <CourseAssistant
+        document={courseB}
+        onVerifySession={verify}
+        api={api}
+      />,
     );
     expect(screen.getByLabelText('Pregunta sobre este curso')).toHaveValue('');
     await user.type(
@@ -346,6 +340,7 @@ describe('Asistente contextual', () => {
       courseB.id,
       '¿Qué debo proteger?',
       expect.any(AbortSignal),
+      [],
     );
   });
 

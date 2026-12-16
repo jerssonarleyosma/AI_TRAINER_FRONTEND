@@ -59,12 +59,16 @@ export function createExamsApi(client = createApiClient()) {
       { ...(signal ? { signal } : {}) },
     );
   }
-  async function startAttempt(documentId: string, signal?: AbortSignal) {
+  async function startAttempt(
+    documentId: string,
+    signal?: AbortSignal,
+    progress?: { completedLessons: number; totalLessons: number },
+  ) {
     const safeId = input(z.uuid(), documentId);
     const response = await client.post(
       `/api/training/exams/documents/${safeId}/start`,
       examAttemptResponseSchema,
-      {},
+      progress ?? {},
       { ...(signal ? { signal } : {}) },
     );
     if (response.data.documentId !== safeId) throw new ApiError('contract');

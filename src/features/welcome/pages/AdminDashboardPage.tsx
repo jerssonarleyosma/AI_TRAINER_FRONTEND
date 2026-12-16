@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BarChart3, BookOpen, LayoutDashboard, UsersRound } from 'lucide-react';
-import type { ApiError } from '../../../shared/api/errors';
+import { useSearchParams } from 'react-router';
+import { PageHeader } from '../../../shared/ui/PageHeader';
 import { StatusNotice } from '../../../shared/ui/StatusNotice';
 import { createAdminDashboardApi } from '../api/admin-dashboard-api';
 import type { AdminDashboardSummary } from '../api/contracts';
@@ -11,18 +12,8 @@ import {
   type DashboardActivityRow,
   type DashboardMetric,
 } from '../components/DashboardOverview';
-import {
-  DashboardShell,
-  type DashboardNavigationItem,
-} from '../components/DashboardShell';
 
 type AdminSection = 'resumen' | 'personas' | 'programas';
-
-const navigation: DashboardNavigationItem[] = [
-  { id: 'resumen', label: 'Resumen', icon: LayoutDashboard },
-  { id: 'personas', label: 'Usuarios y roles', icon: UsersRound },
-  { id: 'programas', label: 'Programas', icon: BookOpen },
-];
 
 const activityRows: DashboardActivityRow[] = [
   {
@@ -42,16 +33,14 @@ const activityRows: DashboardActivityRow[] = [
   },
 ];
 
-export function AdminDashboardPage({
-  email,
-  csrfError,
-  onLogout,
-}: {
-  email: string;
-  csrfError: ApiError | null;
-  onLogout: () => void;
-}) {
-  const [activeSection, setActiveSection] = useState<AdminSection>('resumen');
+function parseAdminSection(value: string | null): AdminSection {
+  if (value === 'personas' || value === 'programas') return value;
+  return 'resumen';
+}
+
+export function AdminDashboardPage() {
+  const [searchParams] = useSearchParams();
+  const activeSection = parseAdminSection(searchParams.get('section'));
   const [summary, setSummary] = useState<AdminDashboardSummary | null>(null);
   const [summaryError, setSummaryError] = useState(false);
 
@@ -112,33 +101,33 @@ export function AdminDashboardPage({
     activeSection === 'resumen'
       ? 'Gestiona la plataforma y revisa la actividad reciente.'
       : 'Consulta la información disponible para este perfil.';
-
-  function changeSection(section: string) {
-    if (
-      section === 'resumen' ||
-      section === 'personas' ||
-      section === 'programas'
-    ) {
-      setActiveSection(section);
-    }
-  }
+  const icon =
+    activeSection === 'resumen'
+      ? LayoutDashboard
+      : activeSection === 'personas'
+        ? UsersRound
+        : BookOpen;
 
   return (
-    <DashboardShell
-      role="admin"
-      email={email}
-      csrfError={csrfError}
-      navigation={navigation}
-      activeSection={activeSection}
-      title={title}
-      description={description}
-      onSectionChange={changeSection}
-      onLogout={onLogout}
-    >
+    <>
+      <PageHeader
+        icon={icon}
+        title={title}
+        subtitle={description}
+        actions={
+          <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-atento-primary bg-[#FFF1E9] px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.08em] shadow-[2px_2px_0px_#0F172A]">
+            <span className="h-2 w-2 rounded-full bg-[#F26430]" />
+            {activeSection === 'resumen'
+              ? 'Indicadores'
+              : 'Consulta de información'}
+          </span>
+        }
+      />
+
       {activeSection === 'resumen' ? (
         <>
           {summaryError && (
-            <div className="mt-5">
+            <div className="mb-4">
               <StatusNotice
                 title="No se pudieron cargar los indicadores"
                 tone="error"
@@ -159,7 +148,7 @@ export function AdminDashboardPage({
       ) : (
         <AdminProgramsView />
       )}
-    </DashboardShell>
+    </>
   );
 }
 

@@ -9,6 +9,20 @@
       content="AI Trainer: interfaz de acceso y gestión de sesión."
     />
     <title>AI Trainer</title>
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('ai-trainer-theme');
+          var dark =
+            t === 'dark' ||
+            (!t && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (dark) {
+            document.documentElement.classList.add('dark');
+            document.documentElement.dataset.theme = 'dark';
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

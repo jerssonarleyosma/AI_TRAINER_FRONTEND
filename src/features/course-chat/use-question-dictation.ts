@@ -2,7 +2,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 // Tipos mínimos para la API estándar y su variante prefijada, sin dependencias.
 export type DictationResultEvent = {
-  results: ArrayLike<{ [index: number]: { transcript: string } | undefined }>;
+  results: ArrayLike<{
+    isFinal?: boolean;
+    [index: number]: { transcript: string } | undefined;
+  }>;
 };
 
 export type DictationRecognition = {
@@ -66,6 +69,8 @@ function errorMessage(code: string) {
 export function useQuestionDictation() {
   const supported = typeof recognitionConstructor() === 'function';
   const current = useRef<DictationRecognition | null>(null);
+  const latestText = useRef('');
+  const finalized = useRef(false);
   const [phase, setPhase] = useState<
     'idle' | 'starting' | 'listening' | 'stopping'
   >('idle');
@@ -80,18 +85,35 @@ export function useQuestionDictation() {
   useEffect(() => dispose, [dispose]);
 
   function cancel() {
+    finalized.current = true;
+    latestText.current = '';
     dispose();
     setPhase('idle');
   }
 
-  function start(draft: string, onTranscript: (text: string) => void) {
+  function start(
+    draft: string,
+    onTranscript: (text: string) => void,
+    onFinalTranscript?: (finalText: string) => void,
+  ) {
     const Constructor = recognitionConstructor();
     if (!Constructor || current.current) return;
     setError(null);
+    latestText.current = '';
+    finalized.current = false;
+
+    const commitFinal = () => {
+      if (finalized.current) return;
+      const text = latestText.current.trim();
+      if (!text) return;
+      finalized.current = true;
+      onFinalTranscript?.(text);
+    };
+
     try {
       const recognition = new Constructor();
       current.current = recognition;
-      recognition.lang = 'es';
+      recognition.lang = 'es-CO';
       recognition.continuous = false;
       recognition.interimResults = true;
       recognition.onstart = () => {
@@ -101,18 +123,28 @@ export function useQuestionDictation() {
       recognition.onresult = (event) => {
         if (current.current !== recognition) return;
         const segments: string[] = [];
+        let hasFinal = false;
         for (let index = 0; index < event.results.length; index += 1) {
-          const text = event.results[index]?.[0]?.transcript;
+          const item = event.results[index];
+          const text = item?.[0]?.transcript;
           if (typeof text === 'string') segments.push(text);
+          if (item?.isFinal) hasFinal = true;
         }
         const transcript = segments.join(' ').trim();
         if (!transcript) return;
         const separator = draft && !/\s$/.test(draft) ? ' ' : '';
-        // Reconstruye los resultados de esta captura sin duplicar los parciales.
-        onTranscript(`${draft}${separator}${transcript}`);
+        const combined = `${draft}${separator}${transcript}`;
+        latestText.current = combined;
+        onTranscript(combined);
+        if (hasFinal && onFinalTranscript) {
+          commitFinal();
+          dispose();
+          setPhase('idle');
+        }
       };
       recognition.onerror = (event) => {
         if (current.current !== recognition) return;
+        finalized.current = true;
         dispose();
         setPhase('idle');
         setError(errorMessage(event.error));
@@ -122,6 +154,7 @@ export function useQuestionDictation() {
         current.current = null;
         detach(recognition);
         setPhase('idle');
+        if (onFinalTranscript) commitFinal();
       };
       setPhase('starting');
       recognition.start();
@@ -138,7 +171,6 @@ export function useQuestionDictation() {
     if (!current.current) return;
     setPhase('stopping');
     try {
-      // Conserva el resultado final, pero nunca envía la pregunta.
       current.current.stop();
     } catch {
       cancel();

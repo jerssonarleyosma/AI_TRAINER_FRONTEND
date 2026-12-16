@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { ApiError } from '../../../shared/api/errors';
 import { Button } from '../../../shared/ui/Button';
+import { PageHeader } from '../../../shared/ui/PageHeader';
 import { useSession } from '../../auth/session/use-session';
 import { ClipboardCheck, 
   RotateCcwClock,
@@ -86,29 +87,14 @@ function AuthorizedReviewQueue({ userId }: { userId: string }) {
   return (
     <section
       aria-labelledby="review-queue-title"
-      className="space-y-5 p-5 sm:p-6 overflow-auto"
+      className="space-y-4 overflow-auto"
     >
-      <header className="flex items-start gap-4 border-b-2 border-dashed border-orange-300 pb-5">
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border-2 border-atento-primary bg-[#F26430] text-white shadow-[3px_3px_0px_#0F172A]">
-          <ClipboardCheck className="h-6 w-6" aria-hidden />
-        </span>
-        <div>
-          <p className="font-mono text-[12px] font-bold uppercase tracking-[0.12em] text-[#F26430]">
-            SEGUIMIENTO DE EVALUACIONES
-          </p>
-          <h1
-            id="review-queue-title"
-            className="mt-1 text-4xl font-black tracking-[-0.04em]"
-          >
-            Calificaciones pendientes
-          </h1>
-          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-text-secondary">
-            Revisa las evaluaciones pendientes dentro de tu ámbito autorizado.
-            No puedes calificar tu propio intento; el filtro se aplica a las
-            páginas consultadas, no a un total global.
-          </p>
-        </div>
-      </header>
+      <PageHeader
+        icon={ClipboardCheck}
+        titleId="review-queue-title"
+        title="Calificaciones pendientes"
+        subtitle="Revisa las evaluaciones pendientes dentro de tu ámbito autorizado. No puedes calificar tu propio intento."
+      />
       <div className="flex flex-wrap items-center gap-3">
         <Link
           to="/training/exams"

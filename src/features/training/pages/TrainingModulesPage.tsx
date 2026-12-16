@@ -2,23 +2,23 @@ import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import {
   ArrowLeft,
-  ArrowRight,
-  BookOpenCheck,
+  CheckCircle2,
+  GraduationCap,
   LoaderCircle,
+  Sparkles,
 } from 'lucide-react';
 import { useSession } from '../../auth/session/use-session';
 import { ApiError } from '../../../shared/api/errors';
+import { PageHeader } from '../../../shared/ui/PageHeader';
 import { StatusNotice } from '../../../shared/ui/StatusNotice';
 import { createTrainingApi } from '../api/training-api';
 import { CourseAssistant } from '../../course-chat/CourseAssistant';
 import { useExams } from '../../exams/state/use-exams';
 import { ExamChatGate } from '../../exams/components/ExamChatGate';
 import { PresentExam } from '../../exams/components/PresentExam';
-import type {
-  TrainingCurriculum,
-  TrainingDocument,
-  TrainingLesson,
-} from '../api/contracts';
+import { CourseCatalog } from '../components/CourseCatalog';
+import { LessonStudyCard } from '../components/LessonStudyCard';
+import type { TrainingCurriculum, TrainingDocument } from '../api/contracts';
 
 const trainingApi = createTrainingApi();
 
@@ -35,9 +35,10 @@ export function TrainingModulesPage() {
   const requestedDocumentId = searchParams.get('documentId');
   return (
     <TrainingModulesContent
-      key={requestedDocumentId ?? 'first-published'}
+      key={requestedDocumentId ?? 'catalog'}
       requestedDocumentId={requestedDocumentId}
       onSelectDocument={(id) => setSearchParams({ documentId: id })}
+      onBackToCatalog={() => setSearchParams({})}
     />
   );
 }
@@ -45,9 +46,11 @@ export function TrainingModulesPage() {
 function TrainingModulesContent({
   requestedDocumentId,
   onSelectDocument,
+  onBackToCatalog,
 }: {
   requestedDocumentId: string | null;
   onSelectDocument: (id: string) => void;
+  onBackToCatalog: () => void;
 }) {
   const { state, actions } = useSession();
   const { state: examState, controller: exams } = useExams();
@@ -58,12 +61,45 @@ function TrainingModulesContent({
       (role) => role === 'admin' || role === 'asesor' || role === 'formador',
     );
   const [documents, setDocuments] = useState<TrainingDocument[]>([]);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [curriculum, setCurriculum] = useState<TrainingCurriculum | null>(null);
   const [lessonIndex, setLessonIndex] = useState(0);
+  const progressStorageKey =
+    userId && requestedDocumentId
+      ? `ai-trainer.course-progress:${userId}:${requestedDocumentId}`
+      : null;
+  const [visitedLessons, setVisitedLessons] = useState<Set<number>>(() => {
+    if (!progressStorageKey) return new Set([0]);
+    try {
+      const saved = globalThis.localStorage?.getItem(progressStorageKey);
+      if (saved) {
+        const parsed = JSON.parse(saved) as unknown;
+        if (Array.isArray(parsed)) {
+          const indices = parsed.filter(
+            (n): n is number => typeof n === 'number' && n >= 0,
+          );
+          if (indices.length > 0) return new Set([0, ...indices]);
+        }
+      }
+    } catch {
+      // Ignorar si storage no está disponible.
+    }
+    return new Set([0]);
+  });
+  const [tutorOpen, setTutorOpen] = useState(true);
+  const [tutorFocusKey, setTutorFocusKey] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [materialBlocked, setMaterialBlocked] = useState(false);
+
+  useEffect(() => {
+    function handleOpenTutor() {
+      setTutorOpen(true);
+      setTutorFocusKey((k) => k + 1);
+    }
+    window.addEventListener('ai-trainer:open-tutor', handleOpenTutor);
+    return () =>
+      window.removeEventListener('ai-trainer:open-tutor', handleOpenTutor);
+  }, []);
 
   useEffect(() => {
     if (!userId || !canStudy) return;
@@ -76,18 +112,17 @@ function TrainingModulesContent({
           (document) => document.status === 'published',
         );
         setDocuments(published);
-        const selectedDocument = requestedDocumentId
-          ? published.find((document) => document.id === requestedDocumentId)
-          : published[0];
+        if (!requestedDocumentId) return;
+
+        const selectedDocument = published.find(
+          (document) => document.id === requestedDocumentId,
+        );
         if (!selectedDocument) {
-          if (requestedDocumentId) {
-            setError(
-              'El material solicitado no está disponible o no está publicado.',
-            );
-          }
+          setError(
+            'El material solicitado no está disponible o no está publicado.',
+          );
           return;
         }
-        setSelectedId(selectedDocument.id);
         const curriculumResponse = await trainingApi.getCurriculum(
           selectedDocument.id,
           controller.signal,
@@ -125,335 +160,231 @@ function TrainingModulesContent({
           Los módulos están disponibles para administradores, asesores y
           formadores.
         </p>
-        <Link
-          className="mt-4 inline-flex font-bold text-atento-secondary underline"
-          to="/welcome"
-        >
-          Volver al panel
-        </Link>
       </section>
     );
   }
 
-  const currentLesson = curriculum?.lessons[lessonIndex] ?? null;
-  const selectedDocument = documents.find(
-    (document) => document.id === selectedId,
-  );
   const isPreview = state.user.roles.includes('formador');
+  const currentLesson = curriculum?.lessons[lessonIndex] ?? null;
 
-  function chooseDocument(document: TrainingDocument) {
-    if (document.id !== selectedId) onSelectDocument(document.id);
+  function selectLesson(index: number) {
+    setLessonIndex(index);
+    setVisitedLessons((prev) => {
+      const next = new Set(prev).add(index);
+      if (progressStorageKey) {
+        try {
+          globalThis.localStorage?.setItem(
+            progressStorageKey,
+            JSON.stringify([...next]),
+          );
+        } catch {
+          // Ignorar si storage está bloqueado.
+        }
+      }
+      return next;
+    });
+  }
+
+  if (!requestedDocumentId) {
+    return (
+      <div className="training-route-page flex min-h-0 w-full flex-1 flex-col">
+        <PageHeader
+          icon={GraduationCap}
+          title="Módulos de formación"
+          subtitle="Elige un curso publicado para estudiar sus lecciones con el Formador Virtual IA."
+          actions={
+            isPreview ? (
+              <Link
+                to="/training/materials"
+                className="inline-flex min-h-10 items-center gap-2 rounded-xl border-2 border-atento-primary bg-white px-4 text-sm font-bold shadow-[3px_3px_0px_#0F172A] transition hover:-translate-y-0.5"
+              >
+                Gestión de material
+              </Link>
+            ) : undefined
+          }
+        />
+
+        {isPreview && (
+          <div className="mb-4">
+            <StatusNotice title="Vista previa del formador">
+              Estás viendo el mismo recorrido de aprendizaje que verá un asesor.
+            </StatusNotice>
+          </div>
+        )}
+
+        {error && (
+          <div className="mb-4">
+            <StatusNotice title="No se pudo completar la operación" tone="error">
+              {error}
+            </StatusNotice>
+          </div>
+        )}
+
+        <CourseCatalog
+          documents={documents}
+          loading={loading}
+          onSelectDocument={onSelectDocument}
+        />
+      </div>
+    );
   }
 
   return (
-    <div className="training-route-page flex min-h-0 w-full flex-1 flex-col">
-      <header className="mb-4 flex shrink-0 flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-[#F26430]">
-            APRENDIZAJE CONTINUO
-          </p>
-          <h1 className="mt-2 text-3xl font-black tracking-[-0.04em] sm:text-4xl">
-            Mis Módulos de Formación
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-text-secondary">
-            Estudia cada lección con ayuda del asistente y presenta el examen
-            final al terminar el curso.
-          </p>
+    <div className="training-route-page flex min-h-0 w-full flex-1 flex-col space-y-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <button
+            type="button"
+            onClick={onBackToCatalog}
+            className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg border-2 border-atento-primary bg-white px-3 text-xs font-bold text-atento-primary shadow-[2px_2px_0px_#0F172A] transition hover:-translate-y-0.5 dark:bg-[#1E293B]"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
+            Cambiar de curso
+          </button>
+          {curriculum && (
+            <div className="min-w-0">
+              <h1 className="truncate text-lg font-black text-atento-primary sm:text-xl">
+                {curriculum.document.title}
+              </h1>
+            </div>
+          )}
         </div>
-        <Link
-          to={isPreview ? '/training/materials' : '/welcome'}
-          className="inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-atento-primary bg-white px-4 font-bold shadow-[3px_3px_0px_#0F172A] transition hover:-translate-y-0.5"
-        >
-          <ArrowLeft className="h-4 w-4" aria-hidden />
-          {isPreview ? 'Gestión de material' : 'Volver al panel'}
-        </Link>
-      </header>
 
-      {isPreview && (
-        <div className="mb-5">
-          <StatusNotice title="Vista previa del formador">
-            Estás viendo el mismo recorrido de aprendizaje que verá un asesor.
-          </StatusNotice>
+        <button
+          type="button"
+          onClick={() => setTutorOpen((prev) => !prev)}
+          aria-expanded={tutorOpen}
+          className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg border-2 border-[#E85A2A] bg-[#FFF1E9] px-3 text-xs font-bold text-[#B93812] shadow-[2px_2px_0px_#0F172A] transition hover:bg-[#E85A2A] hover:text-white dark:bg-[#E85A2A]/20 dark:text-[#FDBA9A] dark:hover:bg-[#E85A2A] dark:hover:text-white"
+        >
+          <Sparkles className="h-3.5 w-3.5" aria-hidden />
+          {tutorOpen ? 'Ocultar tutor' : 'Mostrar tutor IA'}
+        </button>
+      </div>
+
+      {materialBlocked ? (
+        <div className="rounded-2xl border-2 border-atento-primary bg-white p-6 shadow-[5px_5px_0px_#0F172A] dark:bg-[#111827]">
+          <h2 className="text-lg font-black text-atento-primary">
+            Examen en curso
+          </h2>
+          <p className="mt-2 text-sm text-text-secondary">
+            El material del curso no se puede consultar mientras tienes un
+            examen activo. Retoma tu evaluación para continuar.
+          </p>
+          <Link
+            to={
+              examState.active
+                ? `/training/exams/attempts/${examState.active.id}`
+                : '/training/exams'
+            }
+            className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-lg border-2 border-atento-primary bg-[#E85A2A] px-4 text-sm font-bold text-white shadow-[3px_3px_0px_#0F172A] transition hover:opacity-95"
+          >
+            Retomar examen en curso →
+          </Link>
         </div>
-      )}
-      {error && (
-        <div className="mb-5">
+      ) : error && !curriculum ? (
+        <div className="rounded-2xl border-2 border-atento-primary bg-white p-6 shadow-[5px_5px_0px_#0F172A] dark:bg-[#111827]">
           <StatusNotice title="No se pudo completar la operación" tone="error">
             {error}
-            {materialBlocked && (
-              <Link
-                to={
-                  examState.active
-                    ? `/training/exams/attempts/${examState.active.id}`
-                    : '/training/exams'
-                }
-                className="mt-2 inline-flex min-h-11 items-center font-bold underline"
-              >
-                Retomar examen
-              </Link>
-            )}
           </StatusNotice>
         </div>
-      )}
-
-      <div className="grid min-h-0 flex-1 items-stretch gap-4 xl:grid-cols-[minmax(18rem,0.68fr)_minmax(0,1.8fr)]">
-        <aside className="flex min-h-0 flex-col rounded-2xl border-2 border-atento-primary bg-white p-5 shadow-[5px_5px_0px_#0F172A] xl:overflow-y-auto">
-          <div className="mb-4 flex items-center justify-between gap-2">
-            <div>
-              <h2 className="text-lg font-black">Manuales publicados</h2>
-              <p className="text-xs text-text-secondary">
-                {documents.length} módulos
-              </p>
-            </div>
-            {loading && (
-              <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden />
-            )}
-          </div>
-          {documents.length === 0 && !loading ? (
-            <div className="rounded-xl border-2 border-dashed border-[#CBD5E1] bg-[#F4F7FB] p-4">
-              <BookOpenCheck
-                className="h-6 w-6 text-atento-secondary"
-                aria-hidden
-              />
-              <p className="mt-2 text-sm font-bold">
-                Todavía no hay módulos publicados
-              </p>
-              <p className="mt-1 text-xs text-text-secondary">
-                Cuando el formador publique un manual, aparecerá aquí.
-              </p>
-            </div>
-          ) : (
-            <ul className="space-y-2 xl:min-h-0 xl:flex-1 xl:overflow-y-auto xl:pr-1">
-              {documents.map((document) => (
-                <li key={document.id}>
-                  <button
-                    type="button"
-                    onClick={() => chooseDocument(document)}
-                    aria-current={
-                      selectedId === document.id ? 'page' : undefined
-                    }
-                    className={`w-full rounded-xl border-2 p-3 text-left transition ${
-                      selectedId === document.id
-                        ? 'border-atento-primary bg-[#DBEAFE] shadow-[3px_3px_0px_#0F172A]'
-                        : 'border-[#CBD5E1] bg-white hover:border-atento-primary'
-                    }`}
-                  >
-                    <span className="block text-sm font-bold">
-                      {document.title}
-                    </span>
-                    <span className="mt-1 block text-xs text-text-secondary">
-                      {document.campaign}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </aside>
-
-        <main className="min-w-0 xl:min-h-0 xl:overflow-y-auto xl:overscroll-contain xl:pr-2">
-          {!curriculum ? (
-            <section className="flex min-h-72 flex-col items-center justify-center rounded-2xl border-2 border-atento-primary bg-white p-6 text-center shadow-[5px_5px_0px_#0F172A]">
-              {loading ? (
-                <LoaderCircle
-                  className="h-8 w-8 animate-spin text-[#F26430]"
-                  aria-hidden
-                />
-              ) : (
-                <BookOpenCheck
-                  className="h-8 w-8 text-atento-secondary"
-                  aria-hidden
-                />
-              )}
-              <h2 className="mt-4 text-xl font-black">
-                {selectedDocument
-                  ? 'Cargando módulo…'
-                  : 'Elige un manual para comenzar'}
-              </h2>
-            </section>
-          ) : (
-            <div className="space-y-4">
-              <section className="rounded-2xl border-2 border-atento-primary bg-[#F26430] p-5 text-white shadow-[5px_5px_0px_#0F172A]">
-                <p className="font-mono text-[10px] font-bold uppercase tracking-[0.12em]">
-                  {curriculum.document.campaign}
-                </p>
-                <h2 className="mt-1 text-2xl font-black">
-                  {curriculum.document.title}
-                </h2>
-                <p className="mt-2 text-sm leading-relaxed text-white/90">
-                  {curriculum.document.description ||
-                    'Recorrido pedagógico a partir del manual de formación.'}
-                </p>
-                <div className="mt-4 grid gap-2 sm:grid-cols-2 2xl:grid-cols-3">
-                  {curriculum.lessons.map((lesson, index) => (
-                    <button
-                      key={lesson.id}
-                      type="button"
-                      onClick={() => setLessonIndex(index)}
-                      aria-current={lessonIndex === index ? 'step' : undefined}
-                      className={`min-h-24 rounded-xl border-2 p-3 text-left shadow-[2px_2px_0px_#0F172A] transition hover:-translate-y-0.5 hover:shadow-[3px_3px_0px_#0F172A] ${
-                        lessonIndex === index
-                          ? 'border-atento-primary bg-white text-atento-primary'
-                          : 'border-white/70 bg-white/10 text-white hover:bg-white/20'
-                      }`}
-                      aria-label={`Ir a lección ${index + 1}: ${lesson.title}`}
-                    >
-                      <span className="flex items-start justify-between gap-2">
-                        <span className="font-mono text-[10px] font-black uppercase tracking-[0.08em]">
-                          Lección {String(index + 1).padStart(2, '0')}
-                        </span>
-                        <span
-                          className={`rounded-full border px-2 py-0.5 font-mono text-[9px] font-bold ${
-                            lessonIndex === index
-                              ? 'border-atento-primary bg-[#DBEAFE] text-atento-secondary'
-                              : 'border-white/70 text-white'
-                          }`}
-                        >
-                          {lesson.estimatedMinutes} min
-                        </span>
-                      </span>
-                      <span className="mt-2 block line-clamp-2 text-sm font-black">
-                        {lesson.title}
-                      </span>
-                      <span
-                        className={`mt-1 block line-clamp-2 text-xs ${
-                          lessonIndex === index
-                            ? 'text-text-secondary'
-                            : 'text-white/80'
-                        }`}
-                      >
-                        {lesson.summary}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              </section>
-
-              <ExamChatGate>
-                <CourseAssistant
-                  key={`${userId}:${curriculum.document.id}`}
-                  document={curriculum.document}
-                  documents={documents.map(({ id, title, campaign }) => ({
-                    id,
-                    title,
-                    campaign,
-                  }))}
-                  onVerifySession={actions.check}
-                  accessGuard={exams.chatGuard}
-                />
-              </ExamChatGate>
-
-              {currentLesson && (
-                <>
-                  <LessonStudyCard
-                    lesson={currentLesson}
-                    index={lessonIndex}
-                    total={curriculum.lessons.length}
-                    onPrevious={() =>
-                      setLessonIndex((current) => Math.max(0, current - 1))
-                    }
-                    onNext={() =>
-                      setLessonIndex((current) =>
-                        Math.min(curriculum.lessons.length - 1, current + 1),
-                      )
-                    }
-                  />
-                  {lessonIndex === curriculum.lessons.length - 1 && (
-                    <PresentExam documentId={curriculum.document.id} />
-                  )}
-                </>
-              )}
-            </div>
-          )}
-        </main>
-      </div>
-    </div>
-  );
-}
-
-function LessonStudyCard({
-  lesson,
-  index,
-  total,
-  onPrevious,
-  onNext,
-}: {
-  lesson: TrainingLesson;
-  index: number;
-  total: number;
-  onPrevious: () => void;
-  onNext: () => void;
-}) {
-  return (
-    <article className="rounded-2xl border-2 border-atento-primary bg-white p-5 shadow-[5px_5px_0px_#0F172A] sm:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-atento-secondary">
-          LECCIÓN {String(index + 1).padStart(2, '0')} /{' '}
-          {String(total).padStart(2, '0')}
-        </p>
-        <span className="rounded-full border-2 border-atento-primary bg-[#DBEAFE] px-3 py-1 font-mono text-[10px] font-bold uppercase text-atento-secondary">
-          {lesson.estimatedMinutes} min
-        </span>
-      </div>
-      <h3 className="mt-2 text-2xl font-black">{lesson.title}</h3>
-      <p className="mt-2 text-sm leading-relaxed text-text-secondary">
-        {lesson.summary}
-      </p>
-
-      <div className="mt-5 rounded-xl border-2 border-atento-primary bg-[#F8FAFC] p-4">
-        <h4 className="flex items-center gap-2 font-black">
-          <BookOpenCheck
-            className="h-4 w-4 text-atento-secondary"
+      ) : !curriculum ? (
+        <div
+          role="status"
+          className="flex min-h-64 flex-col items-center justify-center rounded-2xl border-2 border-atento-primary bg-white p-8 shadow-[4px_4px_0px_#0F172A] dark:bg-[#111827]"
+        >
+          <LoaderCircle
+            className="h-8 w-8 animate-spin text-[#E85A2A]"
             aria-hidden
           />
-          Conversación con tu formador
-        </h4>
-        <div className="mt-3 whitespace-pre-wrap text-sm leading-7 text-atento-primary">
-          {lesson.mentorScript}
+          <p className="mt-3 text-sm font-bold text-text-secondary">
+            Cargando aula de estudio…
+          </p>
         </div>
-      </div>
+      ) : (
+        <>
+          <nav
+            aria-label="Progreso y lecciones del curso"
+            className="flex flex-wrap items-center gap-1.5 rounded-xl border-2 border-atento-primary bg-[#F4F7FB] p-2 dark:bg-[#1E293B]"
+          >
+            {curriculum.lessons.map((lesson, index) => {
+              const active = lessonIndex === index;
+              const visited = visitedLessons.has(index);
+              return (
+                <button
+                  key={lesson.id}
+                  type="button"
+                  onClick={() => selectLesson(index)}
+                  aria-current={active ? 'step' : undefined}
+                  aria-label={`Ir a lección ${index + 1}: ${lesson.title}`}
+                  className={`inline-flex min-h-8 items-center gap-1.5 rounded-lg border-2 px-2.5 text-xs font-bold transition ${active
+                    ? 'border-atento-primary bg-[#E85A2A] text-white shadow-[2px_2px_0px_#0F172A]'
+                    : 'border-atento-primary/40 bg-white text-atento-primary hover:border-atento-primary dark:bg-[#0F172A]'
+                    }`}
+                >
+                  {visited && !active && (
+                    <CheckCircle2
+                      className="h-3.5 w-3.5 text-[#166534] dark:text-[#86EFAC]"
+                      aria-hidden
+                    />
+                  )}
+                  <span>Lección {index + 1}</span>
+                </button>
+              );
+            })}
+            <span className="ml-auto font-mono text-[11px] font-bold text-text-secondary">
+              {visitedLessons.size}/{curriculum.lessons.length} revisadas
+            </span>
+          </nav>
 
-      <div className="mt-5 grid gap-4 md:grid-cols-2">
-        <section className="rounded-xl border-2 border-atento-primary bg-[#ECFDF5] p-4">
-          <h4 className="font-black text-[#166534]">Ideas para recordar</h4>
-          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-relaxed">
-            {lesson.keyPoints.map((point) => (
-              <li key={point}>{point}</li>
-            ))}
-          </ul>
-        </section>
-        <section className="rounded-xl border-2 border-atento-primary bg-[#FFF1E9] p-4">
-          <h4 className="font-black text-[#B93812]">
-            Errores que debes evitar
-          </h4>
-          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-relaxed">
-            {lesson.criticalErrors.map((criticalError) => (
-              <li key={criticalError}>{criticalError}</li>
-            ))}
-          </ul>
-        </section>
-      </div>
+          <div className="grid min-h-0 flex-1 grid-cols-1 items-stretch gap-4 lg:grid-cols-12">
+            {tutorOpen && (
+              <div className="flex min-h-[460px] flex-col lg:col-span-7 lg:h-full lg:min-h-[460px]">
+                <ExamChatGate>
+                  <CourseAssistant
+                    key={`${userId}:${curriculum.document.id}`}
+                    document={curriculum.document}
+                    lessonTitle={currentLesson?.title}
+                    onVerifySession={actions.check}
+                    onClose={() => setTutorOpen(false)}
+                    accessGuard={exams.chatGuard}
+                    autoFocus={tutorFocusKey > 0}
+                  />
+                </ExamChatGate>
+              </div>
+            )}
 
-      <div className="mt-5 flex justify-between gap-3">
-        <button
-          type="button"
-          onClick={onPrevious}
-          disabled={index === 0}
-          className="inline-flex min-h-10 items-center gap-2 rounded-lg border-2 border-atento-primary bg-white px-3 text-sm font-bold shadow-[2px_2px_0px_#0F172A] disabled:opacity-40"
-        >
-          <ArrowLeft className="h-4 w-4" aria-hidden />
-          Anterior
-        </button>
-        <button
-          type="button"
-          onClick={onNext}
-          disabled={index === total - 1}
-          className="inline-flex min-h-10 items-center gap-2 rounded-lg border-2 border-atento-primary bg-[#F26430] px-3 text-sm font-bold text-white shadow-[2px_2px_0px_#0F172A] disabled:opacity-40"
-        >
-          Siguiente lección
-          <ArrowRight className="h-4 w-4" aria-hidden />
-        </button>
-      </div>
-    </article>
+            <div
+              className={`flex min-h-[460px] flex-col lg:h-full lg:min-h-[460px] ${tutorOpen ? 'lg:col-span-5' : 'lg:col-span-12'}`}
+            >
+              {currentLesson && (
+                <LessonStudyCard
+                  key={currentLesson.id}
+                  lesson={currentLesson}
+                  index={lessonIndex}
+                  total={curriculum.lessons.length}
+                  onPrevious={() =>
+                    selectLesson(Math.max(0, lessonIndex - 1))
+                  }
+                  onNext={() =>
+                    selectLesson(
+                      Math.min(curriculum.lessons.length - 1, lessonIndex + 1),
+                    )
+                  }
+                  examSlot={
+                    <PresentExam
+                      documentId={curriculum.document.id}
+                      compact
+                      locked={visitedLessons.size < curriculum.lessons.length}
+                      reviewedCount={visitedLessons.size}
+                      totalLessons={curriculum.lessons.length}
+                    />
+                  }
+                />
+              )}
+            </div>
+          </div>
+        </>
+      )}
+    </div>
   );
 }

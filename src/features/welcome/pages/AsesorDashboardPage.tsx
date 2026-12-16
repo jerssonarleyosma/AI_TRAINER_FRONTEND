@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BookOpen, Clock3, LayoutDashboard, Sparkles } from 'lucide-react';
-import type { ApiError } from '../../../shared/api/errors';
 import { ExamDashboardStatus } from '../../exams/components/ExamDashboardStatus';
+import { PageHeader } from '../../../shared/ui/PageHeader';
 import { StatusNotice } from '../../../shared/ui/StatusNotice';
 import { createTrainingApi } from '../../training/api/training-api';
 import type { AsesorDashboardSummary } from '../../training/api/contracts';
@@ -10,15 +10,8 @@ import {
   type DashboardActivityRow,
   type DashboardMetric,
 } from '../components/DashboardOverview';
-import {
-  DashboardShell,
-  type DashboardNavigationItem,
-} from '../components/DashboardShell';
 
 const trainingApi = createTrainingApi();
-const navigation: DashboardNavigationItem[] = [
-  { id: 'resumen', label: 'Mi resumen', icon: LayoutDashboard },
-];
 
 const activityRows: DashboardActivityRow[] = [
   {
@@ -28,15 +21,7 @@ const activityRows: DashboardActivityRow[] = [
   },
 ];
 
-export function AsesorDashboardPage({
-  email,
-  csrfError,
-  onLogout,
-}: {
-  email: string;
-  csrfError: ApiError | null;
-  onLogout: () => void;
-}) {
+export function AsesorDashboardPage() {
   const [summary, setSummary] = useState<AsesorDashboardSummary | null>(null);
   const [summaryError, setSummaryError] = useState(false);
 
@@ -74,20 +59,22 @@ export function AsesorDashboardPage({
   ];
 
   return (
-    <DashboardShell
-      role="asesor"
-      email={email}
-      csrfError={csrfError}
-      navigation={navigation}
-      activeSection="resumen"
-      title="Mi formación"
-      description="Consulta tus materiales asignados y el estado de tus evaluaciones."
-      onSectionChange={() => undefined}
-      onLogout={onLogout}
-    >
+    <>
+      <PageHeader
+        icon={LayoutDashboard}
+        title="Mi formación"
+        subtitle="Consulta tus materiales asignados y el estado de tus evaluaciones."
+        actions={
+          <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-atento-primary bg-[#FFF1E9] px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.08em] shadow-[2px_2px_0px_#0F172A]">
+            <span className="h-2 w-2 rounded-full bg-[#F26430]" />
+            Consulta de información
+          </span>
+        }
+      />
+
       <ExamDashboardStatus />
       {summaryError && (
-        <div className="mt-5">
+        <div className="mb-4">
           <StatusNotice title="No se pudo cargar tu resumen" tone="error">
             Actualiza la página para volver a consultar tus materiales y
             quizzes.
@@ -100,7 +87,7 @@ export function AsesorDashboardPage({
         activityTitle="Tu formación"
         activityRows={activityRows}
       />
-    </DashboardShell>
+    </>
   );
 }
 

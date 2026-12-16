@@ -164,7 +164,7 @@ describe('Navegación y autenticación', () => {
       ),
     );
     renderApp('/login');
-    await screen.findByRole('button', { name: 'Cerrar sesión' });
+    await screen.findByRole('button', { name: /Menú de usuario/i });
     expect(screen.getByTestId('location')).toHaveTextContent('/welcome');
     expect(screen.getByText('test@example.com')).toBeVisible();
     expect(screen.queryByRole('form')).not.toBeInTheDocument();
@@ -418,7 +418,7 @@ describe('Navegación y autenticación', () => {
     });
     expect(navigation.querySelectorAll('button')).toHaveLength(1);
     expect(
-      screen.getByRole('link', { name: 'Mis Módulos de Formación' }),
+      screen.getByRole('link', { name: 'Módulos de formación' }),
     ).toBeVisible();
     expect(
       screen.queryByRole('button', { name: /Personas|Seguimientos|Agenda/ }),
@@ -563,11 +563,6 @@ describe('Navegación y autenticación', () => {
     );
 
     expect(
-      await screen.findByRole('heading', {
-        name: 'Mis Módulos de Formación',
-      }),
-    ).toBeVisible();
-    expect(
       await screen.findByRole('heading', { name: 'Material seleccionado' }),
     ).toBeVisible();
   });
@@ -628,7 +623,7 @@ describe('Navegación y autenticación', () => {
     expect(
       await screen.findByRole('button', { name: /Manual de prueba/ }),
     ).toBeVisible();
-    expect(screen.getByRole('main')).toHaveClass('w-full', 'px-[4%]');
+    expect(screen.getByRole('main')).toHaveClass('w-full', 'p-3');
     expect(screen.getByRole('main').parentElement).toHaveClass(
       'training-route-layout',
     );
@@ -747,12 +742,15 @@ describe('Navegación y autenticación', () => {
     renderApp('/login');
     const user = await fillLogin(' a ');
     await user.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
-    const logout = await screen.findByRole('button', { name: 'Cerrar sesión' });
+    const userMenu = await screen.findByRole('button', {
+      name: /Menú de usuario/i,
+    });
     expect(loginBody).toEqual({ email: 'test@example.com', password: ' a ' });
     expect(csrfCalls).toBe(2);
     expect(order).toEqual(['me', 'csrf', 'login', 'csrf', 'me']);
     await waitFor(() => expect(document.title).toBe('Bienvenida | AI Trainer'));
-    await user.click(logout);
+    await user.click(userMenu);
+    await user.click(screen.getByRole('menuitem', { name: 'Cerrar sesión' }));
     await screen.findByRole('form', { name: 'Iniciar sesión' });
     expect(
       screen.getByRole('status', { name: 'Sesión cerrada' }),
@@ -886,8 +884,9 @@ describe('Navegación y autenticación', () => {
     renderApp('/welcome');
     const user = userEvent.setup();
     await user.click(
-      await screen.findByRole('button', { name: 'Cerrar sesión' }),
+      await screen.findByRole('button', { name: /Menú de usuario/i }),
     );
+    await user.click(screen.getByRole('menuitem', { name: 'Cerrar sesión' }));
     await screen.findByRole('heading', { name: 'Servicio no disponible' });
     expect(screen.getByRole('alert')).toHaveTextContent(
       'No hemos confirmado el cierre de sesión.',
@@ -916,7 +915,7 @@ describe('Navegación y autenticación', () => {
       }),
     );
     renderApp('/welcome');
-    await screen.findByRole('button', { name: 'Cerrar sesión' });
+    await screen.findByRole('button', { name: /Menú de usuario/i });
     expect(reads).toBe(2);
     expect(refreshes).toBe(1);
   });

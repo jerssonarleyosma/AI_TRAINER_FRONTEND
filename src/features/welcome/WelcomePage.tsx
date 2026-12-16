@@ -5,9 +5,9 @@ import { useSession } from '../auth/session/use-session';
 import { AdminDashboardPage } from './pages/AdminDashboardPage';
 import { AsesorDashboardPage } from './pages/AsesorDashboardPage';
 import { FormadorDashboardPage } from './pages/FormadorDashboardPage';
-import type { DashboardRole } from './components/DashboardShell';
+import type { AppRole } from '../../app/layout/AppSidebar';
 
-function isDashboardRole(role: string): role is DashboardRole {
+function isAppRole(role: string): role is AppRole {
   return role === 'admin' || role === 'formador' || role === 'asesor';
 }
 
@@ -20,7 +20,7 @@ export function WelcomePage() {
 
   if (state.status !== 'authenticated') return null;
 
-  const assignedRoles = state.user.roles.filter(isDashboardRole);
+  const assignedRoles = state.user.roles.filter(isAppRole);
   const assignedRole = assignedRoles[0];
   if (assignedRoles.length !== 1 || !assignedRole) {
     return (
@@ -55,18 +55,11 @@ export function WelcomePage() {
     );
   }
 
-  const onLogout = () => void actions.logout();
-  const commonProps = {
-    email: state.user.email,
-    csrfError: state.csrfError,
-    onLogout,
-  };
-
   if (assignedRole === 'admin') {
-    return <AdminDashboardPage {...commonProps} />;
+    return <AdminDashboardPage />;
   }
   if (assignedRole === 'formador') {
-    return <FormadorDashboardPage userId={state.user.id} {...commonProps} />;
+    return <FormadorDashboardPage userId={state.user.id} />;
   }
-  return <AsesorDashboardPage {...commonProps} />;
+  return <AsesorDashboardPage />;
 }

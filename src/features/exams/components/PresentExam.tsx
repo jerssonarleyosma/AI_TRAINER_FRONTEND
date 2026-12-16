@@ -9,7 +9,19 @@ import { ExamError } from './ExamError';
 import type { ExamPreview } from '../api/contracts';
 import { ExamPreviewNotice } from './ExamPreviewNotice';
 
-export function PresentExam({ documentId }: { documentId: string }) {
+export function PresentExam({
+  documentId,
+  compact = false,
+  locked = false,
+  reviewedCount,
+  totalLessons,
+}: {
+  documentId: string;
+  compact?: boolean;
+  locked?: boolean;
+  reviewedCount?: number;
+  totalLessons?: number;
+}) {
   const { state: session } = useSession();
   const { state, controller } = useExams();
   const navigate = useNavigate();
@@ -60,7 +72,15 @@ export function PresentExam({ documentId }: { documentId: string }) {
     setError(null);
     controller.beginStart();
     try {
-      const attempt = await api.startAttempt(documentId, abort.signal);
+      const progress =
+        reviewedCount !== undefined && totalLessons !== undefined
+          ? { completedLessons: reviewedCount, totalLessons }
+          : undefined;
+      const attempt = await api.startAttempt(
+        documentId,
+        abort.signal,
+        progress,
+      );
       if (abort.signal.aborted) return;
       if (
         session.status !== 'authenticated' ||
@@ -82,6 +102,98 @@ export function PresentExam({ documentId }: { documentId: string }) {
       flight.current = null;
       if (!abort.signal.aborted) setBusy(false);
     }
+  }
+
+  if (compact) {
+    const minutes = preview?.durationSeconds
+      ? Math.max(1, Math.round(preview.durationSeconds / 60))
+      : null;
+    const remaining =
+      reviewedCount !== undefined && totalLessons !== undefined
+        ? Math.max(0, totalLessons - reviewedCount)
+        : 0;
+    return (
+      <div className="flex shrink-0 flex-nowrap items-center justify-end gap-1.5">
+        {locked && !state.active ? (
+          <span className="whitespace-nowrap font-mono text-[11px] font-bold text-text-secondary">
+            <span className="@md:hidden">
+              {reviewedCount}/{totalLessons}
+            </span>
+            <span className="hidden @md:inline">
+              {remaining === 1
+                ? 'Falta 1 lección'
+                : `Faltan ${remaining} lecciones`}
+            </span>
+          </span>
+        ) : (
+          preview?.documentId === documentId &&
+          ready && (
+            <span className="hidden whitespace-nowrap font-mono text-[11px] font-bold text-text-secondary @lg:inline">
+              {preview.questionCount} preg.
+              {minutes !== null ? ` · ${minutes}m` : ''}
+            </span>
+          )
+        )}
+        {state.active ? (
+          <Link
+            to={`/training/exams/attempts/${state.active.id}`}
+            className="inline-flex min-h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border-2 border-atento-primary bg-[#0D448C] px-2.5 py-1.5 text-xs font-bold text-white shadow-[2px_2px_0px_#0F172A] transition hover:opacity-95 @md:px-3"
+          >
+            Continuar →
+          </Link>
+        ) : !confirming ? (
+          <button
+            type="button"
+            disabled={locked || !canStart || busy || !ready}
+            onClick={() => setConfirming(true)}
+            title={
+              locked
+                ? 'Completa todas las lecciones del curso para habilitar el examen'
+                : !canStart
+                  ? 'Solo los asesores pueden presentar el examen'
+                  : !ready
+                    ? 'Examen no disponible todavía'
+                    : 'Presentar examen final'
+            }
+            className="inline-flex min-h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border-2 border-atento-primary bg-[#E85A2A] px-2.5 py-1.5 text-xs font-bold text-white shadow-[2px_2px_0px_#0F172A] transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-45 @md:px-3.5"
+          >
+            <span className="@md:hidden">Examen →</span>
+            <span className="hidden @md:inline">Presentar examen →</span>
+          </button>
+        ) : (
+          <div
+            role="group"
+            aria-label="Confirmar inicio del examen"
+            className="flex flex-wrap items-center gap-1.5"
+          >
+            {error ? (
+              <span className="text-xs font-bold text-[#B91C1C]">
+                {error.message}
+              </span>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  disabled={busy || !canStart || !ready}
+                  onClick={() => void start()}
+                  className="inline-flex min-h-9 items-center rounded-lg border-2 border-atento-primary bg-[#E85A2A] px-3 text-xs font-bold text-white shadow-[2px_2px_0px_#0F172A]"
+                >
+                  {busy ? 'Iniciando…' : 'Comenzar examen'}
+                </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => setConfirming(false)}
+                  className="inline-flex min-h-9 items-center rounded-lg border-2 border-atento-primary bg-white px-2.5 text-xs font-bold text-atento-primary dark:bg-[#1E293B]"
+                >
+                  Cancelar
+                </button>
+              </>
+            )}
+          </div>
+        )}
+      </div>
+    );
   }
 
   return (

@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --color-atento-primary: #0f172a;
@@ -16,6 +17,14 @@
 }
 
 @layer base {
+  html,
+  body,
+  #root {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
   body {
     @apply m-0 bg-background font-sans text-atento-primary antialiased;
     overflow-wrap: anywhere;
@@ -71,6 +80,152 @@
   .training-route-page {
     min-height: 34rem;
   }
+}
+
+.app-grid-bg {
+  background-color: #f4f7fb;
+  background-image:
+    linear-gradient(to right, #dce5f2 1px, transparent 1px),
+    linear-gradient(to bottom, #dce5f2 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.dark {
+  color-scheme: dark;
+  --color-background: #0b1120;
+  --color-surface: #111827;
+  --color-text-secondary: #94a3b8;
+  --color-border: #334155;
+}
+
+.dark .app-grid-bg {
+  background-color: #0b1120;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.dark .bg-white:not(.sidebar-monogram) {
+  background-color: #111827;
+}
+
+.dark .bg-\[\#F4F7FB\] {
+  background-color: #0f172a;
+}
+
+.dark .bg-\[\#c9d8ed\] {
+  background-color: #1e293b;
+}
+
+.dark .bg-\[\#DBEAFE\] {
+  background-color: rgba(30, 58, 138, 0.45);
+  color: #bfdbfe;
+}
+
+.dark .bg-\[\#FFF1E9\] {
+  background-color: rgba(232, 90, 42, 0.2);
+  color: #fdba9a;
+}
+
+.dark .text-atento-primary {
+  color: #f8fafc;
+}
+
+.dark .text-atento-secondary {
+  color: #93c5fd;
+}
+
+.dark .border-atento-primary {
+  border-color: #334155;
+}
+
+.dark input:not([type='checkbox']):not([type='radio']),
+.dark textarea,
+.dark select {
+  background-color: #0f172a;
+  color: #f8fafc;
+  border-color: #334155;
+}
+
+@keyframes trainer-breathe {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes trainer-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes trainer-mouth {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1.15);
+  }
+}
+
+@keyframes trainer-pulse-ring {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+.trainer-breathe {
+  animation: trainer-breathe 3.4s ease-in-out infinite;
+}
+
+.trainer-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: trainer-blink 4.2s ease-in-out infinite;
+}
+
+.trainer-mouth-speaking {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: trainer-mouth 0.28s ease-in-out infinite;
+}
+
+.trainer-wave {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: trainer-pulse-ring 1.1s ease-in-out infinite;
+}
+
+@keyframes trainer-eq {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.trainer-eq-bar {
+  transform-origin: bottom;
+  animation: trainer-eq 0.45s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

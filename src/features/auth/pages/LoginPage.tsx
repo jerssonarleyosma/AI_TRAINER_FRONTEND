@@ -12,19 +12,19 @@ const loginBenefits: {
   icon: 'shield-check' | 'sparkles' | 'lock';
   text: string;
 }[] = [
-  {
-    icon: 'shield-check',
-    text: 'Verificación segura de sesión en cada acceso',
-  },
-  {
-    icon: 'sparkles',
-    text: 'Entrenamiento con IA adaptado a tu progreso',
-  },
-  {
-    icon: 'lock',
-    text: 'Tus credenciales viajan siempre protegidas',
-  },
-];
+    {
+      icon: 'shield-check',
+      text: 'Verificación segura de sesión en cada acceso',
+    },
+    {
+      icon: 'sparkles',
+      text: 'Entrenamiento con IA adaptado a tu progreso',
+    },
+    {
+      icon: 'lock',
+      text: 'Tus credenciales viajan siempre protegidas',
+    },
+  ];
 
 export function LoginPage() {
   const { state } = useSession();

@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useSession } from '../../auth/session/use-session';
 import { ApiError } from '../../../shared/api/errors';
+import { PageHeader } from '../../../shared/ui/PageHeader';
 import { StatusNotice } from '../../../shared/ui/StatusNotice';
 import {
   createTrainingApi,
@@ -246,29 +247,22 @@ export function TrainingMaterialsPage() {
 
   return (
     <div className="training-route-page flex min-h-0 w-full flex-1 flex-col">
-      <header className="mb-4 flex shrink-0 flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-[#F26430]">
-            INGESTA PEDAGÓGICA CON IA
-          </p>
-          <h1 className="mt-2 text-3xl font-black tracking-[-0.04em] sm:text-4xl">
-            Gestión de Material Formativo
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-text-secondary">
-            Carga manuales, revisa la clase generada y publícala cuando el
-            contenido esté aprobado.
-          </p>
-        </div>
-        {state.user.roles.includes('formador') && (
-          <Link
-            to="/training/modules"
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-atento-primary bg-[#DBEAFE] px-4 font-bold text-atento-secondary shadow-[3px_3px_0px_#0F172A] transition hover:-translate-y-0.5"
-          >
-            <BookOpen className="h-4 w-4" aria-hidden />
-            Vista previa de módulos
-          </Link>
-        )}
-      </header>
+      <PageHeader
+        icon={BookOpen}
+        title="Gestión de Material Formativo"
+        subtitle="Carga manuales, revisa la clase generada y publícala cuando el contenido esté aprobado."
+        actions={
+          state.user.roles.includes('formador') ? (
+            <Link
+              to="/training/modules"
+              className="inline-flex min-h-10 items-center gap-2 rounded-xl border-2 border-atento-primary bg-[#DBEAFE] px-4 text-sm font-bold text-atento-secondary shadow-[3px_3px_0px_#0F172A] transition hover:-translate-y-0.5"
+            >
+              <BookOpen className="h-4 w-4" aria-hidden />
+              Vista previa de módulos
+            </Link>
+          ) : undefined
+        }
+      />
 
       {error && (
         <div className="mb-5">
@@ -446,7 +440,7 @@ export function TrainingMaterialsPage() {
                   </h2>
                 </div>
                 {selectedDocument.status === 'uploaded' ||
-                selectedDocument.status === 'error' ? (
+                  selectedDocument.status === 'error' ? (
                   <button
                     type="button"
                     disabled={busy}
@@ -565,11 +559,10 @@ function MaterialSelector({
                   type="button"
                   aria-current={isSelected ? 'true' : undefined}
                   onClick={() => onSelect(document)}
-                  className={`h-full w-full rounded-xl border-2 p-3 text-left transition hover:-translate-y-0.5 hover:shadow-[3px_3px_0px_#0F172A] ${
-                    isSelected
+                  className={`h-full w-full rounded-xl border-2 p-3 text-left transition hover:-translate-y-0.5 hover:shadow-[3px_3px_0px_#0F172A] ${isSelected
                       ? 'border-atento-primary bg-[#DBEAFE] shadow-[3px_3px_0px_#0F172A]'
                       : 'border-[#CBD5E1] bg-white hover:border-atento-primary'
-                  }`}
+                    }`}
                 >
                   <span className="flex items-start justify-between gap-2">
                     <span className="min-w-0">
@@ -652,11 +645,10 @@ function CurriculumReview({
                 type="button"
                 aria-pressed={isSelected}
                 onClick={() => setSelectedLessonId(lesson.id)}
-                className={`min-h-32 rounded-xl border-2 p-4 text-left shadow-[3px_3px_0px_#0F172A] transition hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_#0F172A] ${
-                  isSelected
+                className={`min-h-32 rounded-xl border-2 p-4 text-left shadow-[3px_3px_0px_#0F172A] transition hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_#0F172A] ${isSelected
                     ? 'border-atento-primary bg-[#DBEAFE]'
                     : 'border-[#CBD5E1] bg-white hover:border-atento-primary'
-                }`}
+                  }`}
               >
                 <span className="flex items-start justify-between gap-2">
                   <span className="flex h-8 w-8 items-center justify-center rounded-lg border-2 border-atento-primary bg-[#F26430] font-mono text-xs font-black text-white">

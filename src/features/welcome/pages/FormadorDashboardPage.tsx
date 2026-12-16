@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BarChart3, BookOpen, GraduationCap, UsersRound } from 'lucide-react';
-import type { ApiError } from '../../../shared/api/errors';
+import { useSearchParams } from 'react-router';
+import { PageHeader } from '../../../shared/ui/PageHeader';
 import { StatusNotice } from '../../../shared/ui/StatusNotice';
 import { createTrainingApi } from '../../training/api/training-api';
 import type { FormadorDashboardSummary } from '../../training/api/contracts';
@@ -10,18 +11,10 @@ import {
   type DashboardActivityRow,
   type DashboardMetric,
 } from '../components/DashboardOverview';
-import {
-  DashboardShell,
-  type DashboardNavigationItem,
-} from '../components/DashboardShell';
 
 type FormadorSection = 'resumen' | 'asignaciones';
 
 const trainingApi = createTrainingApi();
-const navigation: DashboardNavigationItem[] = [
-  { id: 'resumen', label: 'Mi resumen', icon: GraduationCap },
-  { id: 'asignaciones', label: 'Asignaciones', icon: BookOpen },
-];
 
 const activityRows: DashboardActivityRow[] = [
   {
@@ -41,19 +34,13 @@ const activityRows: DashboardActivityRow[] = [
   },
 ];
 
-export function FormadorDashboardPage({
-  userId,
-  email,
-  csrfError,
-  onLogout,
-}: {
-  userId: string;
-  email: string;
-  csrfError: ApiError | null;
-  onLogout: () => void;
-}) {
-  const [activeSection, setActiveSection] =
-    useState<FormadorSection>('resumen');
+function parseFormadorSection(value: string | null): FormadorSection {
+  return value === 'asignaciones' ? 'asignaciones' : 'resumen';
+}
+
+export function FormadorDashboardPage({ userId }: { userId: string }) {
+  const [searchParams] = useSearchParams();
+  const activeSection = parseFormadorSection(searchParams.get('section'));
   const [summary, setSummary] = useState<FormadorDashboardSummary | null>(null);
   const [summaryError, setSummaryError] = useState(false);
 
@@ -92,36 +79,32 @@ export function FormadorDashboardPage({
     },
   ];
 
-  function changeSection(section: string) {
-    if (section === 'resumen' || section === 'asignaciones') {
-      setActiveSection(section);
-    }
-  }
-
   return (
-    <DashboardShell
-      role="formador"
-      email={email}
-      csrfError={csrfError}
-      navigation={navigation}
-      activeSection={activeSection}
-      title={
-        activeSection === 'resumen'
-          ? 'Bienvenido al panel de información'
-          : 'Asignación a asesores'
-      }
-      description={
-        activeSection === 'resumen'
-          ? 'Acompaña el avance de tus asesores y prepara nuevas actividades.'
-          : 'Consulta los materiales publicados y concede o retira acceso a cada asesor.'
-      }
-      onSectionChange={changeSection}
-      onLogout={onLogout}
-    >
+    <>
+      <PageHeader
+        icon={activeSection === 'resumen' ? GraduationCap : BookOpen}
+        title={
+          activeSection === 'resumen'
+            ? 'Bienvenido al panel de información'
+            : 'Asignación a asesores'
+        }
+        subtitle={
+          activeSection === 'resumen'
+            ? 'Acompaña el avance de tus asesores y prepara nuevas actividades.'
+            : 'Consulta los materiales publicados y concede o retira acceso a cada asesor.'
+        }
+        actions={
+          <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-atento-primary bg-[#FFF1E9] px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.08em] shadow-[2px_2px_0px_#0F172A]">
+            <span className="h-2 w-2 rounded-full bg-[#F26430]" />
+            Consulta de información
+          </span>
+        }
+      />
+
       {activeSection === 'resumen' ? (
         <>
           {summaryError && (
-            <div className="mt-5">
+            <div className="mb-4">
               <StatusNotice
                 title="No se pudieron cargar los indicadores"
                 tone="error"
@@ -140,7 +123,7 @@ export function FormadorDashboardPage({
       ) : (
         <TrainerAssignmentsView userId={userId} />
       )}
-    </DashboardShell>
+    </>
   );
 }
 
