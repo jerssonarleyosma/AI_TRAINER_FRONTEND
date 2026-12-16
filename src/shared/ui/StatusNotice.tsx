@@ -17,11 +17,10 @@ export function StatusNotice({
     <div
       role={tone === 'error' ? 'alert' : 'status'}
       aria-labelledby={titleId}
-      className={`rounded-xl border-2 border-[#0F172A] p-4 shadow-[3px_3px_0px_#0F172A] ${
-        tone === 'error'
+      className={`rounded-xl border-2 border-[#0F172A] p-4 shadow-[3px_3px_0px_#0F172A] ${tone === 'error'
           ? 'bg-[#FEE2E2] text-[#0F172A]'
           : 'bg-[#DBEAFE] text-[#0F172A]'
-      }`}
+        }`}
     >
       <p id={titleId} className="font-semibold">
         {title}

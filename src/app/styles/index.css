@@ -110,6 +110,10 @@
   background-color: #111827;
 }
 
+.dark .bg-\[\#F8FAFC\] {
+  background-color: #0f172a;
+}
+
 .dark .bg-\[\#F4F7FB\] {
   background-color: #0f172a;
 }
@@ -118,25 +122,68 @@
   background-color: #1e293b;
 }
 
-.dark .bg-\[\#DBEAFE\] {
+.dark .bg-\[\#DBEAFE\],
+.dark .bg-blue-50,
+.dark .bg-blue-100 {
   background-color: rgba(30, 58, 138, 0.45);
   color: #bfdbfe;
 }
 
-.dark .bg-\[\#FFF1E9\] {
+.dark .bg-\[\#FFF1E9\],
+.dark .bg-orange-50,
+.dark .bg-orange-100,
+.dark .bg-orange-300\/40 {
   background-color: rgba(232, 90, 42, 0.2);
   color: #fdba9a;
 }
 
-.dark .text-atento-primary {
+.dark .bg-\[\#ECFDF5\],
+.dark .bg-\[\#DCFCE7\] {
+  background-color: rgba(6, 78, 59, 0.42);
+  color: #86efac;
+}
+
+.dark .bg-amber-50 {
+  background-color: rgba(180, 83, 9, 0.24);
+  color: #fde68a;
+}
+
+.dark .bg-\[\#FEE2E2\] {
+  background-color: rgba(185, 28, 28, 0.28);
+  color: #fecaca;
+}
+
+.dark .text-atento-primary,
+.dark .text-\[\#0F172A\] {
   color: #f8fafc;
 }
 
-.dark .text-atento-secondary {
+.dark .text-atento-secondary,
+.dark .text-blue-900 {
   color: #93c5fd;
 }
 
-.dark .border-atento-primary {
+.dark .text-orange-700,
+.dark .text-\[\#B93812\] {
+  color: #fdba9a;
+}
+
+.dark .text-amber-950 {
+  color: #fde68a;
+}
+
+.dark .text-\[\#166534\] {
+  color: #86efac;
+}
+
+.dark .text-\[\#DC2626\],
+.dark .text-\[\#B91C1C\] {
+  color: #fca5a5;
+}
+
+.dark .border-atento-primary,
+.dark .border-\[\#0F172A\],
+.dark .border-\[\#CBD5E1\] {
   border-color: #334155;
 }
 

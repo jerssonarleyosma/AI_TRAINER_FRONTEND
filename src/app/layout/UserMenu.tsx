@@ -45,14 +45,14 @@ export function UserMenu({ email, roleLabel, onLogout }: UserMenuProps) {
   return (
     <div ref={containerRef} className="relative flex items-center gap-2">
       <div className="hidden items-center gap-1.5 lg:flex xl:gap-2">
-        <div className="flex h-9 items-center gap-2 rounded-lg border border-atento-primary/25 bg-[#F4F7FB] px-2">
+        <div className="flex h-9 items-center gap-2 rounded-lg border border-atento-primary/25 bg-[#F4F7FB] px-2 dark:border-slate-700 dark:bg-slate-800">
           <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-atento-primary bg-atento-secondary text-[11px] font-black text-white">
             {initial}
           </span>
-          <span className="max-w-[130px] truncate text-xs font-bold text-atento-primary 2xl:max-w-none">
+          <span className="max-w-[130px] truncate text-xs font-bold text-slate-900 dark:text-slate-100 2xl:max-w-none">
             {email}
           </span>
-          <span className="hidden rounded-full bg-atento-accent px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.04em] text-atento-secondary 2xl:inline-flex">
+          <span className="hidden rounded-full bg-atento-accent px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.04em] text-atento-secondary dark:bg-[#1E3A8A]/60 dark:text-[#BFDBFE] 2xl:inline-flex">
             {shortRole}
           </span>
         </div>
@@ -61,9 +61,9 @@ export function UserMenu({ email, roleLabel, onLogout }: UserMenuProps) {
           type="button"
           aria-expanded={desktopProfileOpen}
           onClick={() => setDesktopProfileOpen((prev) => !prev)}
-          className="inline-flex h-9 items-center gap-1.5 rounded-lg border-2 border-atento-primary bg-white px-2.5 text-xs font-bold text-atento-primary transition hover:bg-atento-accent/50 xl:px-3"
+          className="inline-flex h-9 items-center gap-1.5 rounded-lg border-2 border-atento-primary bg-white px-2.5 text-xs font-bold text-slate-900 transition hover:bg-atento-accent/50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 xl:px-3"
         >
-          <User className="h-3.5 w-3.5 text-atento-secondary" aria-hidden />
+          <User className="h-3.5 w-3.5 text-atento-secondary dark:text-[#93C5FD]" aria-hidden />
           Mi Perfil
         </button>
 
@@ -72,7 +72,7 @@ export function UserMenu({ email, roleLabel, onLogout }: UserMenuProps) {
           aria-label="Cerrar sesión"
           title="Cerrar sesión"
           onClick={onLogout}
-          className="inline-flex h-9 items-center gap-1.5 rounded-lg border-2 border-[#B91C1C]/40 bg-[#FEE2E2]/40 px-2.5 text-xs font-bold text-[#B91C1C] transition hover:border-[#B91C1C] hover:bg-[#FEE2E2] xl:px-3"
+          className="inline-flex h-9 items-center gap-1.5 rounded-lg border-2 border-[#B91C1C]/40 bg-[#FEE2E2]/40 px-2.5 text-xs font-bold text-[#B91C1C] transition hover:border-[#B91C1C] hover:bg-[#FEE2E2] dark:border-[#EF4444]/40 dark:bg-[#B91C1C]/20 dark:text-[#FCA5A5] xl:px-3"
         >
           <LogOut className="h-3.5 w-3.5 shrink-0" aria-hidden />
           <span className="hidden xl:inline">Cerrar sesión</span>

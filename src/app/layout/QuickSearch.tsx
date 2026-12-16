@@ -58,8 +58,8 @@ export function QuickSearch({ documents }: QuickSearchProps) {
 
   return (
     <div ref={containerRef} className="relative hidden w-32 min-w-0 shrink-0 md:block lg:w-40 xl:w-56">
-      <div className="flex h-9 items-center gap-2 rounded-lg border-2 border-atento-primary bg-[#F4F7FB] px-2.5 focus-within:bg-white focus-within:ring-2 focus-within:ring-atento-secondary/30">
-        <Search className="h-4 w-4 shrink-0 text-text-secondary" aria-hidden />
+      <div className="flex h-9 items-center gap-2 rounded-lg border-2 border-atento-primary bg-[#F4F7FB] px-2.5 focus-within:bg-white focus-within:ring-2 focus-within:ring-atento-secondary/30 dark:border-slate-600 dark:bg-slate-800 dark:focus-within:bg-slate-900">
+        <Search className="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400" aria-hidden />
         <input
           ref={inputRef}
           type="search"
@@ -77,7 +77,7 @@ export function QuickSearch({ documents }: QuickSearchProps) {
               selectDocument(visibleMatches[0].id);
             }
           }}
-          className="w-full min-w-0 truncate bg-transparent text-xs font-medium text-atento-primary placeholder:text-text-secondary focus:outline-none"
+          className="w-full min-w-0 truncate bg-transparent text-xs font-medium text-slate-900 placeholder:text-slate-500 focus:outline-none dark:text-slate-100 dark:placeholder:text-slate-400"
         />
         <kbd className="hidden shrink-0 rounded border border-atento-primary/30 bg-white px-1.5 py-0.5 font-mono text-[10px] font-bold text-text-secondary xl:inline-block">
           Ctrl K

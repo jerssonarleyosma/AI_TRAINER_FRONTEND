@@ -56,7 +56,7 @@ export function Topbar({
             type="button"
             aria-label="Abrir menú lateral"
             onClick={onOpenMobileSidebar}
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border-2 border-atento-primary bg-white text-atento-primary transition hover:bg-atento-accent/50 lg:hidden"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border-2 border-atento-primary bg-white text-atento-primary transition hover:bg-atento-accent/50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 lg:hidden"
           >
             <Menu className="h-4 w-4" aria-hidden />
           </button>
@@ -72,7 +72,7 @@ export function Topbar({
             }
             aria-expanded={!sidebarCollapsed}
             onClick={onToggleSidebar}
-            className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg border-2 border-atento-primary bg-white text-atento-secondary transition hover:bg-atento-accent/50 lg:inline-flex"
+            className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg border-2 border-atento-primary bg-white text-atento-secondary transition hover:bg-atento-accent/50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 lg:inline-flex"
           >
             {sidebarCollapsed ? (
               <PanelLeftOpen className="h-4 w-4" aria-hidden />

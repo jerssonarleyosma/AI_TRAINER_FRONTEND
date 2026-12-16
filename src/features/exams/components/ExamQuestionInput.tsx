@@ -41,7 +41,7 @@ export function ExamQuestionInput({
         [true, false].map((value) => (
           <label
             key={String(value)}
-            className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-border p-3"
+            className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-border bg-white p-3 text-slate-900 transition hover:border-atento-secondary dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
           >
             <input
               type="radio"
@@ -58,7 +58,7 @@ export function ExamQuestionInput({
         question.options.map((option, index) => (
           <label
             key={index}
-            className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-border p-3"
+            className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-border bg-white p-3 text-slate-900 transition hover:border-atento-secondary dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
           >
             <input
               type={
