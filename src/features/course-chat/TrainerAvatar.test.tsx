@@ -3,6 +3,24 @@ import { describe, expect, it } from 'vitest';
 import { TrainerAvatar } from './TrainerAvatar';
 
 describe('Animaciones del avatar del formador', () => {
+  it('muestra pensar al iniciar, escuchar y procesar', () => {
+    const cases = ['idle', 'listening', 'thinking'] as const;
+
+    cases.forEach((state) => {
+      const { unmount } = render(<TrainerAvatar state={state} />);
+      expect(screen.getByRole('img', { name: 'Formador Virtual IA' }))
+        .toHaveAttribute('src', expect.stringContaining('pensando.png'));
+      unmount();
+    });
+  });
+
+  it('muestra la imagen principal cuando la IA habla', () => {
+    render(<TrainerAvatar state="speaking" />);
+
+    expect(screen.getByRole('img', { name: 'Formador Virtual IA' }))
+      .toHaveAttribute('src', expect.stringContaining('ayudante.png'));
+  });
+
   it.each([
     ['listening', 2],
     ['speaking', 1],

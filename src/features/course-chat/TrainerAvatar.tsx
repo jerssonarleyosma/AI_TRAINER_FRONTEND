@@ -1,28 +1,36 @@
 import { useEffect, useState } from 'react';
 import { Bot } from 'lucide-react';
 import assistantImage from './ayudante.png';
+import pensar from './pensando.png';
+import escuchar from './escucha.png';
 
 export type TrainerVisualState = 'idle' | 'listening' | 'thinking' | 'speaking';
 
-const stateLabels: Record<TrainerVisualState, { text: string; pill: string }> =
-  {
-    idle: {
-      text: 'Listo',
-      pill: 'border-white/40 bg-[#1E3A8A] text-[#DBEAFE]',
-    },
-    listening: {
-      text: 'Escuchando…',
-      pill: 'border-[#E85A2A] bg-[#E85A2A] text-white',
-    },
-    thinking: {
-      text: 'Pensando…',
-      pill: 'border-[#93C5FD] bg-[#1E3A8A] text-white',
-    },
-    speaking: {
-      text: 'Hablando…',
-      pill: 'border-[#86EFAC] bg-[#166534] text-white',
-    },
-  };
+const stateLabels: Record<
+  TrainerVisualState,
+  { text: string; pill: string; image: string }
+> = {
+  idle: {
+    text: 'Listo',
+    pill: 'border-white/40 bg-[#1E3A8A] text-[#DBEAFE]',
+    image: assistantImage,
+  },
+  listening: {
+    text: 'Escuchando…',
+    pill: 'border-[#E85A2A] bg-[#E85A2A] text-white',
+    image: escuchar,
+  },
+  thinking: {
+    text: 'Pensando…',
+    pill: 'border-[#93C5FD] bg-[#1E3A8A] text-white',
+    image: pensar,
+  },
+  speaking: {
+    text: 'Hablando…',
+    pill: 'border-[#86EFAC] bg-[#166534] text-white',
+    image: assistantImage,
+  },
+};
 
 const speakingTransforms = [
   'scale-[1.01] translate-y-0 rotate-0',
@@ -139,7 +147,7 @@ export function TrainerAvatar({
           ) : (
             <>
               <img
-                src={assistantImage}
+                src={badge.image}
                 alt="Formador Virtual IA"
                 onError={() => setImgFailed(true)}
                 className="relative z-10 h-full w-full object-contain drop-shadow-[0_10px_18px_rgba(15,23,42,0.45)]"
