@@ -182,11 +182,30 @@ export function createApiClient() {
     );
   }
 
+  function del<T>(
+    path: ApiPath,
+    schema: z.ZodType<T>,
+    options: WriteOptions = {},
+  ) {
+    return write(
+      (csrfToken) =>
+        requestJson(path, schema, {
+          method: 'DELETE',
+          csrfToken,
+          ...(options.signal ? { signal: options.signal } : {}),
+          ...(options.timeoutMs ? { timeoutMs: options.timeoutMs } : {}),
+          expectedStatus: options.expectedStatus ?? 200,
+        }),
+      options,
+    );
+  }
+
   return {
     get,
     post,
     patch,
     put,
+    del,
     postEmpty,
     prepareCsrf: csrf.getToken,
     clearCsrf,

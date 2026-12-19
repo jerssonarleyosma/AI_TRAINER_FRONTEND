@@ -5,10 +5,18 @@ import { useSession } from '../auth/session/use-session';
 import { AdminDashboardPage } from './pages/AdminDashboardPage';
 import { AsesorDashboardPage } from './pages/AsesorDashboardPage';
 import { FormadorDashboardPage } from './pages/FormadorDashboardPage';
+import { GerenteDashboardPage } from './pages/GerenteDashboardPage';
+import { StaffDashboardPage } from './pages/StaffDashboardPage';
 import type { AppRole } from '../../app/layout/AppSidebar';
 
 function isAppRole(role: string): role is AppRole {
-  return role === 'admin' || role === 'formador' || role === 'asesor';
+  return (
+    role === 'admin' ||
+    role === 'gerente' ||
+    role === 'formador' ||
+    role === 'asesor' ||
+    role === 'staff'
+  );
 }
 
 export function WelcomePage() {
@@ -34,7 +42,7 @@ export function WelcomePage() {
         </h1>
         <p className="mt-3 text-text-secondary">
           Tu cuenta necesita tener exactamente un rol de la aplicación: admin,
-          formador o asesor. Contacta al administrador para revisar la
+          gerente, formador o asesor. Contacta al administrador para revisar la
           asignación.
         </p>
         {state.csrfError && (
@@ -58,8 +66,14 @@ export function WelcomePage() {
   if (assignedRole === 'admin') {
     return <AdminDashboardPage />;
   }
+  if (assignedRole === 'gerente') {
+    return <GerenteDashboardPage />;
+  }
   if (assignedRole === 'formador') {
     return <FormadorDashboardPage userId={state.user.id} />;
+  }
+  if (assignedRole === 'staff') {
+    return <StaffDashboardPage />;
   }
   return <AsesorDashboardPage />;
 }

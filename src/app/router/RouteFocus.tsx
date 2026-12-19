@@ -9,8 +9,11 @@ export function RouteFocus() {
       '/': 'AI Trainer',
       '/login': 'Iniciar sesión | AI Trainer',
       '/welcome': 'Bienvenida | AI Trainer',
+      '/campaigns': 'Campañas | AI Trainer',
+      '/cohorts': 'Grupos de formación | AI Trainer',
+      '/training/calendar': 'Calendario de Capacitación | AI Trainer',
       '/training/materials': 'Gestión de Material Formativo | AI Trainer',
-      '/training/modules': 'Mis Módulos de Formación | AI Trainer',
+      '/training/modules': 'Módulos de formación | AI Trainer',
     };
     document.title =
       pathname === '/training/exams'

@@ -6,7 +6,7 @@ export type ApiPath = `/api/${string}`;
 export type JsonBody = Record<string, unknown>;
 
 type RequestOptions = {
-  method?: 'GET' | 'POST' | 'PATCH' | 'PUT';
+  method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
   body?: JsonBody;
   csrfToken?: string;
   signal?: AbortSignal;

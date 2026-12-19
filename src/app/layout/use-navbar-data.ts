@@ -48,14 +48,14 @@ export function useNavbarData() {
           setNotifications(
             pending > 0
               ? [
-                  {
-                    id: 'pending-quizzes',
-                    title: `${pending} ${pending === 1 ? 'quiz pendiente' : 'quizzes pendientes'}`,
-                    detail: 'Continúa tus módulos de formación',
-                    to: '/training/modules',
-                    count: pending,
-                  },
-                ]
+                {
+                  id: 'pending-quizzes',
+                  title: `${pending} ${pending === 1 ? 'quiz pendiente' : 'quizzes pendientes'}`,
+                  detail: 'Continúa tus módulos de formación',
+                  to: '/training/modules',
+                  count: pending,
+                },
+              ]
               : [],
           );
         })
@@ -71,14 +71,14 @@ export function useNavbarData() {
           setNotifications(
             pending > 0
               ? [
-                  {
-                    id: 'pending-reviews',
-                    title: `${pending} ${pending === 1 ? 'examen por revisar' : 'exámenes por revisar'}`,
-                    detail: 'Respuestas abiertas pendientes de calificación',
-                    to: '/training/exams/reviews',
-                    count: pending,
-                  },
-                ]
+                {
+                  id: 'pending-reviews',
+                  title: `${pending} ${pending === 1 ? 'examen por revisar' : 'exámenes por revisar'}`,
+                  detail: 'Respuestas abiertas pendientes de calificación',
+                  to: '/training/exams/reviews',
+                  count: pending,
+                },
+              ]
               : [],
           );
         })

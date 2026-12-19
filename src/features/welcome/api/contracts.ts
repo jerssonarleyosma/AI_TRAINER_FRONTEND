@@ -7,7 +7,7 @@ export const adminDashboardSummarySchema = z.object({
   sessionsToday: z.number().int().nonnegative(),
 });
 
-export const adminRoleSchema = z.enum(['admin', 'formador', 'asesor']);
+export const adminRoleSchema = z.enum(['admin', 'gerente', 'formador', 'asesor', 'staff']);
 
 export const adminRoleCountSchema = z.object({
   role: adminRoleSchema,
@@ -34,6 +34,18 @@ export const adminRoleCountsResponseSchema = successSchema(
 
 export const adminRoleUsersResponseSchema = successSchema(
   z.object({ users: z.array(adminRoleUserSchema) }),
+);
+
+export const adminCreateUserResponseSchema = successSchema(
+  z.object({ user: adminRoleUserSchema }),
+);
+
+export const adminRoleUpdatedResponseSchema = successSchema(
+  z.object({ updated: z.boolean() }),
+);
+
+export const adminUserDeletedResponseSchema = successSchema(
+  z.object({ deleted: z.boolean() }),
 );
 
 export type AdminDashboardSummary = z.infer<typeof adminDashboardSummarySchema>;

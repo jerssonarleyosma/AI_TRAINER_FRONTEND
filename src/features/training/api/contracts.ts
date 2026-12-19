@@ -9,6 +9,9 @@ export const documentStatusSchema = z.enum([
   'error',
 ]);
 
+export const documentAudienceSchema = z.enum(['training', 'staff', 'all']);
+export type DocumentAudience = z.infer<typeof documentAudienceSchema>;
+
 export const trainingDocumentSchema = z.object({
   id: z.uuid(),
   title: z.string(),
@@ -18,6 +21,7 @@ export const trainingDocumentSchema = z.object({
   mimeType: z.string(),
   fileSize: z.number().int(),
   status: documentStatusSchema,
+  audience: documentAudienceSchema.optional().default('training'),
   errorMessage: z.string().nullable(),
   createdBy: z.uuid(),
   createdAt: z.iso.datetime({ offset: true }),

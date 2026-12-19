@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react';
-import { BookOpen, Clock3, LayoutDashboard, Sparkles } from 'lucide-react';
+import { ArrowRight, BookOpen, CalendarDays, Clock3, LayoutDashboard, Sparkles } from 'lucide-react';
+import { Link } from 'react-router';
 import { ExamDashboardStatus } from '../../exams/components/ExamDashboardStatus';
 import { PageHeader } from '../../../shared/ui/PageHeader';
 import { StatusNotice } from '../../../shared/ui/StatusNotice';
 import { createTrainingApi } from '../../training/api/training-api';
 import type { AsesorDashboardSummary } from '../../training/api/contracts';
+import { createCohortsApi } from '../../cohorts/api/cohorts-api';
+import type { AdvisorProgressSummary, Cohort } from '../../cohorts/api/contracts';
+import { CatchupBanner } from '../../cohorts/components/CatchupBanner';
 import {
   DashboardOverview,
   type DashboardActivityRow,
@@ -12,18 +16,23 @@ import {
 } from '../components/DashboardOverview';
 
 const trainingApi = createTrainingApi();
+const cohortsApi = createCohortsApi();
 
 const activityRows: DashboardActivityRow[] = [
   {
     name: 'Continúa tu formación',
-    detail: 'Revisa tus materiales y completa las evaluaciones pendientes',
-    status: 'DISPONIBLE',
+    detail: 'Consulta tu calendario de capacitación y completa tus evaluaciones',
+    status: 'IR AL CALENDARIO',
+    to: '/training/calendar',
   },
 ];
 
 export function AsesorDashboardPage() {
   const [summary, setSummary] = useState<AsesorDashboardSummary | null>(null);
   const [summaryError, setSummaryError] = useState(false);
+  const [cohortSummary, setCohortSummary] = useState<AdvisorProgressSummary | null>(null);
+  const [activeCohort, setActiveCohort] = useState<Cohort | null>(null);
+  const [cohortCoursesCount, setCohortCoursesCount] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -34,14 +43,38 @@ export function AsesorDashboardPage() {
         if (!controller.signal.aborted) setSummaryError(true);
       });
 
+    void cohortsApi
+      .listCohorts(controller.signal)
+      .then(async (res) => {
+        const firstCohort = res.data.cohorts[0];
+        if (!firstCohort) return;
+        const cal = await cohortsApi.getCalendar(firstCohort.id, controller.signal);
+        setActiveCohort(cal.data.cohort);
+        setCohortSummary(cal.data.summary);
+        const docIds = new Set(
+          cal.data.days.flatMap((d) => d.items.map((i) => i.documentId)),
+        );
+        setCohortCoursesCount(docIds.size);
+      })
+      .catch(() => {
+        // Sin cohorte activa asignada
+      });
+
     return () => controller.abort();
   }, []);
+
+  const effectiveMaterialCount =
+    summary !== null
+      ? Math.max(summary.materialCount, cohortCoursesCount)
+      : cohortCoursesCount > 0
+        ? cohortCoursesCount
+        : undefined;
 
   const metrics: DashboardMetric[] = [
     {
       label: 'Materiales asignados',
-      value: formatCount(summary?.materialCount, summaryError),
-      caption: 'Materiales publicados compartidos contigo',
+      value: formatCount(effectiveMaterialCount, summaryError),
+      caption: 'Cursos disponibles en tu formación',
       icon: BookOpen,
     },
     {
@@ -73,6 +106,7 @@ export function AsesorDashboardPage() {
       />
 
       <ExamDashboardStatus />
+      <CatchupBanner summary={cohortSummary} cohortName={activeCohort?.name} />
       {summaryError && (
         <div className="mb-4">
           <StatusNotice title="No se pudo cargar tu resumen" tone="error">
@@ -87,6 +121,45 @@ export function AsesorDashboardPage() {
         activityTitle="Tu formación"
         activityRows={activityRows}
       />
+
+      {activeCohort && (
+        <section className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-atento-primary bg-white p-4 shadow-[4px_4px_0px_#0F172A] dark:border-slate-700 dark:bg-slate-900">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded-md bg-[#0D448C] px-2 py-0.5 text-[10px] font-black uppercase text-white">
+                {activeCohort.campaignName}
+              </span>
+              <h2 className="text-sm font-black text-slate-900 dark:text-slate-100">
+                {activeCohort.name}
+              </h2>
+            </div>
+            <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
+              {activeCohort.startDate} → {activeCohort.endDate}
+              {cohortSummary
+                ? ` · Día actual: ${cohortSummary.currentDayNumber} · Progreso: ${cohortSummary.progressPercent}%`
+                : ''}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              to="/training/calendar"
+              className="inline-flex items-center gap-1.5 rounded-lg border-2 border-atento-primary bg-[#0D448C] px-3 py-1.5 text-xs font-bold text-white shadow-[2px_2px_0px_#0F172A]"
+            >
+              <CalendarDays className="h-3.5 w-3.5" aria-hidden />
+              <span>Ver calendario</span>
+            </Link>
+            {cohortSummary?.nextRequiredDocumentId && (
+              <Link
+                to={`/training/modules?documentId=${cohortSummary.nextRequiredDocumentId}`}
+                className="inline-flex items-center gap-1.5 rounded-lg border-2 border-atento-primary bg-[#E85A2A] px-3 py-1.5 text-xs font-bold text-white shadow-[2px_2px_0px_#0F172A]"
+              >
+                <span>Ir al curso</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+              </Link>
+            )}
+          </div>
+        </section>
+      )}
     </>
   );
 }

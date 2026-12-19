@@ -1,8 +1,11 @@
 import { createApiClient } from '../../../shared/api/client';
 import {
+  adminCreateUserResponseSchema,
   adminDashboardSummaryResponseSchema,
   adminRoleCountsResponseSchema,
+  adminRoleUpdatedResponseSchema,
   adminRoleUsersResponseSchema,
+  adminUserDeletedResponseSchema,
   type AdminRole,
 } from './contracts';
 
@@ -39,6 +42,36 @@ export function createAdminDashboardApi(client = createApiClient()) {
         { ...(signal ? { signal } : {}) },
       );
       return response.data.users;
+    },
+    async createUser(input: {
+      email: string;
+      password: string;
+      firstName: string;
+      lastName: string;
+      role: AdminRole;
+    }) {
+      const response = await client.post(
+        '/api/admin/users',
+        adminCreateUserResponseSchema,
+        input,
+        { expectedStatus: 201 },
+      );
+      return response.data.user;
+    },
+    async updateUserRole(userId: string, role: AdminRole) {
+      const response = await client.patch(
+        `/api/admin/users/${userId}/role`,
+        adminRoleUpdatedResponseSchema,
+        { role },
+      );
+      return response.data;
+    },
+    async deleteUser(userId: string) {
+      const response = await client.del(
+        `/api/admin/users/${userId}`,
+        adminUserDeletedResponseSchema,
+      );
+      return response.data;
     },
   };
 }

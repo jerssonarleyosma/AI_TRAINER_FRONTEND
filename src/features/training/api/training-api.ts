@@ -14,6 +14,7 @@ import {
   trainingDocumentResponseSchema,
   updatedResponseSchema,
   uploadUrlResponseSchema,
+  type DocumentAudience,
   type TrainingLesson,
   type TrainingQuiz,
 } from './contracts';
@@ -22,6 +23,7 @@ export type UploadInput = {
   title: string;
   description?: string;
   campaign: string;
+  audience?: DocumentAudience;
   fileName: string;
   mimeType:
     | 'application/pdf'
@@ -153,6 +155,7 @@ export function createTrainingApi(client = createApiClient()) {
       const body: JsonBody = {
         title: input.title,
         campaign: input.campaign,
+        audience: input.audience ?? 'training',
         fileName: input.fileName,
         mimeType: input.mimeType,
         fileSize: input.fileSize,
@@ -181,6 +184,18 @@ export function createTrainingApi(client = createApiClient()) {
         `/api/training/documents/${documentId}/publish`,
         trainingDocumentResponseSchema,
         {},
+        { ...(signal ? { signal } : {}) },
+      );
+    },
+    updateAudience(
+      documentId: string,
+      audience: DocumentAudience,
+      signal?: AbortSignal,
+    ) {
+      return client.patch(
+        `/api/training/documents/${documentId}/audience`,
+        trainingDocumentResponseSchema,
+        { audience },
         { ...(signal ? { signal } : {}) },
       );
     },

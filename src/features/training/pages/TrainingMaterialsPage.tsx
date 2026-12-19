@@ -14,6 +14,7 @@ import { useSession } from '../../auth/session/use-session';
 import { ApiError } from '../../../shared/api/errors';
 import { PageHeader } from '../../../shared/ui/PageHeader';
 import { StatusNotice } from '../../../shared/ui/StatusNotice';
+import { StyledSelect } from '../../../shared/ui/StyledSelect';
 import {
   createTrainingApi,
   uploadToSignedUrl,
@@ -21,6 +22,7 @@ import {
   type UploadInput,
 } from '../api/training-api';
 import type {
+  DocumentAudience,
   TrainingCurriculum,
   TrainingDocument,
   TrainingLesson,
@@ -79,6 +81,7 @@ export function TrainingMaterialsPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const [title, setTitle] = useState('');
   const [campaign, setCampaign] = useState('');
+  const [audience, setAudience] = useState<DocumentAudience>('training');
   const [description, setDescription] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const [progress, setProgress] = useState(0);
@@ -146,6 +149,7 @@ export function TrainingMaterialsPage() {
       const input: UploadInput = {
         title,
         campaign,
+        audience,
         fileName: file.name,
         mimeType,
         fileSize: file.size,
@@ -163,6 +167,7 @@ export function TrainingMaterialsPage() {
       setNotice('Archivo cargado. Ya puedes iniciar la ingesta pedagógica.');
       setTitle('');
       setCampaign('');
+      setAudience('training');
       setDescription('');
       setFile(null);
       await loadDocuments();
@@ -328,6 +333,25 @@ export function TrainingMaterialsPage() {
               </label>
               <label
                 className="block text-sm font-bold dark:text-white"
+                htmlFor="training-audience"
+              >
+                Público objetivo
+                <StyledSelect
+                  id="training-audience"
+                  value={audience}
+                  onChange={(event) =>
+                    setAudience(event.target.value as DocumentAudience)
+                  }
+                  wrapperClassName="mt-1.5 w-full"
+                  className="w-full"
+                >
+                  <option value="training">Capacitación (Grupos)</option>
+                  <option value="staff">Staff Atento (Libre)</option>
+                  <option value="all">Ambos (Grupos + Staff)</option>
+                </StyledSelect>
+              </label>
+              <label
+                className="block text-sm font-bold dark:text-white"
                 htmlFor="training-description"
               >
                 Descripción{' '}
@@ -438,6 +462,34 @@ export function TrainingMaterialsPage() {
                   <h2 className="mt-1 text-2xl font-black tracking-[-0.03em] dark:text-white">
                     {selectedDocument.title}
                   </h2>
+                  <div className="mt-2 flex items-center gap-2">
+                    <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                      Público:
+                    </span>
+                    <StyledSelect
+                      aria-label="Público del material"
+                      value={selectedDocument.audience ?? 'training'}
+                      disabled={busy}
+                      onChange={(event) => {
+                        const nextAudience = event.target.value as DocumentAudience;
+                        setBusy(true);
+                        setError(null);
+                        void trainingApi
+                          .updateAudience(selectedDocument.id, nextAudience)
+                          .then((res) => {
+                            setSelectedDocument(res.data.document);
+                            setNotice('Público objetivo actualizado.');
+                            return loadDocuments();
+                          })
+                          .catch((failure: unknown) => setError(messageFor(failure)))
+                          .finally(() => setBusy(false));
+                      }}
+                    >
+                      <option value="training">Capacitación (Grupos)</option>
+                      <option value="staff">Staff Atento (Libre)</option>
+                      <option value="all">Ambos (Grupos + Staff)</option>
+                    </StyledSelect>
+                  </div>
                 </div>
                 {selectedDocument.status === 'uploaded' ||
                   selectedDocument.status === 'error' ? (
@@ -560,8 +612,8 @@ function MaterialSelector({
                   aria-current={isSelected ? 'true' : undefined}
                   onClick={() => onSelect(document)}
                   className={`h-full w-full rounded-xl border-2 p-3 text-left transition hover:-translate-y-0.5 hover:shadow-[3px_3px_0px_#0F172A] ${isSelected
-                      ? 'border-atento-primary bg-[#DBEAFE] shadow-[3px_3px_0px_#0F172A]'
-                      : 'border-[#CBD5E1] bg-white hover:border-atento-primary'
+                    ? 'border-atento-primary bg-[#DBEAFE] shadow-[3px_3px_0px_#0F172A]'
+                    : 'border-[#CBD5E1] bg-white hover:border-atento-primary'
                     }`}
                 >
                   <span className="flex items-start justify-between gap-2">
@@ -646,8 +698,8 @@ function CurriculumReview({
                 aria-pressed={isSelected}
                 onClick={() => setSelectedLessonId(lesson.id)}
                 className={`min-h-32 rounded-xl border-2 p-4 text-left shadow-[3px_3px_0px_#0F172A] transition hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_#0F172A] ${isSelected
-                    ? 'border-atento-primary bg-[#DBEAFE]'
-                    : 'border-[#CBD5E1] bg-white hover:border-atento-primary'
+                  ? 'border-atento-primary bg-[#DBEAFE]'
+                  : 'border-[#CBD5E1] bg-white hover:border-atento-primary'
                   }`}
               >
                 <span className="flex items-start justify-between gap-2">

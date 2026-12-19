@@ -55,10 +55,20 @@ function TrainingModulesContent({
   const { state, actions } = useSession();
   const { state: examState, controller: exams } = useExams();
   const userId = state.status === 'authenticated' ? state.user.id : null;
+  const isStaff =
+    state.status === 'authenticated' &&
+    state.user.roles.includes('staff') &&
+    !state.user.roles.includes('admin') &&
+    !state.user.roles.includes('formador') &&
+    !state.user.roles.includes('asesor');
   const canStudy =
     state.status === 'authenticated' &&
     state.user.roles.some(
-      (role) => role === 'admin' || role === 'asesor' || role === 'formador',
+      (role) =>
+        role === 'admin' ||
+        role === 'asesor' ||
+        role === 'formador' ||
+        role === 'staff',
     );
   const [documents, setDocuments] = useState<TrainingDocument[]>([]);
   const [curriculum, setCurriculum] = useState<TrainingCurriculum | null>(null);
@@ -190,8 +200,12 @@ function TrainingModulesContent({
       <div className="training-route-page flex min-h-0 w-full flex-1 flex-col">
         <PageHeader
           icon={GraduationCap}
-          title="Módulos de formación"
-          subtitle="Elige un curso publicado para estudiar sus lecciones con el Formador Virtual IA."
+          title={isStaff ? 'Biblioteca Staff Atento' : 'Módulos de formación'}
+          subtitle={
+            isStaff
+              ? 'Elige un manual publicado para consultarlo libremente con el Formador Virtual IA, sin exámenes.'
+              : 'Elige un curso publicado para estudiar sus lecciones con el Formador Virtual IA.'
+          }
           actions={
             isPreview ? (
               <Link
@@ -224,6 +238,7 @@ function TrainingModulesContent({
           documents={documents}
           loading={loading}
           onSelectDocument={onSelectDocument}
+          isStaff={isStaff}
         />
       </div>
     );
@@ -371,13 +386,15 @@ function TrainingModulesContent({
                     )
                   }
                   examSlot={
-                    <PresentExam
-                      documentId={curriculum.document.id}
-                      compact
-                      locked={visitedLessons.size < curriculum.lessons.length}
-                      reviewedCount={visitedLessons.size}
-                      totalLessons={curriculum.lessons.length}
-                    />
+                    isStaff ? undefined : (
+                      <PresentExam
+                        documentId={curriculum.document.id}
+                        compact
+                        locked={visitedLessons.size < curriculum.lessons.length}
+                        reviewedCount={visitedLessons.size}
+                        totalLessons={curriculum.lessons.length}
+                      />
+                    )
                   }
                 />
               )}

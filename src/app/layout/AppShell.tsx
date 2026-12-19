@@ -8,20 +8,30 @@ import { useNavbarData } from './use-navbar-data';
 
 const roleNames: Record<AppRole, string> = {
   admin: 'Administrador',
+  gerente: 'Gerente',
   formador: 'Formador',
   asesor: 'Asesor',
+  staff: 'Staff Atento',
 };
 
 const spaceTitles: Record<AppRole, string> = {
   admin: 'Dashboard de administración',
+  gerente: 'Espacio de gerencia',
   formador: 'Espacio de formación',
   asesor: 'Espacio de asesoría',
+  staff: 'Biblioteca Staff Atento',
 };
 
 const sidebarStorageKey = 'ai-trainer.sidebar-collapsed';
 
 function isAppRole(role: string): role is AppRole {
-  return role === 'admin' || role === 'formador' || role === 'asesor';
+  return (
+    role === 'admin' ||
+    role === 'gerente' ||
+    role === 'formador' ||
+    role === 'asesor' ||
+    role === 'staff'
+  );
 }
 
 function readCollapsedState(): boolean {
@@ -86,17 +96,17 @@ export function AppShell({
     ? { currentLabel: spaceTitles[role] }
     : activeCourseTitle
       ? {
-          parentLabel: 'Panel',
-          parentTo: '/welcome',
-          middleLabel: 'Módulos de formación',
-          middleTo: '/training/modules',
-          currentLabel: activeCourseTitle,
-        }
+        parentLabel: 'Panel',
+        parentTo: '/welcome',
+        middleLabel: 'Módulos de formación',
+        middleTo: '/training/modules',
+        currentLabel: activeCourseTitle,
+      }
       : {
-          parentLabel: 'Panel',
-          parentTo: '/welcome',
-          currentLabel: routeLabel ?? 'Formación',
-        };
+        parentLabel: 'Panel',
+        parentTo: '/welcome',
+        currentLabel: routeLabel ?? 'Formación',
+      };
 
   return (
     <section

@@ -12,11 +12,17 @@ import { ExamHistoryPage } from '../features/exams/pages/ExamHistoryPage';
 import { ExamAttemptPage } from '../features/exams/pages/ExamAttemptPage';
 import { ExamCertificatePage } from '../features/exams/pages/ExamCertificatePage';
 import { ExamReviewQueue } from '../features/exams/pages/ExamReviewQueue';
+import { CampaignsPage } from '../features/cohorts/pages/CampaignsPage';
+import { CohortManagerPage } from '../features/cohorts/pages/CohortManagerPage';
+import { TrainingCalendarPage } from '../features/cohorts/pages/TrainingCalendarPage';
 import { AppFooter } from './layout/AppFooter';
 import { AppShell } from './layout/AppShell';
 import { ThemeProvider } from './theme/ThemeProvider';
 
 const breadcrumbLabels: Record<string, string> = {
+  '/campaigns': 'Campañas',
+  '/cohorts': 'Grupos de formación',
+  '/training/calendar': 'Calendario de Capacitación',
   '/training/materials': 'Gestión de Material Formativo',
   '/training/modules': 'Módulos de formación',
   '/training/exams': 'Historial de exámenes',
@@ -69,53 +75,59 @@ export function App() {
                 : 'app-grid-bg mx-auto flex min-h-0 w-full max-w-none flex-1 flex-col p-3'
           }
         >
-        <Routes>
-          <Route
-            element={
-              <SessionProvider>
-                <Outlet />
-              </SessionProvider>
-            }
-          >
-            <Route path="/" element={<Navigate to="/welcome" replace />} />
-            <Route path="/login" element={<LoginPage />} />
-            <Route element={<RequireSession />}>
-              <Route
-                element={
-                  <ExamProvider>
-                    <Outlet />
-                  </ExamProvider>
-                }
-              >
-                <Route element={<AppShell routeLabel={breadcrumbLabel} />}>
-                  <Route path="/welcome" element={<WelcomePage />} />
-                  <Route
-                    path="/training/materials"
-                    element={<TrainingMaterialsPage />}
-                  />
-                  <Route
-                    path="/training/modules"
-                    element={<TrainingModulesPage />}
-                  />
-                  <Route path="/training/exams" element={<ExamHistoryPage />} />
-                  <Route
-                    path="/training/exams/reviews"
-                    element={<ExamReviewQueue />}
-                  />
-                  <Route
-                    path="/training/exams/attempts/:attemptId"
-                    element={<ExamAttemptPage />}
-                  />
-                  <Route
-                    path="/training/exams/attempts/:attemptId/certificate"
-                    element={<ExamCertificatePage />}
-                  />
+          <Routes>
+            <Route
+              element={
+                <SessionProvider>
+                  <Outlet />
+                </SessionProvider>
+              }
+            >
+              <Route path="/" element={<Navigate to="/welcome" replace />} />
+              <Route path="/login" element={<LoginPage />} />
+              <Route element={<RequireSession />}>
+                <Route
+                  element={
+                    <ExamProvider>
+                      <Outlet />
+                    </ExamProvider>
+                  }
+                >
+                  <Route element={<AppShell routeLabel={breadcrumbLabel} />}>
+                    <Route path="/welcome" element={<WelcomePage />} />
+                    <Route path="/campaigns" element={<CampaignsPage />} />
+                    <Route path="/cohorts" element={<CohortManagerPage />} />
+                    <Route
+                      path="/training/calendar"
+                      element={<TrainingCalendarPage />}
+                    />
+                    <Route
+                      path="/training/materials"
+                      element={<TrainingMaterialsPage />}
+                    />
+                    <Route
+                      path="/training/modules"
+                      element={<TrainingModulesPage />}
+                    />
+                    <Route path="/training/exams" element={<ExamHistoryPage />} />
+                    <Route
+                      path="/training/exams/reviews"
+                      element={<ExamReviewQueue />}
+                    />
+                    <Route
+                      path="/training/exams/attempts/:attemptId"
+                      element={<ExamAttemptPage />}
+                    />
+                    <Route
+                      path="/training/exams/attempts/:attemptId/certificate"
+                      element={<ExamCertificatePage />}
+                    />
+                  </Route>
                 </Route>
               </Route>
             </Route>
-          </Route>
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
         </main>
         <AppFooter />
       </div>

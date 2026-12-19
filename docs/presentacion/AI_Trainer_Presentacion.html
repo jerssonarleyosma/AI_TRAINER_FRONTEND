@@ -1,0 +1,1024 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Trainer — Presentación Ejecutiva y Técnica</title>
+  <style>
+    @page {
+      size: 1600px 900px;
+      margin: 0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+      background: #0f172a;
+      color: #0f172a;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .slide {
+      width: 1600px;
+      height: 900px;
+      position: relative;
+      overflow: hidden;
+      page-break-after: always;
+      break-after: page;
+      background-color: #f4f7fb;
+      background-image:
+        linear-gradient(to right, #dce5f2 1px, transparent 1px),
+        linear-gradient(to bottom, #dce5f2 1px, transparent 1px);
+      background-size: 32px 32px;
+      padding: 44px 56px 56px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .slide-dark {
+      background-color: #0b1120;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 32px 32px;
+      color: #f8fafc;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 3px solid #0f172a;
+      padding-bottom: 14px;
+    }
+
+    .slide-dark .topbar {
+      border-bottom-color: #334155;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .monogram {
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      background: #1e3a8a;
+      color: #ffffff;
+      border: 3px solid #0f172a;
+      box-shadow: 3px 3px 0 #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 18px;
+      letter-spacing: -0.04em;
+    }
+
+    .slide-dark .monogram {
+      border-color: #93c5fd;
+      box-shadow: 3px 3px 0 #020617;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #526177;
+    }
+
+    .slide-dark .brand-sub {
+      color: #94a3b8;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      border: 2px solid #0f172a;
+      background: #dbeafe;
+      color: #1e3a8a;
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      box-shadow: 2px 2px 0 #0f172a;
+    }
+
+    .pill-orange {
+      background: #fff1e9;
+      color: #b93812;
+      border-color: #e85a2a;
+    }
+
+    .slide-dark .pill {
+      background: rgba(30, 58, 138, 0.55);
+      color: #bfdbfe;
+      border-color: #334155;
+      box-shadow: none;
+    }
+
+    .slide-dark .pill-orange {
+      background: rgba(232, 90, 42, 0.22);
+      color: #fdba9a;
+      border-color: #e85a2a;
+    }
+
+    .content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 24px;
+      padding: 16px 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 54px;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1.08;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 38px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+
+    .lead {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.5;
+      color: #475569;
+      max-width: 1050px;
+    }
+
+    .slide-dark .lead {
+      color: #cbd5e1;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 3px solid #0f172a;
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 5px 5px 0 #0f172a;
+    }
+
+    .slide-dark .card {
+      background: #111827;
+      border-color: #334155;
+      box-shadow: 5px 5px 0 #020617;
+    }
+
+    .card-navy {
+      background: #1e3a8a;
+      color: #ffffff;
+      border: 3px solid #0f172a;
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 5px 5px 0 #0f172a;
+    }
+
+    .card-orange {
+      background: #e85a2a;
+      color: #ffffff;
+      border: 3px solid #0f172a;
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 5px 5px 0 #0f172a;
+    }
+
+    .card-title {
+      margin: 0 0 10px 0;
+      font-size: 21px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .card-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      border: 2px solid #0f172a;
+      background: #dbeafe;
+      color: #1e3a8a;
+    }
+
+    .slide-dark .card-tag {
+      background: rgba(30, 58, 138, 0.55);
+      color: #bfdbfe;
+      border-color: #334155;
+    }
+
+    .tag-orange {
+      background: #fff1e9;
+      color: #b93812;
+      border-color: #e85a2a;
+    }
+
+    .slide-dark .tag-orange {
+      background: rgba(232, 90, 42, 0.22);
+      color: #fdba9a;
+    }
+
+    ul.clean {
+      margin: 0;
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 16px;
+      line-height: 1.45;
+    }
+
+    .muted {
+      color: #526177;
+    }
+
+    .slide-dark .muted {
+      color: #94a3b8;
+    }
+
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 2px dashed #cbd5e1;
+      padding-top: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #526177;
+    }
+
+    .slide-dark .footer {
+      border-top-color: #334155;
+      color: #94a3b8;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .kpi-num {
+      font-size: 40px;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      color: #e85a2a;
+      line-height: 1;
+    }
+
+    .arch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .arch-box {
+      flex: 1;
+      background: #1e293b;
+      border: 2px solid #475569;
+      border-radius: 14px;
+      padding: 18px;
+      text-align: center;
+    }
+
+    .arch-arrow {
+      font-size: 28px;
+      font-weight: 900;
+      color: #e85a2a;
+    }
+
+    .code-pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: #0f172a;
+      color: #93c5fd;
+      font-family: Consolas, monospace;
+      font-size: 13px;
+      font-weight: 700;
+      margin: 3px 4px 3px 0;
+      border: 1px solid #334155;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- SLIDE 1: PORTADA -->
+  <section class="slide" id="slide-1">
+    <div class="topbar">
+      <div class="brand">
+        <div class="monogram">AT</div>
+        <div>
+          <div class="brand-title">AI Trainer</div>
+          <div class="brand-sub">E-learning Solutions · Plataforma Corporativa</div>
+        </div>
+      </div>
+      <span class="pill pill-orange">Presentación Ejecutiva & Técnica · v2.2.6</span>
+    </div>
+
+    <div class="content">
+      <div class="hero-grid">
+        <div style="display: flex; flex-direction: column; gap: 20px">
+          <span class="pill" style="width: fit-content">Capacitación Corporativa con IA</span>
+          <h1>
+            De manuales estáticos a
+            <span style="color: #e85a2a">entrenamiento inteligente</span>
+            con tutoría y certificación.
+          </h1>
+          <p class="lead">
+            Una plataforma integral que convierte documentos operativos (PDF, DOCX, TXT, MD)
+            en cursos interactivos, acompañamiento por voz en tiempo real y evaluaciones
+            auditables con seguridad empresarial.
+          </p>
+          <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 6px">
+            <span class="card" style="padding: 12px 18px; border-width: 2px; box-shadow: 3px 3px 0 #0f172a">
+              <strong>Visión de Negocio</strong> · Cero fricción para asesores y formadores
+            </span>
+            <span class="card" style="padding: 12px 18px; border-width: 2px; box-shadow: 3px 3px 0 #0f172a">
+              <strong>Visión Técnica</strong> · Arquitectura BFF, RLS y RAG estricto
+            </span>
+          </div>
+        </div>
+
+        <div class="card-navy" style="display: flex; flex-direction: column; gap: 18px">
+          <div
+            style="font-size: 13px; text-transform: uppercase; letter-spacing: 0.1em; color: #bfdbfe; font-weight: 800">
+            Resumen de Alcance
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px">
+            <div style="background: rgba(255,255,255,0.1); border-radius: 12px; padding: 14px">
+              <div class="kpi-num" style="color: #fdba9a">3</div>
+              <div style="font-size: 13px; font-weight: 700; margin-top: 4px">Roles especializados (Admin, Formador,
+                Asesor)</div>
+            </div>
+            <div style="background: rgba(255,255,255,0.1); border-radius: 12px; padding: 14px">
+              <div class="kpi-num" style="color: #fdba9a">0</div>
+              <div style="font-size: 13px; font-weight: 700; margin-top: 4px">Tokens extra de audio (Voz 100% nativa Web
+                Speech)</div>
+            </div>
+            <div style="background: rgba(255,255,255,0.1); border-radius: 12px; padding: 14px">
+              <div class="kpi-num" style="color: #fdba9a">100%</div>
+              <div style="font-size: 13px; font-weight: 700; margin-top: 4px">Respuestas ancladas al manual (Strict
+                Grounding)</div>
+            </div>
+            <div style="background: rgba(255,255,255,0.1); border-radius: 12px; padding: 14px">
+              <div class="kpi-num" style="color: #fdba9a">10/10</div>
+              <div style="font-size: 13px; font-weight: 700; margin-top: 4px">Estándar de aprobación para certificación
+              </div>
+            </div>
+          </div>
+          <div style="border-top: 1px dashed rgba(255,255,255,0.3); padding-top: 12px; font-size: 13px; color: #dbeafe">
+            <strong>Equipo:</strong> Jersson Osma · Federico Aldana · Juan Avendaño
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>AI Trainer · E-learning Solutions</span>
+      <span>Diapositiva 01 / 10</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: PROBLEMA Y SOLUCIÓN (NEGOCIO) -->
+  <section class="slide" id="slide-2">
+    <div class="topbar">
+      <div class="brand">
+        <div class="monogram">AT</div>
+        <div>
+          <div class="brand-title">AI Trainer</div>
+          <div class="brand-sub">Propuesta de Valor · Visión Administrativa</div>
+        </div>
+      </div>
+      <span class="pill">01 · El Reto y la Solución</span>
+    </div>
+
+    <div class="content">
+      <div>
+        <h2>¿Por qué nace AI Trainer?</h2>
+        <p class="lead" style="margin-top: 8px">
+          Transforma la capacitación operativa de lectura pasiva y evaluaciones manuales a un
+          proceso medible, ágil y acompañado.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card" style="border-color: #b91c1c">
+          <span class="card-tag" style="background: #fee2e2; color: #b91c1c; border-color: #b91c1c">Antes · Proceso
+            Tradicional</span>
+          <h3 class="card-title">Manuales extensos y baja trazabilidad</h3>
+          <ul class="clean muted">
+            <li>Documentos PDF/Word largos difíciles de consultar durante la operación.</li>
+            <li>El formador invierte horas redactando lecciones y bancos de preguntas desde cero.</li>
+            <li>Dudas repetitivas sin un tutor disponible 24/7 para el asesor.</li>
+            <li>Poca visibilidad inmediata sobre qué asesores revisaron el material o aprobaron.</li>
+          </ul>
+        </div>
+
+        <div class="card" style="border-color: #166534">
+          <span class="card-tag" style="background: #dcfce7; color: #166534; border-color: #166534">Ahora · Con AI
+            Trainer</span>
+          <h3 class="card-title">Ecosistema guiado de extremo a extremo</h3>
+          <ul class="clean">
+            <li><strong>Ingesta automática:</strong> Sube un manual y la IA estructura lecciones y exámenes en minutos.
+            </li>
+            <li><strong>Revisión humana:</strong> El formador edita, valida y publica solo cuando está 100% conforme.
+            </li>
+            <li><strong>Tutor Virtual IA:</strong> Responde dudas por texto o voz basándose únicamente en el manual.
+            </li>
+            <li><strong>Certificación confiable:</strong> Examen controlado con bloqueo de material y calificación
+              auditada.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>AI Trainer · Enfoque Operativo y de Negocio</span>
+      <span>Diapositiva 02 / 10</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 3: ROLES DEL SISTEMA (NEGOCIO) -->
+  <section class="slide" id="slide-3">
+    <div class="topbar">
+      <div class="brand">
+        <div class="monogram">AT</div>
+        <div>
+          <div class="brand-title">AI Trainer</div>
+          <div class="brand-sub">Gobernanza y Operación · 3 Perfiles</div>
+        </div>
+      </div>
+      <span class="pill">02 · Flujo por Roles</span>
+    </div>
+
+    <div class="content">
+      <div>
+        <h2>Cada usuario ve exactamente lo que necesita</h2>
+        <p class="lead" style="margin-top: 8px">
+          Control estricto de permisos desde el servidor: nadie accede a funciones fuera de su rol.
+        </p>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <span class="card-tag">Rol 1 · Administrador</span>
+          <h3 class="card-title">Control Global y Métricas</h3>
+          <ul class="clean muted">
+            <li>Tablero ejecutivo con usuarios registrados, programas activos y sesiones del día.</li>
+            <li>Directorio de usuarios filtrado por rol (`Admin`, `Formador`, `Asesor`).</li>
+            <li>Supervisión de programas publicados, borradores e historial de evaluaciones.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <span class="card-tag tag-orange">Rol 2 · Formador</span>
+          <h3 class="card-title">Creación, Asignación y Revisión</h3>
+          <ul class="clean muted">
+            <li>Carga manuales (PDF, DOCX, TXT, MD hasta 25 MB) e inicia la ingesta con IA.</li>
+            <li>Edita lecciones, configura tiempos de preguntas y publica materiales.</li>
+            <li>Asigna o revoca acceso por asesor y califica respuestas abiertas con sugerencia IA.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <span class="card-tag" style="background: #dcfce7; color: #166534; border-color: #166534">Rol 3 ·
+            Asesor</span>
+          <h3 class="card-title">Estudio, Tutoría y Certificación</h3>
+          <ul class="clean muted">
+            <li>Accede únicamente a los cursos publicados y asignados a su cuenta.</li>
+            <li>Estudia lección por lección junto al Formador Virtual IA (texto y voz).</li>
+            <li>Al completar el 100% de las lecciones, habilita el examen final y obtiene certificado (10/10).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>AI Trainer · Control Operativo</span>
+      <span>Diapositiva 03 / 10</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 4: EXPERIENCIA DE ESTUDIO Y TUTOR IA -->
+  <section class="slide" id="slide-4">
+    <div class="topbar">
+      <div class="brand">
+        <div class="monogram">AT</div>
+        <div>
+          <div class="brand-title">AI Trainer</div>
+          <div class="brand-sub">Experiencia del Asesor · Aula de Estudio</div>
+        </div>
+      </div>
+      <span class="pill pill-orange">03 · Aula Interactiva & Voz</span>
+    </div>
+
+    <div class="content">
+      <div>
+        <h2>Aula de Estudio en 2 columnas: Tutor IA + Lección escaneable</h2>
+        <p class="lead" style="margin-top: 8px">
+          Diseñada para laptops y monitores en modo claro y oscuro, sin distracciones ni ventanas invasivas.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card-navy">
+          <span class="card-tag tag-orange">Columna Izquierda (60%) · Formador Virtual IA</span>
+          <h3 class="card-title" style="color: #ffffff">Pizarra Interactiva y Diálogo por Voz</h3>
+          <ul class="clean" style="color: #dbeafe">
+            <li><strong>Escenario siempre visible:</strong> El formador reacciona en vivo (`Listo`, `Escuchando`,
+              `Pensando`, `Hablando`).</li>
+            <li><strong>Conversación fluida por voz:</strong> Al terminar de hablar por micrófono, la pregunta se envía
+              automáticamente.</li>
+            <li><strong>Lectura natural en español:</strong> Divide respuestas por frases con la mejor voz disponible en
+              el navegador.</li>
+            <li><strong>Cero costo de audio:</strong> Usa Web Speech API nativa (0 tokens de audio en OpenAI).</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <span class="card-tag">Columna Derecha (40%) · Lectura Estructurada</span>
+          <h3 class="card-title">Contenido Claro sin Muros de Texto</h3>
+          <ul class="clean muted">
+            <li><strong>Resumen clave:</strong> Explicación concisa con opción de expandir o contraer.</li>
+            <li><strong>Puntos clave y Alertas:</strong> Tarjetas visuales con ideas a recordar y errores críticos a
+              evitar.</li>
+            <li><strong>Barra fija inferior:</strong> Navegación `Anterior / Siguiente` y estado del examen siempre a la
+              vista.</li>
+            <li><strong>Candado pedagógico:</strong> El examen se habilita únicamente al revisar el 100% de las
+              lecciones.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>AI Trainer · Experiencia de Aprendizaje</span>
+      <span>Diapositiva 04 / 10</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 5: EVALUACIONES Y CERTIFICACIÓN -->
+  <section class="slide" id="slide-5">
+    <div class="topbar">
+      <div class="brand">
+        <div class="monogram">AT</div>
+        <div>
+          <div class="brand-title">AI Trainer</div>
+          <div class="brand-sub">Evaluación Auditada y Certificación</div>
+        </div>
+      </div>
+      <span class="pill">04 · Exámenes y Certificados</span>
+    </div>
+
+    <div class="content">
+      <div>
+        <h2>Evaluación justa, supervisada y a prueba de trampas</h2>
+        <p class="lead" style="margin-top: 8px">
+          Cada intento queda respaldado en servidor con tiempo controlado, guardado progresivo y revisión humana.
+        </p>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <span class="card-tag">Durante el Examen</span>
+          <h3 class="card-title">Integridad y Temporizador</h3>
+          <ul class="clean muted">
+            <li><strong>Bloqueo de material y chat:</strong> Mientras hay un intento activo, el servidor bloquea
+              consultas al manual (`EXAM_IN_PROGRESS`).</li>
+            <li><strong>4 tipos de pregunta:</strong> Opción única, opción múltiple, verdadero/falso y respuesta
+              abierta.</li>
+            <li><strong>Plazo del servidor:</strong> Recargar la página no reinicia el reloj.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <span class="card-tag tag-orange">Calificación Asistida</span>
+          <h3 class="card-title">Cola de Revisión para Formadores</h3>
+          <ul class="clean muted">
+            <li>Las preguntas cerradas se califican automáticamente al instante.</li>
+            <li>Las preguntas abiertas pasan a <strong>Calificaciones pendientes</strong>.</li>
+            <li>La IA sugiere si cumple la rúbrica, pero <strong>siempre decide el formador</strong> (prohibido
+              autocalificarse).</li>
+          </ul>
+        </div>
+
+        <div class="card-orange">
+          <span class="card-tag" style="background: #ffffff; color: #b93812">Aprobación 10/10</span>
+          <h3 class="card-title" style="color: #ffffff">Certificado Verificado</h3>
+          <ul class="clean" style="color: #fff7ed">
+            <li>Al alcanzar una nota exacta de <strong>10/10</strong> se habilita el certificado imprimible.</li>
+            <li>Incluye nombre del asesor, curso aprobado, fecha oficial y verificación de intento.</li>
+            <li>Historial paginado de todos los intentos previos.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>AI Trainer · Trazabilidad Académica</span>
+      <span>Diapositiva 05 / 10</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 6: ARQUITECTURA GENERAL (TÉCNICA) -->
+  <section class="slide slide-dark" id="slide-6">
+    <div class="topbar">
+      <div class="brand">
+        <div class="monogram">AT</div>
+        <div>
+          <div class="brand-title">AI Trainer</div>
+          <div class="brand-sub">Arquitectura del Sistema · Visión Tecnología</div>
+        </div>
+      </div>
+      <span class="pill pill-orange">05 · Arquitectura Desacoplada</span>
+    </div>
+
+    <div class="content">
+      <div>
+        <h2>Arquitectura BFF (Backend-for-Frontend) de Alta Seguridad</h2>
+        <p class="lead" style="margin-top: 8px">
+          El navegador nunca habla directamente con OpenAI ni guarda credenciales de Supabase. Todo pasa por `/api`.
+        </p>
+      </div>
+
+      <div class="arch-row">
+        <div class="arch-box">
+          <div class="card-tag">Cliente Web (Vercel)</div>
+          <h3 class="card-title" style="color: #f8fafc">Frontend SPA</h3>
+          <p class="muted" style="font-size: 14px; margin: 0">
+            React 19 + Vite 8 + Zod<br />
+            Proxy relativo <code>/api</code><br />
+            Sin secretos ni tokens en <code>localStorage</code>
+          </p>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-box" style="border-color: #e85a2a; background: #172554">
+          <div class="card-tag tag-orange">Capa Intermedia (Node 24)</div>
+          <h3 class="card-title" style="color: #ffffff">Backend BFF Express 5</h3>
+          <p style="font-size: 14px; color: #dbeafe; margin: 0">
+            Validación Zod + CSRF + Rate Limit<br />
+            Cifrado de sesiones en memoria/DB<br />
+            Orquestación RAG y Exámenes
+          </p>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-box">
+          <div class="card-tag">Datos & IA</div>
+          <h3 class="card-title" style="color: #f8fafc">Supabase + OpenAI</h3>
+          <p class="muted" style="font-size: 14px; margin: 0">
+            PostgreSQL + <code>pgvector</code> + RLS<br />
+            Supabase Auth &amp; Storage<br />
+            <code>gpt-4o-mini</code> + <code>text-embedding-3-small</code>
+          </p>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <h4 class="card-title" style="font-size: 17px">Aislamiento de Secretos</h4>
+          <p class="muted" style="font-size: 14px; margin: 0">
+            <code>AI_API_KEY</code>, <code>AUTH_COOKIE_SECRET</code> y <code>SESSION_ENCRYPTION_KEY</code> viven
+            exclusivamente en el servidor.
+          </p>
+        </div>
+        <div class="card">
+          <h4 class="card-title" style="font-size: 17px">Contratos Estrictos en Ejecución</h4>
+          <p class="muted" style="font-size: 14px; margin: 0">
+            Cada entrada y salida HTTP se valida en tiempo de ejecución con esquemas <strong>Zod 4</strong> en ambos
+            repositorios.
+          </p>
+        </div>
+        <div class="card">
+          <h4 class="card-title" style="font-size: 17px">Pool PostgreSQL Optimizado</h4>
+          <p class="muted" style="font-size: 14px; margin: 0">
+            Pool TLS estricto (<code>rejectUnauthorized: true</code>) conectado al pooler de Supabase con límites
+            diferenciados dev/prod.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>AI Trainer · Arquitectura &amp; Despliegue</span>
+      <span>Diapositiva 06 / 10</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 7: STACK TECNOLÓGICO -->
+  <section class="slide slide-dark" id="slide-7">
+    <div class="topbar">
+      <div class="brand">
+        <div class="monogram">AT</div>
+        <div>
+          <div class="brand-title">AI Trainer</div>
+          <div class="brand-sub">Stack Tecnológico Moderno</div>
+        </div>
+      </div>
+      <span class="pill">06 · Tecnologías Utilizadas</span>
+    </div>
+
+    <div class="content">
+      <div>
+        <h2>Herramientas de última generación con tipado estricto</h2>
+        <p class="lead" style="margin-top: 8px">
+          Versiones modernas, cero dependencias innecesarias y estándares homogéneos entre frontend y backend.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <span class="card-tag">AI_TRAINER_FRONTEND</span>
+          <h3 class="card-title">Interfaz Reactiva y Accesible</h3>
+          <div style="margin-bottom: 14px">
+            <span class="code-pill">React 19.3</span>
+            <span class="code-pill">TypeScript 6.0</span>
+            <span class="code-pill">Vite 8.4</span>
+            <span class="code-pill">Tailwind CSS 4.3</span>
+            <span class="code-pill">React Router 8.5</span>
+            <span class="code-pill">Zod 4.6</span>
+            <span class="code-pill">Lucide Icons</span>
+            <span class="code-pill">Vitest + MSW</span>
+          </div>
+          <ul class="clean muted">
+            <li>Soporte completo <strong>Modo Claro / Oscuro</strong> con persistencia sin parpadeos.</li>
+            <li><strong>Web Speech API</strong> nativa para dictado y síntesis de voz en español.</li>
+            <li>Container Queries (<code>@container</code>) y diseño modular (&lt; 300 líneas/archivo).</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <span class="card-tag tag-orange">AI_TRAINER_BACKEND &amp; Datos</span>
+          <h3 class="card-title">API Segura, Ingesta y Vectorización</h3>
+          <div style="margin-bottom: 14px">
+            <span class="code-pill">Node.js 24 LTS</span>
+            <span class="code-pill">Express 5.3</span>
+            <span class="code-pill">TypeScript 6.0</span>
+            <span class="code-pill">PostgreSQL + pgvector</span>
+            <span class="code-pill">@supabase/supabase-js 2.120</span>
+            <span class="code-pill">Helmet 8.3</span>
+            <span class="code-pill">pdf-parse &amp; mammoth</span>
+            <span class="code-pill">Supertest + Vitest</span>
+          </div>
+          <ul class="clean muted">
+            <li>Extracción automática de texto desde PDF, DOCX, TXT y Markdown.</li>
+            <li>RPCs transaccionales en PostgreSQL con funciones <code>SECURITY DEFINER</code> auditadas.</li>
+            <li>Logging JSON estructurado sin exposición de credenciales ni PII.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>AI Trainer · Stack Tecnológico</span>
+      <span>Diapositiva 07 / 10</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 8: SEGURIDAD EMPRESARIAL -->
+  <section class="slide slide-dark" id="slide-8">
+    <div class="topbar">
+      <div class="brand">
+        <div class="monogram">AT</div>
+        <div>
+          <div class="brand-title">AI Trainer</div>
+          <div class="brand-sub">Ciberseguridad &amp; Protección de Datos</div>
+        </div>
+      </div>
+      <span class="pill pill-orange">07 · Seguridad por Diseño</span>
+    </div>
+
+    <div class="content">
+      <div>
+        <h2>Controles de seguridad para gerencias de TI y Riesgos</h2>
+        <p class="lead" style="margin-top: 8px">
+          Defensa en profundidad en transporte, sesión, base de datos y superficie de API.
+        </p>
+      </div>
+
+      <div class="grid-4">
+        <div class="card">
+          <span class="card-tag">1 · Sesiones Opacas</span>
+          <h3 class="card-title" style="font-size: 18px">Cero Tokens en Browser</h3>
+          <p class="muted" style="font-size: 14px; line-height: 1.5; margin: 0">
+            Los JWT de Supabase se cifran en PostgreSQL. El navegador solo recibe un identificador opaco en cookie
+            <code>HttpOnly</code>, <code>SameSite=Lax</code> y prefijo <code>__Host-</code> en producción.
+          </p>
+        </div>
+
+        <div class="card">
+          <span class="card-tag tag-orange">2 · Anti-CSRF y Origen</span>
+          <h3 class="card-title" style="font-size: 18px">Doble Validación</h3>
+          <p class="muted" style="font-size: 14px; line-height: 1.5; margin: 0">
+            Todas las mutaciones exigen token CSRF firmado vinculado al contexto de sesión, validación estricta de
+            cabecera <code>Origin</code> y bloqueo de <code>Sec-Fetch-Site: cross-site</code>.
+          </p>
+        </div>
+
+        <div class="card">
+          <span class="card-tag">3 · Base de Datos RLS</span>
+          <h3 class="card-title" style="font-size: 18px">Mínimo Privilegio</h3>
+          <p class="muted" style="font-size: 14px; line-height: 1.5; margin: 0">
+            Row-Level Security activo en tablas de negocio. La cuenta técnica <code>backend_sessions_login</code> carece
+            de privilegios administrativos y opera bajo TLS verificado.
+          </p>
+        </div>
+
+        <div class="card">
+          <span class="card-tag tag-orange">4 · Rate Limiting</span>
+          <h3 class="card-title" style="font-size: 18px">Control de Abuso</h3>
+          <p class="muted" style="font-size: 14px; line-height: 1.5; margin: 0">
+            Límites persistidos en PostgreSQL para intentos de login, consultas al tutor RAG y sugerencias de IA en
+            revisión, más cabeceras Helmet y <code>no-store</code>.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>AI Trainer · Seguridad &amp; Cumplimiento</span>
+      <span>Diapositiva 08 / 10</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 9: MOTOR DE IA RESPONSABLE -->
+  <section class="slide slide-dark" id="slide-9">
+    <div class="topbar">
+      <div class="brand">
+        <div class="monogram">AT</div>
+        <div>
+          <div class="brand-title">AI Trainer</div>
+          <div class="brand-sub">Inteligencia Artificial Controlada</div>
+        </div>
+      </div>
+      <span class="pill">08 · Motor RAG &amp; Control de Costos</span>
+    </div>
+
+    <div class="content">
+      <div>
+        <h2>IA precisa, acotada al manual y optimizada en costos</h2>
+        <p class="lead" style="margin-top: 8px">
+          Evita alucinaciones y protege contra inyección de prompts tratando todo texto externo como datos no
+          confiables.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <span class="card-tag">Pipeline RAG con Strict Grounding</span>
+          <h3 class="card-title">¿Cómo responde el Formador Virtual IA?</h3>
+          <ul class="clean muted">
+            <li><strong>1. Verificación previa:</strong> Antes de gastar tokens, valida rol, acceso al documento y que
+              no haya un examen activo.</li>
+            <li><strong>2. Atajo social (0 tokens):</strong> Saludos y cortesías responden al instante sin llamar a
+              OpenAI ni a búsqueda vectorial.</li>
+            <li><strong>3. Búsqueda semántica:</strong> Embeddings de 1536 dims en <code>pgvector</code> con umbral
+              mínimo de similitud (<code>0.35</code>).</li>
+            <li><strong>4. Citas obligatorias:</strong> Si no hay evidencia en el manual, declara transparencia en lugar
+              de inventar respuestas.</li>
+          </ul>
+        </div>
+
+        <div class="card-navy">
+          <span class="card-tag tag-orange">Eficiencia Económica &amp; Voz</span>
+          <h3 class="card-title" style="color: #ffffff">Alto Impacto con Bajo Consumo</h3>
+          <ul class="clean" style="color: #dbeafe">
+            <li><strong>IA con RAG (Embeddings y Vectores):</strong> Usamos RAG con vectores en <code>pgvector</code>
+              para enviar únicamente los fragmentos relevantes y ahorrar tokens frente a enviar todo el manual.</li>
+            <li><strong>Modelo eficiente:</strong> <code>gpt-4o-mini</code> con salidas JSON estrictas validadas por
+              esquema.</li>
+            <li><strong>Voz 100% gratuita en cliente:</strong> Captura con <code>SpeechRecognition</code> y lectura con
+              <code>speechSynthesis</code> del navegador.
+            </li>
+            <li><strong>Historial acotado y seguridad:</strong> Máximo 6 turnos en memoria y anti-Prompt Injection sobre
+              fragmentos delimitados.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>AI Trainer · Arquitectura de IA</span>
+      <span>Diapositiva 09 / 10</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 10: CALIDAD Y CIERRE -->
+  <section class="slide" id="slide-10">
+    <div class="topbar">
+      <div class="brand">
+        <div class="monogram">AT</div>
+        <div>
+          <div class="brand-title">AI Trainer</div>
+          <div class="brand-sub">Calidad, Verificación y Hoja de Ruta</div>
+        </div>
+      </div>
+      <span class="pill pill-orange">09 · Estado y Cierre</span>
+    </div>
+
+    <div class="content">
+      <div class="grid-2" style="align-items: center">
+        <div style="display: flex; flex-direction: column; gap: 18px">
+          <h2>Listo para demostración y validación operativa</h2>
+          <p class="lead">
+            Ambos repositorios cuentan con verificación automática de tipos, linter estricto sin advertencias,
+            pruebas unitarias/integración y compilación limpia para producción.
+          </p>
+          <div class="card" style="padding: 20px">
+            <h3 class="card-title" style="font-size: 18px">Controles de Calidad Verificados</h3>
+            <ul class="clean muted">
+              <li><strong>TypeScript estricto:</strong> <code>tsc -b</code> y <code>tsc --noEmit</code> en 0 errores.
+              </li>
+              <li><strong>ESLint estricto:</strong> <code>--max-warnings 0</code> aprobado en frontend y backend.</li>
+              <li><strong>Pruebas automatizadas:</strong> Vitest + MSW en frontend; Vitest + Supertest en backend.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card-navy" style="display: flex; flex-direction: column; gap: 16px">
+          <span class="card-tag tag-orange" style="width: fit-content">Próximos Pasos Sugeridos</span>
+          <h3 class="card-title" style="color: #ffffff">Despliegue y Escalamiento</h3>
+          <ul class="clean" style="color: #dbeafe">
+            <li>Validar variables de entorno y modo de autenticación en producción (Vercel).</li>
+            <li>Ejecutar piloto controlado con un grupo de formadores y asesores reales.</li>
+            <li>Monitorear métricas de uso, tasas de aprobación 10/10 y consumo de tokens.</li>
+          </ul>
+          <div
+            style="margin-top: 8px; padding-top: 14px; border-top: 1px dashed rgba(255,255,255,0.3); font-size: 14px; color: #ffffff">
+            <strong>E-learning Solutions</strong> · Jersson Osma, Federico Aldana, Juan Avendaño
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>AI Trainer · Gracias por su atención</span>
+      <span>Diapositiva 10 / 10</span>
+    </div>
+  </section>
+  <script>
+    (function () {
+      var slide = new URLSearchParams(location.search).get('slide');
+      if (!slide) return;
+      document.querySelectorAll('.slide').forEach(function (el) {
+        if (el.id !== 'slide-' + slide) el.style.display = 'none';
+      });
+    })();
+  </script>
+</body>
+
+</html>
