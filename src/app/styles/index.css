@@ -61,7 +61,7 @@
   }
 }
 
-@media (min-width: 1280px) and (min-height: 800px) {
+@media (min-width: 1280px) and (min-height: 1000px) {
   .training-route-layout {
     position: fixed;
     inset: 0;
@@ -76,7 +76,7 @@
   }
 }
 
-@media (max-height: 799px) {
+@media (max-height: 999px) {
   .training-route-page {
     min-height: 34rem;
   }
