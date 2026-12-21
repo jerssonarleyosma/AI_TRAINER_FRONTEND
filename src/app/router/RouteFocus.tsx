@@ -13,6 +13,7 @@ export function RouteFocus() {
       '/cohorts': 'Grupos de formación | AI Trainer',
       '/training/calendar': 'Calendario de Capacitación | AI Trainer',
       '/training/materials': 'Gestión de Material Formativo | AI Trainer',
+      '/training/configure': 'Configurar material | AI Trainer',
       '/training/modules': 'Módulos de formación | AI Trainer',
     };
     document.title =

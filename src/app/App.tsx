@@ -4,6 +4,7 @@ import { LoginPage } from '../features/auth/pages/LoginPage';
 import { SessionProvider } from '../features/auth/session/SessionProvider';
 import { WelcomePage } from '../features/welcome/WelcomePage';
 import { TrainingMaterialsPage } from '../features/training/pages/TrainingMaterialsPage';
+import { ConfigureMaterialsPage } from '../features/training/pages/ConfigureMaterialsPage';
 import { TrainingModulesPage } from '../features/training/pages/TrainingModulesPage';
 import { RouteFocus } from './router/RouteFocus';
 import { NotFoundPage } from './pages/NotFoundPage';
@@ -24,6 +25,7 @@ const breadcrumbLabels: Record<string, string> = {
   '/cohorts': 'Grupos de formación',
   '/training/calendar': 'Calendario de Capacitación',
   '/training/materials': 'Gestión de Material Formativo',
+  '/training/configure': 'Configurar material',
   '/training/modules': 'Módulos de formación',
   '/training/exams': 'Historial de exámenes',
   '/training/exams/reviews': 'Calificaciones pendientes',
@@ -104,6 +106,10 @@ export function App() {
                     <Route
                       path="/training/materials"
                       element={<TrainingMaterialsPage />}
+                    />
+                    <Route
+                      path="/training/configure"
+                      element={<ConfigureMaterialsPage />}
                     />
                     <Route
                       path="/training/modules"

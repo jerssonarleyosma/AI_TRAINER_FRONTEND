@@ -6,6 +6,31 @@ export const examCheckpointConfigSchema = z
     durationSeconds: z.number().int().min(15).max(3600),
   })
   .strict();
+
+export const examGeneralSettingsSchema = z
+  .object({
+    documentId: z.uuid(),
+    totalDurationMinutes: z.number().int().min(1).max(240),
+    passingGrade: z.number().min(1).max(10),
+    maxAttempts: z.number().int().min(1).max(20).nullable(),
+  })
+  .strict();
+
+export const examGeneralSettingsInputSchema = z
+  .object({
+    totalDurationMinutes: z.number().int().min(1).max(240),
+    passingGrade: z.number().min(1).max(10),
+    maxAttempts: z.number().int().min(1).max(20).nullable(),
+  })
+  .strict();
+
+export const examGeneralSettingsResponseSchema = successSchema(
+  examGeneralSettingsSchema,
+);
+export type ExamGeneralSettings = z.infer<typeof examGeneralSettingsSchema>;
+export type ExamGeneralSettingsInput = z.infer<
+  typeof examGeneralSettingsInputSchema
+>;
 export const examPreviewSchema = z
   .object({
     documentId: z.uuid(),

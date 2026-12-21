@@ -10,6 +10,7 @@ import {
   Moon,
   PanelLeftClose,
   PanelLeftOpen,
+  SlidersHorizontal,
   Sun,
   UsersRound,
   X,
@@ -72,6 +73,7 @@ export function AppSidebar({
   const isExamReviews = pathname.startsWith('/training/exams/reviews');
   const isModules = pathname.startsWith('/training/modules');
   const isMaterials = pathname.startsWith('/training/materials');
+  const isConfigure = pathname.startsWith('/training/configure');
   const isCampaigns = pathname.startsWith('/campaigns');
   const isCohorts = pathname.startsWith('/cohorts');
   const isCalendar = pathname.startsWith('/training/calendar');
@@ -195,19 +197,34 @@ export function AppSidebar({
         )}
 
         {(role === 'admin' || role === 'formador') && (
-          <Link
-            to="/training/materials"
-            title={collapsed ? 'Material formativo' : undefined}
-            aria-label={collapsed ? 'Material formativo' : undefined}
-            aria-current={isMaterials ? 'page' : undefined}
-            onClick={onCloseMobile}
-            className={navItemClass(isMaterials)}
-          >
-            <BookOpen className="h-4 w-4 shrink-0" aria-hidden />
-            {!collapsed && (
-              <span className="truncate">Material formativo</span>
-            )}
-          </Link>
+          <>
+            <Link
+              to="/training/materials"
+              title={collapsed ? 'Material formativo' : undefined}
+              aria-label={collapsed ? 'Material formativo' : undefined}
+              aria-current={isMaterials ? 'page' : undefined}
+              onClick={onCloseMobile}
+              className={navItemClass(isMaterials)}
+            >
+              <BookOpen className="h-4 w-4 shrink-0" aria-hidden />
+              {!collapsed && (
+                <span className="truncate">Material formativo</span>
+              )}
+            </Link>
+            <Link
+              to="/training/configure"
+              title={collapsed ? 'Configurar material' : undefined}
+              aria-label={collapsed ? 'Configurar material' : undefined}
+              aria-current={isConfigure ? 'page' : undefined}
+              onClick={onCloseMobile}
+              className={navItemClass(isConfigure)}
+            >
+              <SlidersHorizontal className="h-4 w-4 shrink-0" aria-hidden />
+              {!collapsed && (
+                <span className="truncate">Configurar material</span>
+              )}
+            </Link>
+          </>
         )}
 
         {role === 'formador' && (

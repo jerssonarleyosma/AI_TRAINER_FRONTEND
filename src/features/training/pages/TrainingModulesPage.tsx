@@ -12,6 +12,7 @@ import { ApiError } from '../../../shared/api/errors';
 import { PageHeader } from '../../../shared/ui/PageHeader';
 import { StatusNotice } from '../../../shared/ui/StatusNotice';
 import { createTrainingApi } from '../api/training-api';
+import { createCohortsApi } from '../../cohorts/api/cohorts-api';
 import { CourseAssistant } from '../../course-chat/CourseAssistant';
 import { useExams } from '../../exams/state/use-exams';
 import { ExamChatGate } from '../../exams/components/ExamChatGate';
@@ -21,6 +22,7 @@ import { LessonStudyCard } from '../components/LessonStudyCard';
 import type { TrainingCurriculum, TrainingDocument } from '../api/contracts';
 
 const trainingApi = createTrainingApi();
+const cohortsApi = createCohortsApi();
 
 function messageFor(error: unknown): string {
   if (error instanceof ApiError && error.code === 'EXAM_IN_PROGRESS')
@@ -61,6 +63,11 @@ function TrainingModulesContent({
     !state.user.roles.includes('admin') &&
     !state.user.roles.includes('formador') &&
     !state.user.roles.includes('asesor');
+  const isAsesorOnly =
+    state.status === 'authenticated' &&
+    state.user.roles.includes('asesor') &&
+    !state.user.roles.includes('admin') &&
+    !state.user.roles.includes('formador');
   const canStudy =
     state.status === 'authenticated' &&
     state.user.roles.some(
@@ -98,6 +105,7 @@ function TrainingModulesContent({
   const [tutorOpen, setTutorOpen] = useState(true);
   const [tutorFocusKey, setTutorFocusKey] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [hasCohort, setHasCohort] = useState<boolean | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [materialBlocked, setMaterialBlocked] = useState(false);
 
@@ -114,6 +122,18 @@ function TrainingModulesContent({
   useEffect(() => {
     if (!userId || !canStudy) return;
     const controller = new AbortController();
+    if (!requestedDocumentId && isAsesorOnly) {
+      void cohortsApi
+        .listCohorts(controller.signal)
+        .then((res) => {
+          if (!controller.signal.aborted) {
+            setHasCohort(res.data.cohorts.length > 0);
+          }
+        })
+        .catch(() => {
+          if (!controller.signal.aborted) setHasCohort(false);
+        });
+    }
     void trainingApi
       .listDocuments(controller.signal)
       .then(async (response) => {
@@ -159,7 +179,7 @@ function TrainingModulesContent({
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [userId, canStudy, requestedDocumentId, exams]);
+  }, [userId, canStudy, requestedDocumentId, exams, isAsesorOnly]);
 
   if (state.status !== 'authenticated') return null;
   if (!canStudy) {
@@ -226,6 +246,15 @@ function TrainingModulesContent({
           </div>
         )}
 
+        {isAsesorOnly && hasCohort === false && (
+          <div className="mb-4">
+            <StatusNotice title="Pendiente de asignación a campaña/grupo">
+              Aún no estás inscrito en ninguna campaña o grupo de formación. Cuando tu
+              formador o gerente te asigne a un grupo, verás aquí tus cursos publicados.
+            </StatusNotice>
+          </div>
+        )}
+
         {error && (
           <div className="mb-4">
             <StatusNotice title="No se pudo completar la operación" tone="error">
@@ -235,10 +264,11 @@ function TrainingModulesContent({
         )}
 
         <CourseCatalog
-          documents={documents}
+          documents={isAsesorOnly && hasCohort === false ? [] : documents}
           loading={loading}
           onSelectDocument={onSelectDocument}
           isStaff={isStaff}
+          isAsesor={isAsesorOnly}
         />
       </div>
     );
@@ -386,15 +416,20 @@ function TrainingModulesContent({
                     )
                   }
                   examSlot={
-                    isStaff ? undefined : (
-                      <PresentExam
-                        documentId={curriculum.document.id}
-                        compact
-                        locked={visitedLessons.size < curriculum.lessons.length}
-                        reviewedCount={visitedLessons.size}
-                        totalLessons={curriculum.lessons.length}
-                      />
-                    )
+                    isStaff ? undefined : (() => {
+                      const reviewedCount = curriculum.lessons.filter((_, idx) =>
+                        visitedLessons.has(idx),
+                      ).length;
+                      return (
+                        <PresentExam
+                          documentId={curriculum.document.id}
+                          compact
+                          locked={reviewedCount < curriculum.lessons.length}
+                          reviewedCount={reviewedCount}
+                          totalLessons={curriculum.lessons.length}
+                        />
+                      );
+                    })()
                   }
                 />
               )}

@@ -33,6 +33,7 @@ export function AsesorDashboardPage() {
   const [cohortSummary, setCohortSummary] = useState<AdvisorProgressSummary | null>(null);
   const [activeCohort, setActiveCohort] = useState<Cohort | null>(null);
   const [cohortCoursesCount, setCohortCoursesCount] = useState(0);
+  const [hasCohort, setHasCohort] = useState<boolean | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -46,29 +47,42 @@ export function AsesorDashboardPage() {
     void cohortsApi
       .listCohorts(controller.signal)
       .then(async (res) => {
-        const firstCohort = res.data.cohorts[0];
-        if (!firstCohort) return;
-        const cal = await cohortsApi.getCalendar(firstCohort.id, controller.signal);
-        setActiveCohort(cal.data.cohort);
-        setCohortSummary(cal.data.summary);
+        if (res.data.cohorts.length === 0) {
+          setHasCohort(false);
+          return;
+        }
+        setHasCohort(true);
+        const calendars = await Promise.all(
+          res.data.cohorts.map((c) => cohortsApi.getCalendar(c.id, controller.signal)),
+        );
+        if (controller.signal.aborted) return;
+        const firstCal = calendars[0];
+        if (firstCal) {
+          setActiveCohort(firstCal.data.cohort);
+          setCohortSummary(firstCal.data.summary);
+        }
         const docIds = new Set(
-          cal.data.days.flatMap((d) => d.items.map((i) => i.documentId)),
+          calendars.flatMap((cal) =>
+            cal.data.days.flatMap((d) => d.items.map((i) => i.documentId)),
+          ),
         );
         setCohortCoursesCount(docIds.size);
       })
       .catch(() => {
-        // Sin cohorte activa asignada
+        if (!controller.signal.aborted) setHasCohort(false);
       });
 
     return () => controller.abort();
   }, []);
 
   const effectiveMaterialCount =
-    summary !== null
-      ? Math.max(summary.materialCount, cohortCoursesCount)
-      : cohortCoursesCount > 0
-        ? cohortCoursesCount
-        : undefined;
+    hasCohort === false
+      ? 0
+      : summary !== null
+        ? Math.max(summary.materialCount, cohortCoursesCount)
+        : cohortCoursesCount > 0
+          ? cohortCoursesCount
+          : undefined;
 
   const metrics: DashboardMetric[] = [
     {
@@ -106,6 +120,14 @@ export function AsesorDashboardPage() {
       />
 
       <ExamDashboardStatus />
+      {hasCohort === false && (
+        <div className="mb-4">
+          <StatusNotice title="Pendiente de asignación a campaña/grupo">
+            Aún no estás inscrito en ninguna campaña o grupo de formación. Cuando tu
+            formador o gerente te asigne a un grupo, verás aquí tus cursos y evaluaciones.
+          </StatusNotice>
+        </div>
+      )}
       <CatchupBanner summary={cohortSummary} cohortName={activeCohort?.name} />
       {summaryError && (
         <div className="mb-4">

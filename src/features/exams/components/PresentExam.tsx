@@ -121,9 +121,25 @@ export function PresentExam({
             </span>
             <span className="hidden @md:inline">
               {remaining === 1
-                ? 'Falta 1 lección'
-                : `Faltan ${remaining} lecciones`}
+                ? 'Revisa la 1 lección restante'
+                : `Revisa las ${remaining} lecciones restantes`}
             </span>
+          </span>
+        ) : !state.active && preview?.documentId === documentId && !preview.ready ? (
+          <span
+            title="Examen pendiente de configurar por el formador"
+            className="whitespace-nowrap font-mono text-[11px] font-bold text-amber-700 dark:text-amber-300"
+          >
+            Examen sin configurar
+          </span>
+        ) : !state.active && previewError ? (
+          <span
+            title="Examen pendiente de configurar por el formador"
+            className="whitespace-nowrap font-mono text-[11px] font-bold text-amber-700 dark:text-amber-300"
+          >
+            {previewError.code === 'EXAMS_NOT_READY'
+              ? 'Exámenes deshabilitados'
+              : 'Examen sin configurar'}
           </span>
         ) : (
           preview?.documentId === documentId &&
@@ -148,11 +164,13 @@ export function PresentExam({
             onClick={() => setConfirming(true)}
             title={
               locked
-                ? 'Completa todas las lecciones del curso para habilitar el examen'
+                ? remaining === 1
+                  ? 'Revisa la 1 lección restante para habilitar el examen'
+                  : `Revisa las ${remaining} lecciones restantes para habilitar el examen`
                 : !canStart
                   ? 'Solo los asesores pueden presentar el examen'
                   : !ready
-                    ? 'Examen no disponible todavía'
+                    ? 'Examen pendiente de configurar por el formador'
                     : 'Presentar examen final'
             }
             className="inline-flex min-h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border-2 border-atento-primary bg-[#E85A2A] px-2.5 py-1.5 text-xs font-bold text-white shadow-[2px_2px_0px_#0F172A] transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-45 @md:px-3.5"
@@ -223,6 +241,13 @@ export function PresentExam({
       ) : (
         <p role="status">Comprobando configuración del examen…</p>
       )}
+      {locked && !state.active && reviewedCount !== undefined && totalLessons !== undefined && (
+        <p className="text-sm font-semibold text-amber-700 dark:text-amber-300">
+          {totalLessons - reviewedCount === 1
+            ? 'Revisa la 1 lección restante para habilitar el examen.'
+            : `Revisa las ${Math.max(0, totalLessons - reviewedCount)} lecciones restantes para habilitar el examen.`}
+        </p>
+      )}
       {state.active ? (
         <Link
           className="inline-flex min-h-11 items-center font-bold text-atento-secondary underline"
@@ -232,7 +257,7 @@ export function PresentExam({
         </Link>
       ) : !confirming ? (
         <Button
-          disabled={!canStart || busy || !ready}
+          disabled={locked || !canStart || busy || !ready}
           onClick={() => setConfirming(true)}
         >
           Presentar examen

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ApiError } from '../../../shared/api/errors';
 import { Button } from '../../../shared/ui/Button';
 import { StatusNotice } from '../../../shared/ui/StatusNotice';
@@ -8,6 +8,7 @@ import type {
   TrainingQuiz,
 } from '../../training/api/contracts';
 import { createExamsApi } from '../api/exams-api';
+import { getExamSettings, saveExamSettings } from '../api/exam-settings-api';
 import type {
   ExamCheckpointConfiguration,
   ExamPreview,
@@ -35,14 +36,17 @@ export function ExamConfiguration({
   contentVersion: TrainingCurriculum | null;
   disabled: boolean;
 }) {
-  const [api] = useState(createExamsApi);
-  const [training] = useState(createTrainingApi);
+  const api = useMemo(() => createExamsApi(), []);
+  const training = useMemo(() => createTrainingApi(), []);
   const [config, setConfig] = useState<Configuration>({
     checkpoints: null,
     preview: null,
     bank: null,
     error: null,
   });
+  const [totalMinutes, setTotalMinutes] = useState(15);
+  const [passingGrade, setPassingGrade] = useState(7.0);
+  const [maxAttempts, setMaxAttempts] = useState<string>('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -55,16 +59,17 @@ export function ExamConfiguration({
   const reload = () => setRequest((value) => value + 1);
 
   const load = useCallback(
-    async (signal: AbortSignal) => {
+    async () => {
       // Un currículo legacy inválido no debe ocultar los checkpoints pendientes.
-      const [checkpoints, preview, bank] = await Promise.allSettled([
-        api.getCheckpoints(documentId, signal),
-        api.getPreview(documentId, signal),
-        training.getCurriculum(documentId, signal).then((response) => {
+      const [checkpoints, preview, bank, settingsRes] = await Promise.allSettled([
+        api.getCheckpoints(documentId),
+        api.getPreview(documentId),
+        training.getCurriculum(documentId).then((response) => {
           if (response.data.document.id !== documentId)
             throw new ApiError('contract');
           return response.data.quizzes;
         }),
+        getExamSettings(documentId),
       ]);
       const failure = [checkpoints, preview, bank].find(
         (result) => result.status === 'rejected',
@@ -74,6 +79,8 @@ export function ExamConfiguration({
           checkpoints.status === 'fulfilled' ? checkpoints.value : null,
         preview: preview.status === 'fulfilled' ? preview.value : null,
         bank: bank.status === 'fulfilled' ? bank.value : null,
+        settings:
+          settingsRes.status === 'fulfilled' ? settingsRes.value : null,
         error: failure?.status === 'rejected' ? asError(failure.reason) : null,
       };
     },
@@ -81,23 +88,51 @@ export function ExamConfiguration({
   );
 
   useEffect(() => {
-    const abort = new AbortController();
-    void load(abort.signal).then((value) => {
-      if (!abort.signal.aborted) {
-        setConfig(value);
-        setLoadedVersion({ value: contentVersion });
-        setLoading(false);
-        setSaving(false);
-      }
-    });
+    let cancelled = false;
+    void load()
+      .then((value) => {
+        if (!cancelled) {
+          setConfig(value);
+          if (value.settings) {
+            setTotalMinutes(value.settings.totalDurationMinutes);
+            setPassingGrade(value.settings.passingGrade);
+            setMaxAttempts(
+              value.settings.maxAttempts === null
+                ? ''
+                : String(value.settings.maxAttempts),
+            );
+          }
+          setLoadedVersion({ value: contentVersion });
+          setLoading(false);
+          setSaving(false);
+        }
+      })
+      .catch((err: unknown) => {
+        console.error('[ExamConfiguration load]', err);
+        if (!cancelled) {
+          setConfig((prev) => ({
+            ...prev,
+            error: err instanceof ApiError ? err : new ApiError('network'),
+          }));
+          setLoading(false);
+          setSaving(false);
+        }
+      });
     return () => {
-      abort.abort();
-      flight.current?.abort();
+      cancelled = true;
     };
   }, [load, contentVersion, request]);
 
-  async function save(action: (signal: AbortSignal) => Promise<void>) {
-    if (flight.current || disabled || loading || config.error || writeError)
+  async function save(
+    action: (signal: AbortSignal) => Promise<void>,
+    allowOnError = false,
+  ) {
+    if (
+      flight.current ||
+      disabled ||
+      loading ||
+      (!allowOnError && (config.error || writeError))
+    )
       return;
     const abort = new AbortController();
     flight.current = abort;
@@ -108,7 +143,7 @@ export function ExamConfiguration({
     try {
       await action(abort.signal);
       saved = true;
-      const refreshed = await load(abort.signal);
+      const refreshed = await load();
       if (!abort.signal.aborted) {
         setConfig(refreshed);
         setLoadedVersion({ value: contentVersion });
@@ -119,12 +154,15 @@ export function ExamConfiguration({
         );
       }
     } catch (failure) {
+      console.error('[ExamConfiguration save]', failure);
       if (!abort.signal.aborted) {
         setWriteError(asError(failure));
         setNotice(
           saved
             ? 'El guardado fue confirmado, pero la actualización falló.'
-            : 'No se confirmó el guardado. Actualiza la configuración antes de volver a guardar.',
+            : failure instanceof Error && !(failure instanceof ApiError)
+              ? `Error interno: ${failure.message}`
+              : 'No se confirmó el guardado. Actualiza la configuración antes de volver a guardar.',
         );
       }
     } finally {
@@ -132,6 +170,7 @@ export function ExamConfiguration({
       if (!abort.signal.aborted) setSaving(false);
     }
   }
+  const generalLocked = disabled || loading || saving;
   const locked =
     disabled ||
     loading ||
@@ -142,16 +181,83 @@ export function ExamConfiguration({
   return (
     <section
       aria-labelledby="exam-config-title"
-      className="mt-5 space-y-4 rounded-2xl border-2 border-atento-primary bg-white p-5 shadow-[4px_4px_0px_#0F172A]"
+      className="mt-5 space-y-4 rounded-2xl border-2 border-atento-primary bg-white p-5 shadow-[4px_4px_0px_#0F172A] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
     >
       <h3 id="exam-config-title" className="text-xl font-black">
         Configuración del examen final
       </h3>
-      <p className="text-sm">
-        Configura entre 15 y 3600 segundos por pregunta incluida. No se usan los
-        minutos de las lecciones ni tiempos predeterminados. Cambiar esta
-        configuración no modifica intentos ya iniciados.
+      <p className="text-sm text-slate-600 dark:text-slate-300">
+        Configura los parámetros generales del examen (tiempo total, nota mínima e intentos).
+        Al guardar, el tiempo se distribuye automáticamente entre todas las preguntas generadas por la IA para habilitar el examen de inmediato.
       </p>
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          void save(
+            async (signal) => {
+              await saveExamSettings(
+                documentId,
+                {
+                  totalDurationMinutes: Math.max(1, Math.min(240, Math.round(totalMinutes))),
+                  passingGrade: Math.max(1, Math.min(10, Number(passingGrade))),
+                  maxAttempts: maxAttempts.trim() === '' ? null : Math.max(1, Math.min(20, Number(maxAttempts))),
+                },
+                signal,
+              );
+            },
+            true,
+          );
+        }}
+        className="grid grid-cols-1 gap-3 rounded-xl border-2 border-slate-200 bg-slate-50 p-4 sm:grid-cols-4 sm:items-end dark:border-slate-700 dark:bg-slate-800/70"
+      >
+        <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">
+          Tiempo total (minutos)
+          <input
+            type="number"
+            min={1}
+            max={240}
+            required
+            disabled={generalLocked}
+            value={totalMinutes}
+            onChange={(e) => setTotalMinutes(Number(e.target.value))}
+            className="mt-1 w-full rounded-lg border-2 border-atento-primary bg-white px-3 py-2 text-sm font-semibold text-slate-900 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
+          />
+        </label>
+        <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">
+          Nota mínima (1.0 - 10.0)
+          <input
+            type="number"
+            min={1}
+            max={10}
+            step={0.5}
+            required
+            disabled={generalLocked}
+            value={passingGrade}
+            onChange={(e) => setPassingGrade(Number(e.target.value))}
+            className="mt-1 w-full rounded-lg border-2 border-atento-primary bg-white px-3 py-2 text-sm font-semibold text-slate-900 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
+          />
+        </label>
+        <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">
+          Máximo de intentos (vacío = ilimitado)
+          <input
+            type="number"
+            min={1}
+            max={20}
+            placeholder="Ilimitados"
+            disabled={generalLocked}
+            value={maxAttempts}
+            onChange={(e) => setMaxAttempts(e.target.value)}
+            className="mt-1 w-full rounded-lg border-2 border-atento-primary bg-white px-3 py-2 text-sm font-semibold text-slate-900 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
+          />
+        </label>
+        <button
+          type="submit"
+          disabled={generalLocked}
+          className="inline-flex min-h-10 items-center justify-center rounded-lg border-2 border-atento-primary bg-[#E85A2A] px-4 text-xs font-bold text-white shadow-[2px_2px_0px_#0F172A] transition hover:opacity-95 disabled:opacity-50"
+        >
+          {saving ? 'Guardando…' : 'Guardar configuración general'}
+        </button>
+      </form>
       {loading && <p role="status">Cargando configuración…</p>}
       {saving && <p role="status">Guardando y comprobando configuración…</p>}
       {notice && (

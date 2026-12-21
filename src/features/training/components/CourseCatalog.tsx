@@ -40,6 +40,7 @@ type CourseCatalogProps = {
   loading: boolean;
   onSelectDocument: (id: string) => void;
   isStaff?: boolean;
+  isAsesor?: boolean;
 };
 
 export function CourseCatalog({
@@ -47,10 +48,13 @@ export function CourseCatalog({
   loading,
   onSelectDocument,
   isStaff = false,
+  isAsesor = false,
 }: CourseCatalogProps) {
   const [cohortMetaByDoc, setCohortMetaByDoc] = useState<
     Record<string, CohortCourseMeta>
   >({});
+  const [cohortsLoaded, setCohortsLoaded] = useState(isStaff);
+  const isCohortsLoaded = isStaff || cohortsLoaded;
 
   useEffect(() => {
     if (isStaff) return;
@@ -58,41 +62,57 @@ export function CourseCatalog({
     void cohortsApi
       .listCohorts(controller.signal)
       .then(async (res) => {
-        const firstCohort = res.data.cohorts[0];
-        if (!firstCohort) return;
-        const cal = await cohortsApi.getCalendar(firstCohort.id, controller.signal);
+        if (res.data.cohorts.length === 0) {
+          setCohortMetaByDoc({});
+          setCohortsLoaded(true);
+          return;
+        }
+        const calendars = await Promise.all(
+          res.data.cohorts.map((cohort) =>
+            cohortsApi.getCalendar(cohort.id, controller.signal),
+          ),
+        );
         if (controller.signal.aborted) return;
         const nextMap: Record<string, CohortCourseMeta> = {};
-        for (const day of cal.data.days) {
-          for (const item of day.items) {
-            nextMap[item.documentId] = {
-              campaignName: cal.data.cohort.campaignName,
-              cohortName: cal.data.cohort.name,
-              dayNumber: day.dayNumber,
-              scheduledDate: day.scheduledDate,
-              startTime: day.startTime,
-              endTime: day.endTime,
-              isAiEnabled: day.isAiEnabled,
-              notes: day.notes,
-              itemOrder: item.itemOrder,
-              passed: item.passed,
-              bestGrade: item.bestGrade,
-              passingGrade: item.passingGrade,
-              latestExamStatus: item.latestExamStatus,
-              canAccess: item.canAccess,
-              blockingDayNumber: day.blockingDayNumber,
-            };
+        for (const cal of calendars) {
+          for (const day of cal.data.days) {
+            for (const item of day.items) {
+              nextMap[item.documentId] = {
+                campaignName: cal.data.cohort.campaignName,
+                cohortName: cal.data.cohort.name,
+                dayNumber: day.dayNumber,
+                scheduledDate: day.scheduledDate,
+                startTime: day.startTime,
+                endTime: day.endTime,
+                isAiEnabled: day.isAiEnabled,
+                notes: day.notes,
+                itemOrder: item.itemOrder,
+                passed: item.passed,
+                bestGrade: item.bestGrade,
+                passingGrade: item.passingGrade,
+                latestExamStatus: item.latestExamStatus,
+                canAccess: item.canAccess,
+                blockingDayNumber: day.blockingDayNumber,
+              };
+            }
           }
         }
         setCohortMetaByDoc(nextMap);
+        setCohortsLoaded(true);
       })
-      .catch(() => undefined);
+      .catch(() => {
+        if (!controller.signal.aborted) setCohortsLoaded(true);
+      });
 
     return () => controller.abort();
   }, [isStaff]);
 
   const orderedDocs = useMemo(() => {
-    return [...documents].sort((a, b) => {
+    const baseDocs =
+      isAsesor && isCohortsLoaded
+        ? documents.filter((doc) => Boolean(cohortMetaByDoc[doc.id]))
+        : documents;
+    return [...baseDocs].sort((a, b) => {
       const ma = cohortMetaByDoc[a.id];
       const mb = cohortMetaByDoc[b.id];
       if (ma && mb) {
@@ -104,7 +124,7 @@ export function CourseCatalog({
       if (mb) return 1;
       return 0;
     });
-  }, [documents, cohortMetaByDoc]);
+  }, [documents, cohortMetaByDoc, isAsesor, isCohortsLoaded]);
 
   if (loading) {
     return (

@@ -27,7 +27,7 @@ import type {
   TrainingDocument,
   TrainingLesson,
 } from '../api/contracts';
-import { ExamConfiguration } from '../../exams/components/ExamConfiguration';
+import { statusLabels, statusStyle } from '../utils/material-status';
 
 const trainingApi = createTrainingApi();
 const maxFileSize = 25 * 1024 * 1024;
@@ -36,13 +36,6 @@ const allowedTypes: Record<string, UploadInput['mimeType']> = {
   docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   txt: 'text/plain',
   md: 'text/markdown',
-};
-const statusLabels: Record<TrainingDocument['status'], string> = {
-  uploaded: 'Subido',
-  processing: 'Procesando con IA…',
-  ready: 'Listo para revisión',
-  published: 'Publicado',
-  error: 'Error',
 };
 
 function messageFor(error: unknown): string {
@@ -56,20 +49,14 @@ function getMimeType(fileName: string): UploadInput['mimeType'] | null {
   return allowedTypes[extension] ?? null;
 }
 
-function statusStyle(status: TrainingDocument['status']) {
-  if (status === 'error') return 'bg-[#FEE2E2] text-[#DC2626]';
-  if (status === 'ready') return 'bg-[#DBEAFE] text-atento-secondary';
-  if (status === 'published') return 'bg-[#DCFCE7] text-[#166534]';
-  if (status === 'processing') return 'bg-[#FFF1E9] text-[#B93812]';
-  return 'bg-white text-atento-primary';
-}
-
 export function TrainingMaterialsPage() {
   const { state } = useSession();
   const userId = state.status === 'authenticated' ? state.user.id : null;
   const canManage =
     state.status === 'authenticated' &&
     state.user.roles.some((role) => role === 'admin' || role === 'formador');
+  const isAdmin =
+    state.status === 'authenticated' && state.user.roles.includes('admin');
 
   const [documents, setDocuments] = useState<TrainingDocument[]>([]);
   const [selectedDocument, setSelectedDocument] =
@@ -233,23 +220,6 @@ export function TrainingMaterialsPage() {
     }
   }
 
-  async function saveLesson(lesson: TrainingLesson, revision: LessonRevision) {
-    if (!selectedDocument) return;
-    setBusy(true);
-    setError(null);
-    try {
-      await trainingApi.updateLesson(selectedDocument.id, lesson.id, revision);
-      const response = await trainingApi.getCurriculum(selectedDocument.id);
-      setCurriculum(response.data);
-      setNotice('Revisión guardada.');
-    } catch (failure) {
-      setError(messageFor(failure));
-      throw failure;
-    } finally {
-      setBusy(false);
-    }
-  }
-
   return (
     <div className="training-route-page flex min-h-0 w-full flex-1 flex-col">
       <PageHeader
@@ -331,25 +301,27 @@ export function TrainingMaterialsPage() {
                   placeholder="Ej. Onboarding 2026"
                 />
               </label>
-              <label
-                className="block text-sm font-bold dark:text-white"
-                htmlFor="training-audience"
-              >
-                Público objetivo
-                <StyledSelect
-                  id="training-audience"
-                  value={audience}
-                  onChange={(event) =>
-                    setAudience(event.target.value as DocumentAudience)
-                  }
-                  wrapperClassName="mt-1.5 w-full"
-                  className="w-full"
+              {isAdmin && (
+                <label
+                  className="block text-sm font-bold dark:text-white"
+                  htmlFor="training-audience"
                 >
-                  <option value="training">Capacitación (Grupos)</option>
-                  <option value="staff">Staff Atento (Libre)</option>
-                  <option value="all">Ambos (Grupos + Staff)</option>
-                </StyledSelect>
-              </label>
+                  Público objetivo
+                  <StyledSelect
+                    id="training-audience"
+                    value={audience}
+                    onChange={(event) =>
+                      setAudience(event.target.value as DocumentAudience)
+                    }
+                    wrapperClassName="mt-1.5 w-full"
+                    className="w-full"
+                  >
+                    <option value="training">Capacitación (Grupos)</option>
+                    <option value="staff">Staff Atento (Libre)</option>
+                    <option value="all">Ambos (Grupos + Staff)</option>
+                  </StyledSelect>
+                </label>
+              )}
               <label
                 className="block text-sm font-bold dark:text-white"
                 htmlFor="training-description"
@@ -462,34 +434,45 @@ export function TrainingMaterialsPage() {
                   <h2 className="mt-1 text-2xl font-black tracking-[-0.03em] dark:text-white">
                     {selectedDocument.title}
                   </h2>
-                  <div className="mt-2 flex items-center gap-2">
-                    <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
-                      Público:
-                    </span>
-                    <StyledSelect
-                      aria-label="Público del material"
-                      value={selectedDocument.audience ?? 'training'}
-                      disabled={busy}
-                      onChange={(event) => {
-                        const nextAudience = event.target.value as DocumentAudience;
-                        setBusy(true);
-                        setError(null);
-                        void trainingApi
-                          .updateAudience(selectedDocument.id, nextAudience)
-                          .then((res) => {
-                            setSelectedDocument(res.data.document);
-                            setNotice('Público objetivo actualizado.');
-                            return loadDocuments();
-                          })
-                          .catch((failure: unknown) => setError(messageFor(failure)))
-                          .finally(() => setBusy(false));
-                      }}
-                    >
-                      <option value="training">Capacitación (Grupos)</option>
-                      <option value="staff">Staff Atento (Libre)</option>
-                      <option value="all">Ambos (Grupos + Staff)</option>
-                    </StyledSelect>
-                  </div>
+                  {isAdmin ? (
+                    <div className="mt-2 flex items-center gap-2">
+                      <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                        Público:
+                      </span>
+                      <StyledSelect
+                        aria-label="Público del material"
+                        value={selectedDocument.audience ?? 'training'}
+                        disabled={busy}
+                        onChange={(event) => {
+                          const nextAudience = event.target.value as DocumentAudience;
+                          setBusy(true);
+                          setError(null);
+                          void trainingApi
+                            .updateAudience(selectedDocument.id, nextAudience)
+                            .then((res) => {
+                              setSelectedDocument(res.data.document);
+                              setNotice('Público objetivo actualizado.');
+                              return loadDocuments();
+                            })
+                            .catch((failure: unknown) => setError(messageFor(failure)))
+                            .finally(() => setBusy(false));
+                        }}
+                      >
+                        <option value="training">Capacitación (Grupos)</option>
+                        <option value="staff">Staff Atento (Libre)</option>
+                        <option value="all">Ambos (Grupos + Staff)</option>
+                      </StyledSelect>
+                    </div>
+                  ) : (
+                    <p className="mt-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400">
+                      Público:{' '}
+                      {selectedDocument.audience === 'staff'
+                        ? 'Staff Atento (Libre)'
+                        : selectedDocument.audience === 'all'
+                          ? 'Ambos (Grupos + Staff)'
+                          : 'Capacitación (Grupos)'}
+                    </p>
+                  )}
                 </div>
                 {selectedDocument.status === 'uploaded' ||
                   selectedDocument.status === 'error' ? (
@@ -545,25 +528,26 @@ export function TrainingMaterialsPage() {
                     Cargando contenido…
                   </div>
                 )}
-              {curriculum && (
-                <CurriculumReview
-                  key={selectedDocument.id}
-                  curriculum={curriculum}
-                  editable={selectedDocument.status === 'ready'}
-                  saving={busy}
-                  onSave={saveLesson}
-                />
-              )}
               {(selectedDocument.status === 'ready' ||
-                selectedDocument.status === 'published') &&
-                (state.user.roles.includes('admin') ||
-                  selectedDocument.createdBy === state.user.id) && (
-                  <ExamConfiguration
-                    key={selectedDocument.id}
-                    documentId={selectedDocument.id}
-                    contentVersion={curriculum}
-                    disabled={busy}
-                  />
+                selectedDocument.status === 'published') && (
+                  <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-xl border-2 border-atento-primary bg-[#EFF6FF] p-4 dark:border-slate-700 dark:bg-blue-950/30">
+                    <div>
+                      <p className="font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-atento-secondary dark:text-blue-300">
+                        {curriculum
+                          ? `${curriculum.lessons.length} lecciones · ${curriculum.quizzes.length} preguntas generadas`
+                          : 'Material listo'}
+                      </p>
+                      <p className="mt-1 text-sm text-slate-700 dark:text-slate-200">
+                        Edita las lecciones y configura preguntas, tipos y tiempos del examen desde el módulo dedicado.
+                      </p>
+                    </div>
+                    <Link
+                      to="/training/configure"
+                      className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl border-2 border-atento-primary bg-[#E85A2A] px-4 text-xs font-bold text-white shadow-[3px_3px_0px_#0F172A] transition hover:-translate-y-0.5"
+                    >
+                      Ir a Configurar material →
+                    </Link>
+                  </div>
                 )}
             </>
           ) : null}
@@ -603,7 +587,7 @@ function MaterialSelector({
         </p>
       ) : (
         <ul className="grid gap-2 overflow-y-auto overscroll-contain pr-1 py-1 sm:grid-cols-2 2xl:grid-cols-3">
-          {documents.map((document) => {
+          {Array.from(new Map(documents.map((d) => [d.id, d])).values()).map((document) => {
             const isSelected = selectedDocument?.id === document.id;
             return (
               <li key={document.id}>
@@ -645,7 +629,7 @@ function MaterialSelector({
   );
 }
 
-function CurriculumReview({
+export function CurriculumReview({
   curriculum,
   editable,
   saving,

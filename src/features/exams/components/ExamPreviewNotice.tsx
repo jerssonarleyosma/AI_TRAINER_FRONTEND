@@ -19,8 +19,8 @@ export function ExamPreviewNotice({ preview }: { preview: ExamPreview }) {
         </p>
       ) : (
         <p>
-          Falta configurar el examen. El formador debe revisar las preguntas y
-          sus tiempos. No se puede iniciar todavía.
+          Examen pendiente de configurar por el formador. Debe revisar las
+          preguntas y sus tiempos antes de poder iniciarlo.
         </p>
       )}
       {preview.questionCount > 50 && (

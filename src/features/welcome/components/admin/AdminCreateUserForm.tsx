@@ -28,9 +28,17 @@ export function AdminCreateUserForm({
   const [campaignId, setCampaignId] = useState('');
   const [saving, setSaving] = useState(false);
 
+  const requiresCampaign = role !== 'admin' && role !== 'staff';
+
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
-    if (!firstName.trim() || !lastName.trim() || !email.trim() || password.length < 8) {
+    if (
+      !firstName.trim() ||
+      !lastName.trim() ||
+      !email.trim() ||
+      password.length < 8 ||
+      (requiresCampaign && !campaignId)
+    ) {
       return;
     }
     setSaving(true);
@@ -110,9 +118,12 @@ export function AdminCreateUserForm({
           aria-label="Campaña del nuevo usuario"
           value={campaignId}
           onChange={(e) => setCampaignId(e.target.value)}
+          required={requiresCampaign}
           wrapperClassName="md:col-span-1"
         >
-          <option value="">Campaña...</option>
+          <option value="">
+            {requiresCampaign ? 'Campaña *' : 'Sin campaña (opcional)'}
+          </option>
           {campaigns.map((camp) => (
             <option key={camp.id} value={camp.id}>
               {camp.name}

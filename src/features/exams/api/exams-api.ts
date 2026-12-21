@@ -13,7 +13,10 @@ import {
   examPreviewResponseSchema,
   examCheckpointConfigurationResponseSchema,
   examCheckpointConfigSchema,
+  examGeneralSettingsInputSchema,
+  examGeneralSettingsResponseSchema,
   type ExamBankQuestion,
+  type ExamGeneralSettingsInput,
   type ExamReviewInput,
   type ExamSaveInput,
 } from './contracts';
@@ -31,6 +34,32 @@ export function createExamsApi(client = createApiClient()) {
       `/api/training/exams/documents/${safeId}/preview`,
       examPreviewResponseSchema,
       { ...(signal ? { signal } : {}) },
+    );
+    if (response.data.documentId !== safeId) throw new ApiError('contract');
+    return response.data;
+  }
+  async function getSettings(documentId: string, signal?: AbortSignal) {
+    const safeId = input(z.uuid(), documentId);
+    const response = await client.get(
+      `/api/training/exams/documents/${safeId}/settings`,
+      examGeneralSettingsResponseSchema,
+      { ...(signal ? { signal } : {}) },
+    );
+    if (response.data.documentId !== safeId) throw new ApiError('contract');
+    return response.data;
+  }
+  async function saveSettings(
+    documentId: string,
+    value: ExamGeneralSettingsInput,
+    signal?: AbortSignal,
+  ) {
+    const safeId = input(z.uuid(), documentId);
+    const body = input(examGeneralSettingsInputSchema, value);
+    const response = await client.put(
+      `/api/training/exams/documents/${safeId}/settings`,
+      examGeneralSettingsResponseSchema,
+      body,
+      { ...(signal ? { signal } : {}), retryCsrfOnce: true },
     );
     if (response.data.documentId !== safeId) throw new ApiError('contract');
     return response.data;
@@ -185,6 +214,8 @@ export function createExamsApi(client = createApiClient()) {
 
   return {
     getPreview,
+    getSettings,
+    saveSettings,
     getCheckpoints,
     configureCheckpoint,
     startAttempt,

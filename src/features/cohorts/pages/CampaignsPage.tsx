@@ -3,6 +3,7 @@ import { Briefcase, Pencil, Plus, Trash2, UserMinus, UserPlus } from 'lucide-rea
 import { PageHeader } from '../../../shared/ui/PageHeader';
 import { StatusNotice } from '../../../shared/ui/StatusNotice';
 import { StyledSelect } from '../../../shared/ui/StyledSelect';
+import { useSession } from '../../auth/session/use-session';
 import { createCohortsApi } from '../api/cohorts-api';
 import type { Campaign, DirectoryUser } from '../api/contracts';
 
@@ -14,6 +15,9 @@ function formatUserName(user: DirectoryUser): string {
 }
 
 export function CampaignsPage() {
+  const { state: session } = useSession();
+  const isAdmin =
+    session.status === 'authenticated' && session.user.roles.includes('admin');
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [formadores, setFormadores] = useState<DirectoryUser[]>([]);
   const [loading, setLoading] = useState(true);
@@ -155,7 +159,11 @@ export function CampaignsPage() {
       <PageHeader
         icon={Briefcase}
         title="Gestión de Campañas"
-        subtitle="Crea campañas operativas y asigna gerentes y formadores responsables."
+        subtitle={
+          isAdmin
+            ? 'Crea campañas operativas y asigna gerentes y formadores responsables.'
+            : 'Gestiona formadores y grupos dentro de tus campañas asignadas.'
+        }
       />
 
       {error && (
@@ -164,47 +172,51 @@ export function CampaignsPage() {
         </StatusNotice>
       )}
 
-      <form
-        onSubmit={(e) => void handleCreateCampaign(e)}
-        className="rounded-2xl border-2 border-atento-primary bg-white p-4 shadow-[4px_4px_0px_#0F172A] dark:border-slate-700 dark:bg-slate-900"
-      >
-        <h2 className="text-sm font-black uppercase tracking-wider text-slate-800 dark:text-slate-100">
-          Nueva campaña
-        </h2>
-        <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-12">
-          <input
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Nombre de la campaña (ej. Soporte N1)"
-            required
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 md:col-span-4"
-          />
-          <input
-            type="text"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="Descripción breve (opcional)"
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 md:col-span-6"
-          />
-          <button
-            type="submit"
-            disabled={saving}
-            className="inline-flex items-center justify-center gap-2 rounded-lg border-2 border-atento-primary bg-[#E85A2A] px-4 py-2 text-sm font-bold text-white shadow-[2px_2px_0px_#0F172A] transition hover:-translate-y-0.5 disabled:opacity-60 md:col-span-2"
-          >
-            <Plus className="h-4 w-4" aria-hidden />
-            <span>{saving ? 'Creando...' : 'Crear'}</span>
-          </button>
-        </div>
-      </form>
+      {isAdmin && (
+        <form
+          onSubmit={(e) => void handleCreateCampaign(e)}
+          className="rounded-2xl border-2 border-atento-primary bg-white p-4 shadow-[4px_4px_0px_#0F172A] dark:border-slate-700 dark:bg-slate-900"
+        >
+          <h2 className="text-sm font-black uppercase tracking-wider text-slate-800 dark:text-slate-100">
+            Nueva campaña
+          </h2>
+          <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-12">
+            <input
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Nombre de la campaña (ej. Soporte N1)"
+              required
+              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 md:col-span-4"
+            />
+            <input
+              type="text"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Descripción breve (opcional)"
+              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 md:col-span-6"
+            />
+            <button
+              type="submit"
+              disabled={saving}
+              className="inline-flex items-center justify-center gap-2 rounded-lg border-2 border-atento-primary bg-[#E85A2A] px-4 py-2 text-sm font-bold text-white shadow-[2px_2px_0px_#0F172A] transition hover:-translate-y-0.5 disabled:opacity-60 md:col-span-2"
+            >
+              <Plus className="h-4 w-4" aria-hidden />
+              <span>{saving ? 'Creando...' : 'Crear'}</span>
+            </button>
+          </div>
+        </form>
+      )}
 
       {loading ? (
         <div className="rounded-2xl border-2 border-slate-200 bg-white p-6 text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">
           Cargando campañas...
         </div>
       ) : campaigns.length === 0 ? (
-        <div className="rounded-2xl border-2 border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">
-          No hay campañas creadas todavía.
+        <div className="rounded-2xl border-2 border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">
+          {isAdmin
+            ? 'No hay campañas creadas todavía.'
+            : 'Aún no tienes campañas asignadas. Solicita a un administrador que te asigne a una campaña para gestionarla.'}
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -287,15 +299,17 @@ export function CampaignsPage() {
                       >
                         <Pencil className="h-3.5 w-3.5" aria-hidden />
                       </button>
-                      <button
-                        type="button"
-                        title="Eliminar campaña"
-                        aria-label={`Eliminar ${campaign.name}`}
-                        onClick={() => void handleDeleteCampaign(campaign)}
-                        className="rounded-lg border border-red-200 bg-red-50 p-1 text-red-600 hover:bg-red-100 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-400 dark:hover:bg-red-900/60"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" aria-hidden />
-                      </button>
+                      {isAdmin && (
+                        <button
+                          type="button"
+                          title="Eliminar campaña"
+                          aria-label={`Eliminar ${campaign.name}`}
+                          onClick={() => void handleDeleteCampaign(campaign)}
+                          className="rounded-lg border border-red-200 bg-red-50 p-1 text-red-600 hover:bg-red-100 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-400 dark:hover:bg-red-900/60"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden />
+                        </button>
+                      )}
                     </div>
                   </div>
 

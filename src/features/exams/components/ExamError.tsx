@@ -33,6 +33,11 @@ export function ExamError({
     <div className="space-y-3">
       <StatusNotice title="Evaluaciones no disponibles" tone="error">
         {examErrorMessage(error)}
+        <span className="ml-1.5 font-mono text-[11px] opacity-75">
+          ({error.kind}
+          {error.status ? ` ${error.status}` : ''}
+          {error.code ? ` · ${error.code}` : ''})
+        </span>
         {error.retryAfterMs !== null && (
           <p className="mt-2">
             Espera indicada: {Math.ceil(error.retryAfterMs / 1000)} segundos.
@@ -44,8 +49,8 @@ export function ExamError({
         onClick={
           error.status === 401
             ? () => {
-                void actions.check();
-              }
+              void actions.check();
+            }
             : onRetry
         }
       >

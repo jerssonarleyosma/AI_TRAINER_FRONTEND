@@ -26,7 +26,7 @@ const adminRoleCards: {
     {
       role: 'gerente',
       title: 'Gerente',
-      description: 'Crea campañas, asigna formadores y supervisa el avance de grupos.',
+      description: 'Gestiona sus campañas asignadas, asigna formadores y supervisa el avance de grupos.',
     },
     {
       role: 'formador',
@@ -178,6 +178,17 @@ export function AdminUsersView() {
         campaigns={campaigns}
         onCreate={async (input) => {
           setActionFeedback(null);
+          if (
+            input.role !== 'admin' &&
+            input.role !== 'staff' &&
+            !input.campaignId
+          ) {
+            showToast(
+              'error',
+              'Debes seleccionar una campaña obligatoria para este rol.',
+            );
+            return;
+          }
           try {
             const created = await createAdminDashboardApi().createUser({
               firstName: input.firstName,
@@ -212,17 +223,14 @@ export function AdminUsersView() {
       />
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {adminRoleCards.map(({ role, title }, index) => {
+        {adminRoleCards.map(({ role, title }) => {
           const userCount = roleCounts?.find(
             (item) => item.role === role,
           )?.userCount;
           const isSelected = selectedRole === role;
-          const isEvenCard = index % 2 === 1;
-          const cardStyle = isEvenCard
-            ? `border-[#F26430] bg-[#F26430]/20 text-slate-900 dark:bg-orange-950/30 dark:text-slate-100 ${isSelected ? 'ring-2 ring-[#F26430]' : 'hover:bg-[#F26430]/30'}`
-            : isSelected
-              ? 'border-[#F26430] bg-[#FFF1E9] text-red-700 ring-2 ring-[#F26430] dark:bg-orange-950/50 dark:text-orange-200'
-              : 'border-atento-primary bg-white text-atento-primary dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100';
+          const cardStyle = isSelected
+            ? 'border-[#F26430] bg-[#FFF1E9] text-red-700 ring-2 ring-[#F26430] dark:bg-orange-950/50 dark:text-orange-200'
+            : 'border-atento-primary bg-white text-atento-primary hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800';
 
           return (
             <button
@@ -254,7 +262,7 @@ export function AdminUsersView() {
                     : new Intl.NumberFormat('es-CO').format(userCount)}
                 </span>
                 <UsersRound
-                  className={`h-4 w-4 shrink-0 ${isEvenCard ? 'text-[#E85A2A]' : 'text-amber-500'
+                  className={`h-4 w-4 shrink-0 ${isSelected ? 'text-[#E85A2A]' : 'text-amber-500'
                     }`}
                   aria-hidden
                 />
