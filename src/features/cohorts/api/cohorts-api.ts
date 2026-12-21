@@ -58,8 +58,9 @@ export function createCohortsApi(client = createApiClient()) {
         ...(signal ? { signal } : {}),
       });
     },
-    listAsesores(signal?: AbortSignal) {
-      return client.get('/api/campaigns/directory/asesores', directoryUsersResponseSchema, {
+    listAsesores(signal?: AbortSignal, campaignId?: string) {
+      const qs = campaignId ? `?campaignId=${encodeURIComponent(campaignId)}` : '';
+      return client.get(`/api/campaigns/directory/asesores${qs}`, directoryUsersResponseSchema, {
         ...(signal ? { signal } : {}),
       });
     },

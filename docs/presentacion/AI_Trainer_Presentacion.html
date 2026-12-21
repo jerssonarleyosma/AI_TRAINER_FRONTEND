@@ -200,6 +200,12 @@
       gap: 18px;
     }
 
+    .grid-5 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 16px;
+    }
+
     .card {
       background: #ffffff;
       border: 3px solid #0f172a;
@@ -367,7 +373,7 @@
           <div class="brand-sub">E-learning Solutions · Plataforma Corporativa</div>
         </div>
       </div>
-      <span class="pill pill-orange">Presentación Ejecutiva & Técnica · v2.2.6</span>
+      <span class="pill pill-orange">Presentación Ejecutiva & Técnica · Dic 2026</span>
     </div>
 
     <div class="content">
@@ -401,24 +407,20 @@
           </div>
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px">
             <div style="background: rgba(255,255,255,0.1); border-radius: 12px; padding: 14px">
-              <div class="kpi-num" style="color: #fdba9a">3</div>
-              <div style="font-size: 13px; font-weight: 700; margin-top: 4px">Roles especializados (Admin, Formador,
-                Asesor)</div>
+              <div class="kpi-num" style="color: #fdba9a">5</div>
+              <div style="font-size: 13px; font-weight: 700; margin-top: 4px">Roles especializados (Admin, Gerente, Formador, Asesor, Staff)</div>
             </div>
             <div style="background: rgba(255,255,255,0.1); border-radius: 12px; padding: 14px">
               <div class="kpi-num" style="color: #fdba9a">0</div>
-              <div style="font-size: 13px; font-weight: 700; margin-top: 4px">Tokens extra de audio (Voz 100% nativa Web
-                Speech)</div>
+              <div style="font-size: 13px; font-weight: 700; margin-top: 4px">Tokens extra de audio (Voz 100% nativa Web Speech)</div>
             </div>
             <div style="background: rgba(255,255,255,0.1); border-radius: 12px; padding: 14px">
               <div class="kpi-num" style="color: #fdba9a">100%</div>
-              <div style="font-size: 13px; font-weight: 700; margin-top: 4px">Respuestas ancladas al manual (Strict
-                Grounding)</div>
+              <div style="font-size: 13px; font-weight: 700; margin-top: 4px">Aislamiento por campaña y respuestas ancladas (Strict RAG)</div>
             </div>
             <div style="background: rgba(255,255,255,0.1); border-radius: 12px; padding: 14px">
-              <div class="kpi-num" style="color: #fdba9a">10/10</div>
-              <div style="font-size: 13px; font-weight: 700; margin-top: 4px">Estándar de aprobación para certificación
-              </div>
+              <div class="kpi-num" style="color: #fdba9a">1–10</div>
+              <div style="font-size: 13px; font-weight: 700; margin-top: 4px">Nota mínima, tiempo e intentos configurables por curso</div>
             </div>
           </div>
           <div style="border-top: 1px dashed rgba(255,255,255,0.3); padding-top: 12px; font-size: 13px; color: #dbeafe">
@@ -430,7 +432,7 @@
 
     <div class="footer">
       <span>AI Trainer · E-learning Solutions</span>
-      <span>Diapositiva 01 / 10</span>
+      <span>Diapositiva 01 / 12</span>
     </div>
   </section>
 
@@ -489,7 +491,7 @@
 
     <div class="footer">
       <span>AI Trainer · Enfoque Operativo y de Negocio</span>
-      <span>Diapositiva 02 / 10</span>
+      <span>Diapositiva 02 / 12</span>
     </div>
   </section>
 
@@ -500,7 +502,7 @@
         <div class="monogram">AT</div>
         <div>
           <div class="brand-title">AI Trainer</div>
-          <div class="brand-sub">Gobernanza y Operación · 3 Perfiles</div>
+          <div class="brand-sub">Gobernanza y Operación · 5 Perfiles</div>
         </div>
       </div>
       <span class="pill">02 · Flujo por Roles</span>
@@ -510,61 +512,190 @@
       <div>
         <h2>Cada usuario ve exactamente lo que necesita</h2>
         <p class="lead" style="margin-top: 8px">
-          Control estricto de permisos desde el servidor: nadie accede a funciones fuera de su rol.
+          Aislamiento estricto por rol y campaña desde PostgreSQL RLS y el servidor: nadie accede a funciones ni cursos fuera de su alcance.
         </p>
       </div>
 
-      <div class="grid-3">
-        <div class="card">
-          <span class="card-tag">Rol 1 · Administrador</span>
-          <h3 class="card-title">Control Global y Métricas</h3>
-          <ul class="clean muted">
-            <li>Tablero ejecutivo con usuarios registrados, programas activos y sesiones del día.</li>
-            <li>Directorio de usuarios filtrado por rol (`Admin`, `Formador`, `Asesor`).</li>
-            <li>Supervisión de programas publicados, borradores e historial de evaluaciones.</li>
+      <div class="grid-5">
+        <div class="card" style="padding: 18px">
+          <span class="card-tag">1 · Admin</span>
+          <h3 class="card-title" style="font-size: 18px">Control Global</h3>
+          <ul class="clean muted" style="font-size: 14px; gap: 7px">
+            <li>Crea y elimina campañas y usuarios (campaña obligatoria para roles operativos).</li>
+            <li>Define el público objetivo (<code>Capacitación</code>, <code>Staff</code> o <code>Ambos</code>).</li>
+            <li>Supervisa métricas globales y programas.</li>
           </ul>
         </div>
 
-        <div class="card">
-          <span class="card-tag tag-orange">Rol 2 · Formador</span>
-          <h3 class="card-title">Creación, Asignación y Revisión</h3>
-          <ul class="clean muted">
-            <li>Carga manuales (PDF, DOCX, TXT, MD hasta 25 MB) e inicia la ingesta con IA.</li>
-            <li>Edita lecciones, configura tiempos de preguntas y publica materiales.</li>
-            <li>Asigna o revoca acceso por asesor y califica respuestas abiertas con sugerencia IA.</li>
+        <div class="card" style="padding: 18px">
+          <span class="card-tag" style="background: #ede9fe; color: #5b21b6; border-color: #6d28d9">2 · Gerente</span>
+          <h3 class="card-title" style="font-size: 18px">Campañas y Grupos</h3>
+          <ul class="clean muted" style="font-size: 14px; gap: 7px">
+            <li>Visibilidad restringida únicamente a sus campañas asignadas.</li>
+            <li>Opera <strong>Grupos de formación</strong> (<code>/cohorts</code>) y calendarios.</li>
+            <li>Consulta materiales publicados para armar rutas.</li>
           </ul>
         </div>
 
-        <div class="card">
-          <span class="card-tag" style="background: #dcfce7; color: #166534; border-color: #166534">Rol 3 ·
-            Asesor</span>
-          <h3 class="card-title">Estudio, Tutoría y Certificación</h3>
-          <ul class="clean muted">
-            <li>Accede únicamente a los cursos publicados y asignados a su cuenta.</li>
-            <li>Estudia lección por lección junto al Formador Virtual IA (texto y voz).</li>
-            <li>Al completar el 100% de las lecciones, habilita el examen final y obtiene certificado (10/10).</li>
+        <div class="card" style="padding: 18px">
+          <span class="card-tag tag-orange">3 · Formador</span>
+          <h3 class="card-title" style="font-size: 18px">Contenido y Revisión</h3>
+          <ul class="clean muted" style="font-size: 14px; gap: 7px">
+            <li>Carga manuales (PDF, DOCX, TXT, MD) y genera clases con IA.</li>
+            <li>Configura tiempo, nota mínima e intentos del examen.</li>
+            <li>Califica respuestas abiertas en <strong>Por calificar</strong>.</li>
+          </ul>
+        </div>
+
+        <div class="card" style="padding: 18px">
+          <span class="card-tag" style="background: #dcfce7; color: #166534; border-color: #166534">4 · Asesor</span>
+          <h3 class="card-title" style="font-size: 18px">Estudio y Examen</h3>
+          <ul class="clean muted" style="font-size: 14px; gap: 7px">
+            <li>Aislado estrictamente a los cursos de su cohorte activa.</li>
+            <li>Avance secuencial por días (Día 1 → Día 2) al aprobar.</li>
+            <li>Tutor IA, examen controlado y certificado oficial.</li>
+          </ul>
+        </div>
+
+        <div class="card" style="padding: 18px">
+          <span class="card-tag" style="background: #fef3c7; color: #92400e; border-color: #d97706">5 · Staff Atento</span>
+          <h3 class="card-title" style="font-size: 18px">Biblioteca Libre</h3>
+          <ul class="clean muted" style="font-size: 14px; gap: 7px">
+            <li>Acceso directo a la <strong>Biblioteca Staff</strong> (<code>staff</code> y <code>all</code>).</li>
+            <li>Consulta libre de lecciones y Tutor Virtual IA por voz o texto.</li>
+            <li>Sin exámenes obligatorios ni bloqueo por días.</li>
           </ul>
         </div>
       </div>
     </div>
 
     <div class="footer">
-      <span>AI Trainer · Control Operativo</span>
-      <span>Diapositiva 03 / 10</span>
+      <span>AI Trainer · Control Operativo y Aislamiento por Rol</span>
+      <span>Diapositiva 03 / 12</span>
     </div>
   </section>
 
-  <!-- SLIDE 4: EXPERIENCIA DE ESTUDIO Y TUTOR IA -->
+  <!-- SLIDE 4: CAMPAÑAS, COHORTES Y DESBLOQUEO SECUENCIAL -->
   <section class="slide" id="slide-4">
     <div class="topbar">
       <div class="brand">
         <div class="monogram">AT</div>
         <div>
           <div class="brand-title">AI Trainer</div>
-          <div class="brand-sub">Experiencia del Asesor · Aula de Estudio</div>
+          <div class="brand-sub">Operación por Campañas · Cohortes y Calendario</div>
         </div>
       </div>
-      <span class="pill pill-orange">03 · Aula Interactiva & Voz</span>
+      <span class="pill pill-orange">03 · Campañas, Cohortes y Progresión</span>
+    </div>
+
+    <div class="content">
+      <div>
+        <h2>Organización por Campañas, Grupos y Días Secuenciales</h2>
+        <p class="lead" style="margin-top: 8px">
+          Los cursos ya no se asignan de forma aislada: se estructuran en cohortes con calendario diario y aislamiento garantizado.
+        </p>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <span class="card-tag">Aislamiento por Campaña</span>
+          <h3 class="card-title">Cero Fugas entre Operaciones</h3>
+          <ul class="clean muted">
+            <li><strong>Gerentes y Formadores:</strong> Solo ven y gestionan campañas donde están asignados en <code>campaign_formadores</code>.</li>
+            <li><strong>Asesores en Cohortes:</strong> Solo ven cursos vinculados a sus cohortes activas (<code>training</code> o <code>all</code>).</li>
+            <li><strong>Sin grupo asignado:</strong> Muestra <em>"Pendiente de asignación a campaña/grupo"</em> con 0 cursos expuestos.</li>
+          </ul>
+        </div>
+
+        <div class="card-navy">
+          <span class="card-tag tag-orange">Grupos de Formación</span>
+          <h3 class="card-title" style="color: #ffffff">Cohortes y Triggers SQL</h3>
+          <ul class="clean" style="color: #dbeafe">
+            <li><strong>Programación por días:</strong> Cada cohorte define cursos por día en <code>cohort_day_items</code>.</li>
+            <li><strong>Sincronización automática:</strong> Triggers en PostgreSQL limpian asignaciones al retirar un asesor o quitar un curso.</li>
+            <li><strong>Alta controlada:</strong> Al crear usuarios, la campaña es obligatoria para <code>asesor</code>, <code>gerente</code> y <code>formador</code>.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <span class="card-tag" style="background: #dcfce7; color: #166534; border-color: #166534">Progresión Guiada</span>
+          <h3 class="card-title">Desbloqueo Día 1 → Día 2</h3>
+          <ul class="clean muted">
+            <li>El asesor avanza en orden cronológico según el calendario de su cohorte.</li>
+            <li>Al aprobar todos los cursos obligatorios del <strong>Día 1</strong>, se desbloquea automáticamente el <strong>Día 2</strong>.</li>
+            <li>Garantiza dominio real antes de pasar al siguiente módulo operativo.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>AI Trainer · Campañas, Cohortes y Calendario</span>
+      <span>Diapositiva 04 / 12</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 5: GESTIÓN DE MATERIALES, AUDIENCIA Y CONFIGURACIÓN DE EXÁMENES -->
+  <section class="slide" id="slide-5">
+    <div class="topbar">
+      <div class="brand">
+        <div class="monogram">AT</div>
+        <div>
+          <div class="brand-title">AI Trainer</div>
+          <div class="brand-sub">Flujo del Formador y Admin · Configuración Modular</div>
+        </div>
+      </div>
+      <span class="pill">04 · Materiales, Audiencia y Exámenes</span>
+    </div>
+
+    <div class="content">
+      <div>
+        <h2>Separación clara entre Carga de Material y Configuración</h2>
+        <p class="lead" style="margin-top: 8px">
+          Dos vistas especializadas para agilizar la producción de cursos y parametrizar cada evaluación según su complejidad.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <span class="card-tag">1 · Flujo de Material y Público Objetivo</span>
+          <h3 class="card-title">Material Formativo vs. Configurar Material</h3>
+          <ul class="clean muted">
+            <li><strong>Material formativo (<code>/training/materials</code>):</strong> Enfocado en subir archivos, generar clases con IA y publicar con enlace directo a configurar.</li>
+            <li><strong>Configurar material (<code>/training/configure</code>):</strong> Nueva vista con tarjetas y modal completo (<code>MaterialConfigModal</code>) con pestañas <strong>Lecciones y contenido</strong> y <strong>Configuración de examen</strong>.</li>
+            <li><strong>Audiencia exclusiva de Admin:</strong> Define si el curso va a <code>Capacitación (Grupos)</code>, <code>Staff Atento</code> o <code>Ambos</code> (oculto para formadores).</li>
+          </ul>
+        </div>
+
+        <div class="card-navy">
+          <span class="card-tag tag-orange">2 · Configuración General de Examen</span>
+          <h3 class="card-title" style="color: #ffffff">Parámetros Flexibles por Curso</h3>
+          <ul class="clean" style="color: #dbeafe">
+            <li><strong>Tiempo total (minutos):</strong> Se distribuye automáticamente entre todas las preguntas/checkpoints generados por la IA.</li>
+            <li><strong>Nota mínima (1.0 – 10.0):</strong> El aprobatorio ya no es rígido; cada curso define su <code>passing_grade</code> en <code>exam_document_settings</code>.</li>
+            <li><strong>Máximo de intentos:</strong> Límite configurable que bloquea nuevos intentos en servidor al agotarse (<code>MAX_ATTEMPTS_REACHED</code>).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>AI Trainer · Gestión de Contenidos y Reglas de Evaluación</span>
+      <span>Diapositiva 05 / 12</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 6: EXPERIENCIA DE ESTUDIO Y TUTOR IA -->
+  <section class="slide" id="slide-6">
+    <div class="topbar">
+      <div class="brand">
+        <div class="monogram">AT</div>
+        <div>
+          <div class="brand-title">AI Trainer</div>
+          <div class="brand-sub">Experiencia del Asesor y Staff · Aula de Estudio</div>
+        </div>
+      </div>
+      <span class="pill pill-orange">05 · Aula Interactiva & Voz</span>
     </div>
 
     <div class="content">
@@ -599,8 +730,7 @@
               evitar.</li>
             <li><strong>Barra fija inferior:</strong> Navegación `Anterior / Siguiente` y estado del examen siempre a la
               vista.</li>
-            <li><strong>Candado pedagógico:</strong> El examen se habilita únicamente al revisar el 100% de las
-              lecciones.</li>
+            <li><strong>Candado pedagógico:</strong> En capacitación (<code>asesor</code>), el examen se habilita al revisar el 100% de las lecciones; en <strong>Biblioteca Staff</strong> el acceso es libre sin examen.</li>
           </ul>
         </div>
       </div>
@@ -608,12 +738,12 @@
 
     <div class="footer">
       <span>AI Trainer · Experiencia de Aprendizaje</span>
-      <span>Diapositiva 04 / 10</span>
+      <span>Diapositiva 06 / 12</span>
     </div>
   </section>
 
-  <!-- SLIDE 5: EVALUACIONES Y CERTIFICACIÓN -->
-  <section class="slide" id="slide-5">
+  <!-- SLIDE 7: EVALUACIONES Y CERTIFICACIÓN -->
+  <section class="slide" id="slide-7">
     <div class="topbar">
       <div class="brand">
         <div class="monogram">AT</div>
@@ -622,7 +752,7 @@
           <div class="brand-sub">Evaluación Auditada y Certificación</div>
         </div>
       </div>
-      <span class="pill">04 · Exámenes y Certificados</span>
+      <span class="pill">06 · Exámenes y Certificados</span>
     </div>
 
     <div class="content">
@@ -651,19 +781,19 @@
           <h3 class="card-title">Cola de Revisión para Formadores</h3>
           <ul class="clean muted">
             <li>Las preguntas cerradas se califican automáticamente al instante.</li>
-            <li>Las preguntas abiertas pasan a <strong>Calificaciones pendientes</strong>.</li>
+            <li>Las preguntas abiertas quedan en <code>pending_review</code> en <strong>Por calificar</strong> (<code>/training/exams/reviews</code>).</li>
             <li>La IA sugiere si cumple la rúbrica, pero <strong>siempre decide el formador</strong> (prohibido
               autocalificarse).</li>
           </ul>
         </div>
 
         <div class="card-orange">
-          <span class="card-tag" style="background: #ffffff; color: #b93812">Aprobación 10/10</span>
-          <h3 class="card-title" style="color: #ffffff">Certificado Verificado</h3>
+          <span class="card-tag" style="background: #ffffff; color: #b93812">Nota Mínima Configurable</span>
+          <h3 class="card-title" style="color: #ffffff">Certificado y Desbloqueo</h3>
           <ul class="clean" style="color: #fff7ed">
-            <li>Al alcanzar una nota exacta de <strong>10/10</strong> se habilita el certificado imprimible.</li>
+            <li>Al alcanzar la <strong>nota mínima configurada</strong> (ej. ≥ 7.0) dentro del límite de intentos, se emite el certificado.</li>
             <li>Incluye nombre del asesor, curso aprobado, fecha oficial y verificación de intento.</li>
-            <li>Historial paginado de todos los intentos previos.</li>
+            <li>Marca el curso como <strong>Aprobado</strong> y habilita el siguiente día de la cohorte.</li>
           </ul>
         </div>
       </div>
@@ -671,12 +801,12 @@
 
     <div class="footer">
       <span>AI Trainer · Trazabilidad Académica</span>
-      <span>Diapositiva 05 / 10</span>
+      <span>Diapositiva 07 / 12</span>
     </div>
   </section>
 
-  <!-- SLIDE 6: ARQUITECTURA GENERAL (TÉCNICA) -->
-  <section class="slide slide-dark" id="slide-6">
+  <!-- SLIDE 8: ARQUITECTURA GENERAL (TÉCNICA) -->
+  <section class="slide slide-dark" id="slide-8">
     <div class="topbar">
       <div class="brand">
         <div class="monogram">AT</div>
@@ -685,7 +815,7 @@
           <div class="brand-sub">Arquitectura del Sistema · Visión Tecnología</div>
         </div>
       </div>
-      <span class="pill pill-orange">05 · Arquitectura Desacoplada</span>
+      <span class="pill pill-orange">07 · Arquitectura Desacoplada</span>
     </div>
 
     <div class="content">
@@ -755,12 +885,12 @@
 
     <div class="footer">
       <span>AI Trainer · Arquitectura &amp; Despliegue</span>
-      <span>Diapositiva 06 / 10</span>
+      <span>Diapositiva 08 / 12</span>
     </div>
   </section>
 
-  <!-- SLIDE 7: STACK TECNOLÓGICO -->
-  <section class="slide slide-dark" id="slide-7">
+  <!-- SLIDE 9: STACK TECNOLÓGICO -->
+  <section class="slide slide-dark" id="slide-9">
     <div class="topbar">
       <div class="brand">
         <div class="monogram">AT</div>
@@ -769,7 +899,7 @@
           <div class="brand-sub">Stack Tecnológico Moderno</div>
         </div>
       </div>
-      <span class="pill">06 · Tecnologías Utilizadas</span>
+      <span class="pill">08 · Tecnologías Utilizadas</span>
     </div>
 
     <div class="content">
@@ -825,12 +955,12 @@
 
     <div class="footer">
       <span>AI Trainer · Stack Tecnológico</span>
-      <span>Diapositiva 07 / 10</span>
+      <span>Diapositiva 09 / 12</span>
     </div>
   </section>
 
-  <!-- SLIDE 8: SEGURIDAD EMPRESARIAL -->
-  <section class="slide slide-dark" id="slide-8">
+  <!-- SLIDE 10: SEGURIDAD EMPRESARIAL -->
+  <section class="slide slide-dark" id="slide-10">
     <div class="topbar">
       <div class="brand">
         <div class="monogram">AT</div>
@@ -839,7 +969,7 @@
           <div class="brand-sub">Ciberseguridad &amp; Protección de Datos</div>
         </div>
       </div>
-      <span class="pill pill-orange">07 · Seguridad por Diseño</span>
+      <span class="pill pill-orange">09 · Seguridad por Diseño</span>
     </div>
 
     <div class="content">
@@ -871,10 +1001,10 @@
 
         <div class="card">
           <span class="card-tag">3 · Base de Datos RLS</span>
-          <h3 class="card-title" style="font-size: 18px">Mínimo Privilegio</h3>
+          <h3 class="card-title" style="font-size: 18px">Aislamiento por Rol</h3>
           <p class="muted" style="font-size: 14px; line-height: 1.5; margin: 0">
-            Row-Level Security activo en tablas de negocio. La cuenta técnica <code>backend_sessions_login</code> carece
-            de privilegios administrativos y opera bajo TLS verificado.
+            Row-Level Security activo con funciones <code>can_manage_campaign</code>, <code>can_manage_cohort</code> y
+            aislamiento estricto de <code>asesor</code> a sus cohortes activas.
           </p>
         </div>
 
@@ -891,12 +1021,12 @@
 
     <div class="footer">
       <span>AI Trainer · Seguridad &amp; Cumplimiento</span>
-      <span>Diapositiva 08 / 10</span>
+      <span>Diapositiva 10 / 12</span>
     </div>
   </section>
 
-  <!-- SLIDE 9: MOTOR DE IA RESPONSABLE -->
-  <section class="slide slide-dark" id="slide-9">
+  <!-- SLIDE 11: MOTOR DE IA RESPONSABLE -->
+  <section class="slide slide-dark" id="slide-11">
     <div class="topbar">
       <div class="brand">
         <div class="monogram">AT</div>
@@ -905,7 +1035,7 @@
           <div class="brand-sub">Inteligencia Artificial Controlada</div>
         </div>
       </div>
-      <span class="pill">08 · Motor RAG &amp; Control de Costos</span>
+      <span class="pill">10 · Motor RAG &amp; Control de Costos</span>
     </div>
 
     <div class="content">
@@ -953,12 +1083,12 @@
 
     <div class="footer">
       <span>AI Trainer · Arquitectura de IA</span>
-      <span>Diapositiva 09 / 10</span>
+      <span>Diapositiva 11 / 12</span>
     </div>
   </section>
 
-  <!-- SLIDE 10: CALIDAD Y CIERRE -->
-  <section class="slide" id="slide-10">
+  <!-- SLIDE 12: CALIDAD Y CIERRE -->
+  <section class="slide" id="slide-12">
     <div class="topbar">
       <div class="brand">
         <div class="monogram">AT</div>
@@ -967,35 +1097,34 @@
           <div class="brand-sub">Calidad, Verificación y Hoja de Ruta</div>
         </div>
       </div>
-      <span class="pill pill-orange">09 · Estado y Cierre</span>
+      <span class="pill pill-orange">11 · Estado y Cierre</span>
     </div>
 
     <div class="content">
       <div class="grid-2" style="align-items: center">
         <div style="display: flex; flex-direction: column; gap: 18px">
-          <h2>Listo para demostración y validación operativa</h2>
+          <h2>Validado técnicamente y listo para QA End-to-End</h2>
           <p class="lead">
-            Ambos repositorios cuentan con verificación automática de tipos, linter estricto sin advertencias,
-            pruebas unitarias/integración y compilación limpia para producción.
+            Frontend y Backend aprueban verificación estricta de tipos, linter sin advertencias y compilación limpia
+            tras las últimas migraciones de campañas, cohortes y exámenes.
           </p>
           <div class="card" style="padding: 20px">
             <h3 class="card-title" style="font-size: 18px">Controles de Calidad Verificados</h3>
             <ul class="clean muted">
-              <li><strong>TypeScript estricto:</strong> <code>tsc -b</code> y <code>tsc --noEmit</code> en 0 errores.
-              </li>
+              <li><strong>TypeScript estricto:</strong> <code>npm run typecheck</code> en 0 errores en ambos repos.</li>
               <li><strong>ESLint estricto:</strong> <code>--max-warnings 0</code> aprobado en frontend y backend.</li>
-              <li><strong>Pruebas automatizadas:</strong> Vitest + MSW en frontend; Vitest + Supertest en backend.</li>
+              <li><strong>Build de producción:</strong> <code>npm run build</code> exitoso en frontend y backend.</li>
             </ul>
           </div>
         </div>
 
         <div class="card-navy" style="display: flex; flex-direction: column; gap: 16px">
-          <span class="card-tag tag-orange" style="width: fit-content">Próximos Pasos Sugeridos</span>
-          <h3 class="card-title" style="color: #ffffff">Despliegue y Escalamiento</h3>
+          <span class="card-tag tag-orange" style="width: fit-content">Plan de Pruebas QA End-to-End</span>
+          <h3 class="card-title" style="color: #ffffff">Validación Operativa en Runtime</h3>
           <ul class="clean" style="color: #dbeafe">
-            <li>Validar variables de entorno y modo de autenticación en producción (Vercel).</li>
-            <li>Ejecutar piloto controlado con un grupo de formadores y asesores reales.</li>
-            <li>Monitorear métricas de uso, tasas de aprobación 10/10 y consumo de tokens.</li>
+            <li>Reprobación por nota mínima (<code>&lt; passingGrade</code>) y bloqueo al agotar <code>maxAttempts</code>.</li>
+            <li>Emisión de certificado al aprobar y desbloqueo secuencial Día 1 → Día 2.</li>
+            <li>Calificación manual de preguntas abiertas y aislamiento de roles (<code>gerente</code>, <code>asesor</code>, <code>staff</code>).</li>
           </ul>
           <div
             style="margin-top: 8px; padding-top: 14px; border-top: 1px dashed rgba(255,255,255,0.3); font-size: 14px; color: #ffffff">
@@ -1007,7 +1136,7 @@
 
     <div class="footer">
       <span>AI Trainer · Gracias por su atención</span>
-      <span>Diapositiva 10 / 10</span>
+      <span>Diapositiva 12 / 12</span>
     </div>
   </section>
   <script>

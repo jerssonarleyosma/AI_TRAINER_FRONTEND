@@ -47,12 +47,12 @@ export function CohortManagerPage() {
     setToast({ id: Date.now(), tone, text });
   }
 
-  const loadBase = useCallback(async () => {
+  const loadBase = useCallback(async (targetCampaignId?: string) => {
     try {
       const [campRes, cohRes, asesRes, docsRes] = await Promise.all([
         cohortsApi.listCampaigns(),
         cohortsApi.listCohorts(),
-        cohortsApi.listAsesores(),
+        cohortsApi.listAsesores(undefined, targetCampaignId),
         trainingApi.listDocuments(),
       ]);
       setCampaigns(campRes.data.campaigns);
@@ -117,12 +117,16 @@ export function CohortManagerPage() {
 
   useEffect(() => {
     if (!selectedCohortId) return;
+    const cohortForSelection = cohorts.find((c) => c.id === selectedCohortId);
     const controller = new AbortController();
     void Promise.all([
       cohortsApi.getCalendar(selectedCohortId, controller.signal),
       cohortsApi.getProgress(selectedCohortId, controller.signal),
+      cohortForSelection
+        ? cohortsApi.listAsesores(controller.signal, cohortForSelection.campaignId)
+        : Promise.resolve(null),
     ])
-      .then(([calRes, progRes]) => {
+      .then(([calRes, progRes, asesRes]) => {
         setDays(calRes.data.days);
         setSelectedDayId((prev) =>
           calRes.data.days.some((d) => d.id === prev)
@@ -130,6 +134,7 @@ export function CohortManagerPage() {
             : calRes.data.days[0]?.id || '',
         );
         setAdvisors(progRes.data.advisors);
+        if (asesRes) setAsesores(asesRes.data.users);
         setError(null);
       })
       .catch(() => {
@@ -138,7 +143,7 @@ export function CohortManagerPage() {
         }
       });
     return () => controller.abort();
-  }, [selectedCohortId]);
+  }, [selectedCohortId, cohorts]);
 
   async function handleCreateCohort(event: React.FormEvent) {
     event.preventDefault();
@@ -436,10 +441,16 @@ export function CohortManagerPage() {
           onCreateAdvisor={async (input) => {
             try {
               const res = await cohortsApi.createAdvisor(input);
+              setAsesores((prev) =>
+                prev.some((u) => u.id === res.data.user.id) ? prev : [...prev, res.data.user],
+              );
               await cohortsApi.enrollAdvisor(selectedCohortId, {
                 asesorId: res.data.user.id,
               });
-              await Promise.all([loadBase(), loadCohortDetails(selectedCohortId)]);
+              await Promise.all([
+                loadBase(activeCohort.campaignId),
+                loadCohortDetails(selectedCohortId),
+              ]);
               notify('success', `Asesor ${input.email} creado e inscrito en el grupo.`);
             } catch (err) {
               notify(
