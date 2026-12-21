@@ -143,6 +143,7 @@ export function createCohortsApi(client = createApiClient()) {
       lastName: string;
       email: string;
       password: string;
+      campaignId?: string;
     }) {
       return client.post('/api/cohorts/advisors', createdAdvisorResponseSchema, input, {
         expectedStatus: 201,

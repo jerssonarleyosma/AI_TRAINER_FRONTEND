@@ -49,16 +49,18 @@ export function CohortManagerPage() {
 
   const loadBase = useCallback(async (targetCampaignId?: string) => {
     try {
-      const [campRes, cohRes, asesRes, docsRes] = await Promise.all([
+      const [campRes, cohRes, docsRes, asesRes] = await Promise.all([
         cohortsApi.listCampaigns(),
         cohortsApi.listCohorts(),
-        cohortsApi.listAsesores(undefined, targetCampaignId),
         trainingApi.listDocuments(),
+        targetCampaignId
+          ? cohortsApi.listAsesores(undefined, targetCampaignId)
+          : Promise.resolve(null),
       ]);
       setCampaigns(campRes.data.campaigns);
       setCohorts(cohRes.data.cohorts);
-      setAsesores(asesRes.data.users);
       setDocs(docsRes.data.documents);
+      if (asesRes) setAsesores(asesRes.data.users);
       setSelectedCohortId((prev) => prev || cohRes.data.cohorts[0]?.id || '');
       setCampaignId((prev) => prev || campRes.data.campaigns[0]?.id || '');
       setError(null);
@@ -92,13 +94,11 @@ export function CohortManagerPage() {
     void Promise.all([
       cohortsApi.listCampaigns(controller.signal),
       cohortsApi.listCohorts(controller.signal),
-      cohortsApi.listAsesores(controller.signal),
       trainingApi.listDocuments(controller.signal),
     ])
-      .then(([campRes, cohRes, asesRes, docsRes]) => {
+      .then(([campRes, cohRes, docsRes]) => {
         setCampaigns(campRes.data.campaigns);
         setCohorts(cohRes.data.cohorts);
-        setAsesores(asesRes.data.users);
         setDocs(docsRes.data.documents);
         setSelectedCohortId((prev) => prev || cohRes.data.cohorts[0]?.id || '');
         setCampaignId((prev) => prev || campRes.data.campaigns[0]?.id || '');
@@ -117,16 +117,12 @@ export function CohortManagerPage() {
 
   useEffect(() => {
     if (!selectedCohortId) return;
-    const cohortForSelection = cohorts.find((c) => c.id === selectedCohortId);
     const controller = new AbortController();
     void Promise.all([
       cohortsApi.getCalendar(selectedCohortId, controller.signal),
       cohortsApi.getProgress(selectedCohortId, controller.signal),
-      cohortForSelection
-        ? cohortsApi.listAsesores(controller.signal, cohortForSelection.campaignId)
-        : Promise.resolve(null),
     ])
-      .then(([calRes, progRes, asesRes]) => {
+      .then(([calRes, progRes]) => {
         setDays(calRes.data.days);
         setSelectedDayId((prev) =>
           calRes.data.days.some((d) => d.id === prev)
@@ -134,7 +130,6 @@ export function CohortManagerPage() {
             : calRes.data.days[0]?.id || '',
         );
         setAdvisors(progRes.data.advisors);
-        if (asesRes) setAsesores(asesRes.data.users);
         setError(null);
       })
       .catch(() => {
@@ -143,7 +138,24 @@ export function CohortManagerPage() {
         }
       });
     return () => controller.abort();
-  }, [selectedCohortId, cohorts]);
+  }, [selectedCohortId]);
+
+  const activeCampaignId =
+    cohorts.find((c) => c.id === selectedCohortId)?.campaignId ?? '';
+
+  useEffect(() => {
+    if (!activeCampaignId) return;
+    const controller = new AbortController();
+    void cohortsApi
+      .listAsesores(controller.signal, activeCampaignId)
+      .then((asesRes) => {
+        setAsesores(asesRes.data.users);
+      })
+      .catch(() => {
+        // Mantiene la lista previa si falla o se cancela la recarga
+      });
+    return () => controller.abort();
+  }, [activeCampaignId]);
 
   async function handleCreateCohort(event: React.FormEvent) {
     event.preventDefault();
@@ -440,7 +452,10 @@ export function CohortManagerPage() {
           }}
           onCreateAdvisor={async (input) => {
             try {
-              const res = await cohortsApi.createAdvisor(input);
+              const res = await cohortsApi.createAdvisor({
+                ...input,
+                campaignId: activeCohort.campaignId,
+              });
               setAsesores((prev) =>
                 prev.some((u) => u.id === res.data.user.id) ? prev : [...prev, res.data.user],
               );
